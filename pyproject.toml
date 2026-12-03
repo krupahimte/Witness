@@ -1,0 +1,23 @@
+[project]
+name = "witness"
+version = "0.1.0"
+description = "Proves whether a red CI test is a flake before anyone quarantines it."
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.13,<3",
+    "pyyaml>=6,<7",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1,<10",
+    "pytest-randomly>=5.1,<6",
+    "pytest-xdist>=3.8,<4",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

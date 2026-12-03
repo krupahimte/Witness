@@ -1,0 +1,11 @@
+# Person A
+rerun_budget: 20        # most runs allowed for one failure
+stop_after_failures: 2  # stop early only if there is also a pass
+axis_order: [repeat, environment, isolation, shuffled_order, xdist]  # cheap first
+axis_runs: {repeat: 6, environment: 3, isolation: 2, shuffled_order: 5, xdist: 4}
+quarantine_expiry_days: 14
+allowlist: []           # empty = deny every command; filled in at Step 9
+decide_threshold: null  # not chosen yet; agree the value with Person B
+
+# Person B: one model per line, as "name: model"
+models: {}

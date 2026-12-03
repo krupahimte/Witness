@@ -1,0 +1,104 @@
+"""Each test starts real pytest runs against a small throwaway project."""
+
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+from conftest import commit_all, head
+from witness.harness.runner import check_test_id, classify, run_single_test
+
+TARGET = '''
+import os, subprocess, sys, time
+import pytest
+
+@pytest.fixture
+def broken():
+    raise RuntimeError("setup broke")
+
+def test_ok(): pass
+def test_bad(): assert 1 == 2
+def test_skip(): pytest.skip("not here")
+def test_setup(broken): pass
+def test_fake_pass(): os._exit(0)
+def test_no_secret(): assert "WITNESS_TEST_SECRET" not in os.environ
+
+def test_hang():
+    code = "import time; time.sleep(4); open(MARKER, 'w').close()".replace("MARKER", repr(MARKER))
+    subprocess.Popen([sys.executable, "-c", code])
+    time.sleep(60)
+'''
+
+
+@pytest.fixture
+def repo(git_repo):
+    # Absolute, because the worktree itself is deleted after the run.
+    marker = f"MARKER = {str(git_repo.parent / 'child_survived')!r}\n"
+    (git_repo / "test_t.py").write_text(marker + TARGET)
+    # If the harness obeyed this, every run would fail with a usage error.
+    (git_repo / "pytest.ini").write_text("[pytest]\naddopts = --no-such-option\n")
+    commit_all(git_repo)
+    return git_repo
+
+
+def run(repo, name, **changes):
+    options = dict(
+        repo_dir=repo, python=Path(sys.executable), failure_id="f1",
+        commit=head(repo), test_id=f"test_t.py::{name}", attempt=1,
+    )
+    return run_single_test(**(options | changes))
+
+
+@pytest.mark.parametrize("name,outcome", [
+    ("test_ok", "passed"),
+    ("test_bad", "failed"),
+    ("test_skip", "skipped"),     # exits 0 but is not a pass
+    ("test_setup", "error"),      # exits 1 but the test body never ran
+    ("test_fake_pass", "error"),  # exits 0 by killing pytest
+    ("test_missing", "error"),
+])
+def test_outcome(repo, name, outcome):
+    result = run(repo, name)
+    assert result.outcome == outcome, result.output_tail
+    if outcome in ("passed", "failed"):
+        assert result.order == [f"test_t.py::{name}"]  # nothing else ran
+
+
+def test_timeout_stops_child_processes(repo):
+    started = time.monotonic()
+    result = run(repo, "test_hang", timeout_s=2.5)
+    assert (result.outcome, result.exit_status) == ("timeout", None)
+    assert time.monotonic() - started < 10
+    time.sleep(5)
+    assert not (repo.parent / "child_survived").exists()
+
+
+def test_secrets_are_not_passed_to_the_test(repo, monkeypatch):
+    monkeypatch.setenv("WITNESS_TEST_SECRET", "x")
+    assert run(repo, "test_no_secret").outcome == "passed"
+
+
+def test_python_that_cannot_start_still_gives_a_result(repo):
+    result = run(repo, "test_ok", python=repo / "no-python")
+    assert result.outcome == "error"
+    assert "could not start" in result.output_tail
+
+
+@pytest.mark.parametrize("test_id", [
+    "--collect-only", "test_t.py", "test_t.py::", "../outside.py::test_x",
+])
+def test_unsafe_or_whole_file_test_id_is_refused(repo, test_id):
+    (repo.parent / "outside.py").write_text("def test_x(): pass")
+    with pytest.raises(ValueError):
+        check_test_id(repo, test_id)
+
+
+def test_failing_neighbour_is_not_blamed_on_the_target():
+    def phases(nodeid, call):
+        return [{"nodeid": nodeid, "when": when, "outcome": outcome}
+                for when, outcome in
+                [("setup", "passed"), ("call", call), ("teardown", "passed")]]
+
+    reports = phases("t.py::neighbour", "failed") + phases("t.py::target", "passed")
+    assert classify(reports, "t.py::target", 1) == "passed"
