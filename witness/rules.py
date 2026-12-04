@@ -14,6 +14,7 @@ class Rules(Contract):
     stop_after_failures: int = Field(ge=1)
     axis_order: list[Axis]
     axis_runs: dict[Axis, Annotated[int, Field(ge=0)]]
+    control_runs: int = Field(ge=0, le=20)  # runs on the last good commit
     quarantine_expiry_days: int = Field(ge=1)
     allowlist: list[NonEmpty]
     decide_threshold: Probability | None

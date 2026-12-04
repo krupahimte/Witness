@@ -6,12 +6,12 @@ import tempfile
 import uuid
 from pathlib import Path
 
-from pydantic import TypeAdapter
+from pydantic import TypeAdapter, ValidationError
 
 from witness.harness.axes import AxisRun, repeat
 from witness.harness.process import run_process
 from witness.harness.worktree import open_worktree
-from witness.schemas import Outcome, RunResult, TestId
+from witness.schemas import FailureSignature, Outcome, RunResult, TestId
 
 PROBE_DIR = Path(__file__).parent / "probe"
 
@@ -40,7 +40,7 @@ def check_test_id(repo_dir: Path, test_id: str) -> None:
 
 
 def build_env(
-    temp_dir: Path, tree: Path, repo_dir: Path, setting: AxisRun
+    temp_dir: Path, tree: Path, repo_dir: Path, setting: AxisRun, test_id: str
 ) -> dict[str, str]:
     env = {name: os.environ[name] for name in INHERITED_ENV if name in os.environ}
     for name in ("HOME", "USERPROFILE", "TMPDIR", "TEMP", "TMP"):
@@ -54,6 +54,8 @@ def build_env(
     env["WITNESS_EXPECTED_ENV"] = json.dumps(setting.env)
     if setting.axis == "shuffled_order":
         env["WITNESS_SHUFFLE"] = "1"
+    if setting.axis == "isolation":
+        env["WITNESS_TARGET_LAST"] = test_id
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     env["PYTHONIOENCODING"] = "utf-8"
     env["WITNESS_REPORT"] = str(temp_dir / "report.jsonl")
@@ -94,6 +96,17 @@ def classify(reports: list[dict], test_id: str, exit_status: int | None) -> Outc
     return "skipped" if "skipped" in seen else "error"
 
 
+def failure_signature(reports: list[dict], test_id: str) -> FailureSignature | None:
+    """The target test's failure details, or None if missing or unreadable."""
+    for report in reports:
+        if report.get("nodeid") == test_id and "signature" in report:
+            try:
+                return FailureSignature.model_validate(report["signature"])
+            except ValidationError:
+                return None
+    return None
+
+
 def import_problem(reports: list[dict]) -> str | None:
     """Explain why the loaded code can't be trusted, or None if it can."""
     checks = [report["foreign"] for report in reports if "foreign" in report]
@@ -105,7 +118,9 @@ def import_problem(reports: list[dict]) -> str | None:
     return None
 
 
-def setting_problem(reports: list[dict], setting: AxisRun) -> str | None:
+def setting_problem(
+    reports: list[dict], setting: AxisRun, test_id: str
+) -> str | None:
     """Explain why the requested change did not happen, or None if it did."""
     if setting.env or setting.axis == "shuffled_order":
         checks = [r["setting_problems"] for r in reports if "setting_problems" in r]
@@ -114,6 +129,11 @@ def setting_problem(reports: list[dict], setting: AxisRun) -> str | None:
         problems = [problem for check in checks for problem in check]
         if problems:
             return f"the {setting.axis} change failed: {'; '.join(problems)}"
+    if setting.axis == "isolation":
+        # Every test reports a setup phase, even one that is then skipped.
+        started = [r["nodeid"] for r in reports if r.get("when") == "setup"]
+        if started and started[-1] != test_id:
+            return "the target test did not run last"
     if setting.workers > 1:
         # A worker that crashed never sends its final line.
         seen = {r["worker"] for r in reports if r.get("worker")}
@@ -154,7 +174,7 @@ def run_single_test(
             [str(python.absolute()), "-m", "pytest", *PYTEST_OPTIONS,
              *setting.pytest_args(test_id)],
             cwd=tree.path,
-            env=build_env(temp_dir, tree.path, repo_dir, setting),
+            env=build_env(temp_dir, tree.path, repo_dir, setting, test_id),
             timeout_s=timeout_s,
             log=temp_dir / "output.log",
         )
@@ -165,7 +185,9 @@ def run_single_test(
     outcome: Outcome
     if result.timed_out:
         outcome = "timeout"
-    elif problem := import_problem(reports) or setting_problem(reports, setting):
+    elif problem := import_problem(reports) or setting_problem(
+        reports, setting, test_id
+    ):
         outcome = "error"
         output_tail += f"\n[witness] {problem}"
     else:
@@ -185,4 +207,7 @@ def run_single_test(
         exit_status=result.exit_status,
         duration_s=result.duration_s,
         output_tail=output_tail,
+        failure_signature=(
+            failure_signature(test_reports, test_id) if outcome == "failed" else None
+        ),
     )

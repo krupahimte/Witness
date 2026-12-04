@@ -14,6 +14,7 @@ from witness.harness.runner import run_single_test
 
 ORDER = '''
 STATE = []
+def test_early_victim(): assert not STATE
 def test_first(): pass
 def test_polluter(): STATE.append(1)
 def test_victim(): assert not STATE
@@ -84,6 +85,16 @@ def test_isolation_shows_damage_from_the_same_file(repo):
     assert {t.partition("::")[0] for t in after_file.order} == {"test_order.py"}
 
 
+def test_isolation_runs_the_target_last(repo):
+    # Damage comes from a test that is later in the file than the target.
+    victim = "test_order.py::test_early_victim"
+    assert run(repo, victim, repeat()).outcome == "passed"
+    result = run(repo, victim, isolation())
+    assert result.outcome == "failed", result.output_tail
+    assert result.order[-1] == victim
+    assert len(result.order) == 6  # the whole file still ran
+
+
 def test_failing_neighbour_does_not_change_our_outcome(repo):
     result = run(repo, "test_order.py::test_first", isolation())
     assert (result.outcome, result.exit_status) == ("passed", 1)
@@ -111,6 +122,8 @@ def test_parallel_reveals_a_clash(repo):
     assert run(repo, target, isolation()).outcome == "passed"
     result = run(repo, target, parallel(2))
     assert (result.outcome, result.workers) == ("failed", 2), result.output_tail
+    # Details still arrive when the test ran in a worker process.
+    assert result.failure_signature.frames[-1].symbol == "test_target"
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="Windows ignores TZ")

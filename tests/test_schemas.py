@@ -1,4 +1,5 @@
 from collections import Counter
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -17,6 +18,7 @@ def load(path, model):
 def failure(**changes):
     data = dict(
         failure_id="f1", repo="owner/name", commit="abc123",
+        failed_at=datetime(2026, 12, 1, tzinfo=UTC),
         test_id="tests/test_a.py::test_x", error_signature="AssertionError",
         log_redacted="", infra_signal=False,
     )
@@ -34,7 +36,8 @@ def run(**changes):
 
 def verdict(**changes):
     data = dict(
-        verdict="flake", evidence=["r1", "r2"], pass_count=1, fail_count=1,
+        failure_id="f1", verdict="flake", evidence=["r1", "r2", "r3"],
+        pass_count=1, fail_count=2,
         action="quarantine_pr",
     )
     return Verdict(**(data | changes))
@@ -71,6 +74,12 @@ def test_failure_identity_fields_are_required(field):
     {"test_id": "--collect-only"},      # would look like a pytest option
     {"test_id": "tests/a.py::t\n-x"},
     {"repo": "../elsewhere"},
+    {"failed_at": datetime(2026, 12, 1)},  # no time zone: history cutoff unclear
+    {"stack_frames": [{"file": "/abs/src/a.py", "symbol": "f", "line": 1}]},
+    {"stack_frames": [{"file": "C:/src/a.py", "symbol": "f", "line": 1}]},
+    {"stack_frames": [{"file": r"src\a.py", "symbol": "f", "line": 1}]},
+    {"stack_frames": [{"file": "../other/a.py", "symbol": "f", "line": 1}]},
+    {"label": "flake"},                 # checked labels never travel with a failure
 ])
 def test_bad_failure_is_rejected(changes):
     with pytest.raises(ValidationError):
@@ -102,6 +111,15 @@ def test_bad_run_is_rejected(changes):
         run(**changes)
 
 
+def test_failure_signature_only_on_failed_runs():
+    signature = {"error_type": "AssertionError", "message": "",
+                 "frames": [{"file": "tests/test_a.py", "symbol": "test_x", "line": 3}]}
+    assert run(outcome="failed", exit_status=1, failure_signature=signature)
+    assert run(outcome="failed", exit_status=1).failure_signature is None  # can't tell
+    with pytest.raises(ValidationError):
+        run(outcome="passed", exit_status=0, failure_signature=signature)
+
+
 def test_fields_cannot_be_reassigned():
     result = run()
     with pytest.raises(ValidationError):
@@ -122,7 +140,8 @@ def test_valid_verdicts():
 
 @pytest.mark.parametrize("changes", [
     {"evidence": []},                                        # unproven flake
-    {"fail_count": 0},                                       # never reproduced
+    {"fail_count": 1},                                       # needs 2 failures
+    {"pass_count": 0},                                       # never passed
     {"verdict": "regression"},                               # quarantining a bug
     {"verdict": "unknown", "missing_evidence": "x"},         # quarantining unknown
     {"verdict": "unknown", "action": "escalate"},            # no reason given

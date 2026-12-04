@@ -13,6 +13,10 @@ import sys
 import sysconfig
 import time
 
+import pytest
+
+MESSAGE_LIMIT = 500
+
 
 def _write(line):
     with open(os.environ["WITNESS_REPORT"], "a", encoding="utf-8") as file:
@@ -91,6 +95,13 @@ def pytest_configure(config):
     _write({"setting_problems": [] if blocked else [problem]})
 
 
+def pytest_collection_modifyitems(session, config, items):
+    """Isolation runs: run the target after every other test in its file."""
+    target = os.environ.get("WITNESS_TARGET_LAST")
+    if target:
+        items.sort(key=lambda item: item.nodeid == target)  # stable sort
+
+
 def pytest_sessionstart(session):
     wanted = json.loads(os.environ["WITNESS_EXPECTED_ENV"])
     if not wanted:
@@ -106,10 +117,48 @@ def pytest_sessionstart(session):
     _write({"setting_problems": [problem for problem in problems if problem]})
 
 
+def _signature(item, excinfo):
+    """Type, first message line and code path, keeping repo files only."""
+    root = _clean(str(item.config.rootpath))
+    frames = []
+    for entry in excinfo.traceback:
+        path = _clean(str(entry.path))
+        if not _inside(path, root):
+            continue  # pytest, the standard library, installed packages
+        code = entry.frame.code.raw
+        frames.append({
+            "file": os.path.relpath(path, root).replace(os.sep, "/"),
+            "symbol": getattr(code, "co_qualname", code.co_name),
+            "line": entry.lineno + 1,
+        })
+    kind = excinfo.type
+    name = kind.__qualname__ if kind.__module__ == "builtins" else (
+        f"{kind.__module__}.{kind.__qualname__}"
+    )
+    lines = str(excinfo.value).splitlines()
+    message = lines[0][:MESSAGE_LIMIT] if lines else ""
+    return {"error_type": name, "message": message, "frames": frames}
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_makereport(item, call):
+    report = yield
+    if call.when == "call" and report.failed and call.excinfo is not None:
+        try:
+            report.witness_signature = _signature(item, call.excinfo)
+        except Exception:
+            pass  # no signature: the failure then counts as "can't tell"
+    return report
+
+
 def pytest_runtest_logreport(report):
     if os.environ.get("PYTEST_XDIST_WORKER"):
         return  # the xdist controller receives the same report
-    _write({"nodeid": report.nodeid, "when": report.when, "outcome": report.outcome})
+    line = {"nodeid": report.nodeid, "when": report.when, "outcome": report.outcome}
+    signature = getattr(report, "witness_signature", None)
+    if signature is not None:
+        line["signature"] = signature
+    _write(line)
 
 
 def pytest_sessionfinish(session):

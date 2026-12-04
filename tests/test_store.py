@@ -1,6 +1,6 @@
 import pytest
 
-from conftest import fake_runner
+from conftest import GREEN, fake_runner, mock_record
 from witness.harness.budget import investigate
 from witness.harness.store import (
     RESULTS_FILE, StoreError, append_result, load_investigation, load_results,
@@ -8,16 +8,18 @@ from witness.harness.store import (
 )
 
 
-def mixed(axis, n):
-    return {"repeat": "passed", "shuffled_order": "failed"}.get(axis, "error")
+def mixed(setting, n):
+    return {"repeat": "passed", "shuffled_order": "failed"}.get(setting.axis, "error")
 
 
-def record(root, rules, outcome_for=mixed):
-    return record_investigation(root, "MOCK", rules, fake_runner(outcome_for))
+def record(root, rules, outcome_for=mixed, green=lambda n: "passed"):
+    return record_investigation(
+        root, mock_record(), rules, fake_runner(outcome_for, green)
+    )
 
 
 def test_earlier_results_survive_a_crash(tmp_path, rules):
-    def crash_on_third(axis, n):
+    def crash_on_third(setting, n):
         if n == 3:
             raise KeyboardInterrupt
         return "failed"
@@ -33,15 +35,25 @@ def test_earlier_results_survive_a_crash(tmp_path, rules):
 def test_saved_investigation_replays_identically(tmp_path, rules):
     order = ["isolation", "repeat", "xdist", "shuffled_order", "environment"]
     run_dir, done = record_investigation(
-        tmp_path, "MOCK", rules, fake_runner(mixed), order
+        tmp_path, mock_record(), rules, fake_runner(mixed), order
     )
     assert done.stop_reason == "enough_evidence"
-    assert done.skipped_axes == ["xdist"]
+    assert done.skipped_axes == ["xdist"]  # isolation has only 2 runs to skip
     saved = load_results(run_dir)
     assert saved == done.results
 
     summary = load_investigation(run_dir)
-    again = investigate(summary.rules, replay_runner(saved, "MOCK"), summary.order)
+    again = investigate(
+        summary.rules, replay_runner(saved, "MOCK"), mock_record(), summary.order
+    )
+    assert again == done
+
+
+def test_replay_covers_runs_on_the_last_good_commit(tmp_path, rules):
+    run_dir, done = record(tmp_path, rules, lambda setting, n: "failed")
+    assert done.stop_reason == "enough_evidence"  # a regression
+    assert sum(r.commit == GREEN for r in done.results) == rules.control_runs
+    again = investigate(rules, replay_runner(load_results(run_dir), "MOCK"), mock_record())
     assert again == done
 
 
@@ -49,7 +61,7 @@ def test_replay_stops_when_a_result_is_missing(tmp_path, rules):
     _, done = record(tmp_path, rules)
     del done.results[1]
     with pytest.raises(StoreError, match="missing result: repeat #2"):
-        investigate(rules, replay_runner(done.results, "MOCK"))
+        investigate(rules, replay_runner(done.results, "MOCK"), mock_record())
 
 
 def test_replay_refuses_a_changed_setting(tmp_path, rules):
@@ -57,16 +69,16 @@ def test_replay_refuses_a_changed_setting(tmp_path, rules):
     changed = [r.model_copy(update={"seed": 999}) if r.axis == "shuffled_order" else r
                for r in done.results]
     with pytest.raises(StoreError, match="missing result: shuffled_order #1"):
-        investigate(rules, replay_runner(changed, "MOCK"))
+        investigate(rules, replay_runner(changed, "MOCK"), mock_record())
 
 
-def test_replay_refuses_duplicates_and_mixed_commits(tmp_path, rules):
+def test_replay_refuses_duplicates_and_mixed_tests(tmp_path, rules):
     _, done = record(tmp_path, rules)
     first = done.results[0]
     with pytest.raises(StoreError, match="two saved results"):
         replay_runner([first, first.model_copy(update={"run_id": "other"})], "MOCK")
-    with pytest.raises(StoreError, match="one commit"):
-        replay_runner([first, first.model_copy(update={"commit": "def456"})], "MOCK")
+    with pytest.raises(StoreError, match="one test"):
+        replay_runner([first, first.model_copy(update={"test_id": "t.py::other"})], "MOCK")
     with pytest.raises(StoreError, match="found 0"):
         replay_runner(done.results, "someone-else")
 
@@ -103,4 +115,6 @@ def test_each_investigation_gets_its_own_folder(tmp_path, rules):
 
 def test_results_of_another_failure_are_refused(tmp_path, rules):
     with pytest.raises(StoreError, match="belongs to MOCK"):
-        record_investigation(tmp_path, "other", rules, fake_runner(mixed))
+        record_investigation(
+            tmp_path, mock_record(failure_id="other"), rules, fake_runner(mixed)
+        )

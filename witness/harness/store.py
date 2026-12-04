@@ -11,11 +11,13 @@ from pathlib import Path
 
 from witness.harness.axes import AxisRun
 from witness.harness.budget import Investigation, Runner, StopReason, investigate
+from witness.repro import Recipe, render_markdown
 from witness.rules import Rules
-from witness.schemas import Axis, Contract, NonEmpty, RunResult
+from witness.schemas import Axis, Contract, FailureRecord, NonEmpty, RunResult
 
 RESULTS_FILE = "run_results.jsonl"
 SUMMARY_FILE = "investigation.json"
+RECIPE_JSON, RECIPE_MD = "recipe.json", "recipe.md"
 
 
 class StoreError(RuntimeError):
@@ -31,6 +33,7 @@ class InvestigationRecord(Contract):
     run_ids: list[NonEmpty]
     stop_reason: StopReason
     skipped_axes: list[Axis]
+    control_note: str | None = None
 
 
 def _write_synced(path: Path, mode: str, text: str) -> None:
@@ -81,22 +84,23 @@ def load_investigation(run_dir: Path) -> InvestigationRecord:
 
 def record_investigation(
     root: Path,
-    failure_id: str,
+    record: FailureRecord,
     rules: Rules,
     run: Runner,
     order: Sequence[Axis] | None = None,
 ) -> tuple[Path, Investigation]:
     """Investigate in a new folder, saving every result before the next run."""
     run_dir = create_run_dir(root)
+    failure_id = record.failure_id
 
-    def run_and_save(setting: AxisRun, attempt: int) -> RunResult:
-        result = run(setting, attempt)
+    def run_and_save(setting: AxisRun, attempt: int, commit: str) -> RunResult:
+        result = run(setting, attempt, commit)
         if result.failure_id != failure_id:
             raise StoreError(f"result belongs to {result.failure_id}, not {failure_id}")
         append_result(run_dir, result)
         return result
 
-    done = investigate(rules, run_and_save, order)
+    done = investigate(rules, run_and_save, record, order)
     record = InvestigationRecord(
         failure_id=failure_id,
         order=list(rules.axis_order if order is None else order),
@@ -104,9 +108,16 @@ def record_investigation(
         run_ids=[result.run_id for result in done.results],
         stop_reason=done.stop_reason,
         skipped_axes=done.skipped_axes,
+        control_note=done.control_note,
     )
     _write_synced(run_dir / SUMMARY_FILE, "x", record.model_dump_json(indent=2) + "\n")
     return run_dir, done
+
+
+def write_recipe(run_dir: Path, recipe: Recipe) -> None:
+    """Save recipe.md and recipe.json once; an existing recipe is never replaced."""
+    _write_synced(run_dir / RECIPE_JSON, "x", recipe.model_dump_json(indent=2) + "\n")
+    _write_synced(run_dir / RECIPE_MD, "x", render_markdown(recipe))
 
 
 def run_key(
@@ -120,25 +131,31 @@ def run_key(
 
 
 def replay_runner(results: list[RunResult], failure_id: str) -> Runner:
-    """A Runner that returns saved results and never runs a test."""
+    """A Runner that returns saved results and never runs a test.
+
+    Saved runs may cover two commits: the failing one and the last good one.
+    """
     mine = [result for result in results if result.failure_id == failure_id]
-    subjects = {(result.commit, result.test_id) for result in mine}
-    if len(subjects) != 1:
-        raise StoreError(f"{failure_id} needs one commit and test, found {len(subjects)}")
-    commit, test_id = subjects.pop()
+    tests = {result.test_id for result in mine}
+    if len(tests) != 1:
+        raise StoreError(f"{failure_id} needs one test, found {len(tests)}")
+    test_id = tests.pop()
+    commits = {result.commit for result in mine}
 
     saved: dict[str, RunResult] = {}
     for result in mine:
         setting = AxisRun(result.axis, result.seed, result.workers, result.env)
-        key = run_key(failure_id, commit, test_id, setting, result.attempt)
+        key = run_key(failure_id, result.commit, test_id, setting, result.attempt)
         if key in saved:
             raise StoreError(f"two saved results for {result.axis} #{result.attempt}")
         saved[key] = result
 
-    def run(setting: AxisRun, attempt: int) -> RunResult:
-        key = run_key(failure_id, commit, test_id, setting, attempt)
+    def run(setting: AxisRun, attempt: int, commit: str) -> RunResult:
+        # The caller may give a short commit id; saved results hold full ones.
+        full = [c for c in commits if c.startswith(commit)]
+        key = run_key(failure_id, full[0], test_id, setting, attempt) if len(full) == 1 else ""
         if key not in saved:
-            raise StoreError(f"missing result: {setting.axis} #{attempt}")
+            raise StoreError(f"missing result: {setting.axis} #{attempt} on {commit}")
         return saved[key]
 
     return run

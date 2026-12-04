@@ -29,6 +29,7 @@ def test_hang():
     subprocess.Popen([sys.executable, "-c", code])
     time.sleep(60)
 '''
+TARGET_LINES = TARGET.splitlines()
 
 
 @pytest.fixture
@@ -63,6 +64,15 @@ def test_outcome(repo, name, outcome):
     assert result.outcome == outcome, result.output_tail
     if outcome in ("passed", "failed"):
         assert result.order == [f"test_t.py::{name}"]  # nothing else ran
+
+
+def test_failure_details_are_recorded_for_the_target(repo):
+    result = run(repo, "test_bad")
+    found = result.failure_signature
+    assert found.error_type == "AssertionError"
+    assert [(f.file, f.symbol) for f in found.frames] == [("test_t.py", "test_bad")]
+    assert found.frames[0].line == TARGET_LINES.index("def test_bad(): assert 1 == 2") + 2
+    assert run(repo, "test_setup").failure_signature is None  # error, not failed
 
 
 def test_timeout_stops_child_processes(repo):
@@ -102,3 +112,15 @@ def test_failing_neighbour_is_not_blamed_on_the_target():
 
     reports = phases("t.py::neighbour", "failed") + phases("t.py::target", "passed")
     assert classify(reports, "t.py::target", 1) == "passed"
+
+
+def test_isolation_run_where_target_was_not_last_is_rejected():
+    from witness.harness.axes import isolation
+    from witness.harness.runner import setting_problem
+
+    def setup(nodeid):
+        return {"nodeid": nodeid, "when": "setup", "outcome": "passed"}
+
+    last = [setup("t.py::other"), setup("t.py::target")]
+    assert setting_problem(last, isolation(), "t.py::target") is None
+    assert "did not run last" in setting_problem(last[::-1], isolation(), "t.py::target")

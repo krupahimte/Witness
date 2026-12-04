@@ -6,7 +6,7 @@ Change these only through a PR the other person approves.
 
 from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
 # These values later reach git and pytest command lines. Restricting them here
 # stops a value such as "--force" from being read as a command option.
@@ -29,9 +29,32 @@ class Contract(BaseModel):
 
 
 class StackFrame(Contract):
+    """One step of a code path. Agreed format: repo files only, relative to the
+    repo root with '/' separators; qualified symbol where possible."""
+
     file: NonEmpty
     symbol: NonEmpty
     line: int = Field(ge=1)
+
+    @model_validator(mode="after")
+    def check_relative_path(self) -> Self:
+        parts = self.file.split("/")
+        if "\\" in self.file or self.file.startswith("/") or ":" in parts[0]:
+            raise ValueError(f"file must be relative to the repo root: {self.file!r}")
+        if ".." in parts:
+            raise ValueError(f"file must stay inside the repo: {self.file!r}")
+        return self
+
+
+class FailureSignature(Contract):
+    """How a test failed: exception type, first message line, code path.
+
+    frames run from the outermost call to the line that raised.
+    """
+
+    error_type: NonEmpty
+    message: str
+    frames: list[StackFrame] = Field(default_factory=list)
 
 
 class FailureRecord(Contract):
@@ -39,15 +62,17 @@ class FailureRecord(Contract):
 
     error_signature describes the original failure. Confirming reproduction
     requires matching rerun evidence against that failure. History and model
-    fields carry triage inputs only.
+    fields carry triage inputs only, and model fields may be None.
     """
 
     failure_id: NonEmpty
     repo: RepoName
     commit: Commit
     last_green_commit: Commit | None = None
+    failed_at: AwareDatetime  # history must come from before this moment
     test_id: TestId
     error_signature: NonEmpty
+    error_type: NonEmpty | None = None  # exact exception class, if known
     stack_frames: list[StackFrame] = Field(default_factory=list)
     log_redacted: str
 
@@ -82,9 +107,12 @@ class RunResult(Contract):
     exit_status: int | None = None
     duration_s: float = Field(ge=0)
     output_tail: str
+    failure_signature: FailureSignature | None = None  # only when outcome is failed
 
     @model_validator(mode="after")
     def check_outcome_matches_exit(self) -> Self:
+        if self.failure_signature is not None and self.outcome != "failed":
+            raise ValueError("only a failed run has a failure_signature")
         if self.outcome == "timeout" and self.exit_status is not None:
             raise ValueError("a timeout has no exit_status")
         if self.outcome in ("passed", "failed", "skipped") and self.exit_status is None:
@@ -103,8 +131,12 @@ class Suspect(Contract):
 
 
 class Verdict(Contract):
-    """The engine's answer. evidence holds RunResult.run_id values."""
+    """The engine's answer. evidence holds RunResult.run_id values.
 
+    fail_count counts only failures that match the original failure.
+    """
+
+    failure_id: NonEmpty
     verdict: Literal["flake", "infra", "regression", "unknown"]
     evidence: list[NonEmpty] = Field(default_factory=list)
     pass_count: int = Field(ge=0)
@@ -117,8 +149,8 @@ class Verdict(Contract):
     def check_safety_rules(self) -> Self:
         if self.verdict in ("flake", "regression") and not self.evidence:
             raise ValueError(f"{self.verdict} needs evidence")
-        if self.verdict == "flake" and self.fail_count == 0:
-            raise ValueError("flake needs at least one reproduced failure")
+        if self.verdict == "flake" and (self.fail_count < 2 or self.pass_count < 1):
+            raise ValueError("flake needs 2 matching failures and a pass")
         if self.verdict == "unknown" and self.missing_evidence is None:
             raise ValueError("unknown must name the missing evidence")
         if self.action == "quarantine_pr" and self.verdict != "flake":
