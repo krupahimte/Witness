@@ -1,0 +1,2 @@
+# Optional report renderer only. Core evaluation uses Witness's locked dependencies.
+matplotlib==3.10.8
