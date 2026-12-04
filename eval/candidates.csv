@@ -1,0 +1,16 @@
+candidate_id,source_url,repository,sha,node_id
+C001,https://github.com/spulec/freezegun/pull/407,https://github.com/spulec/freezegun,b46da782a7a051081fd51577749cfc0074db0cc6,tests/test_class_import.py::test_import_after_start
+C002,https://github.com/TestingResearchIllinois/idoft/blob/master/py-data.csv,https://github.com/spulec/freezegun,b46da782a7a051081fd51577749cfc0074db0cc6,tests/test_class_import.py::test_can_ignore_email_module
+C003,https://github.com/TestingResearchIllinois/idoft/blob/master/py-data.csv,https://github.com/spulec/freezegun,b46da782a7a051081fd51577749cfc0074db0cc6,tests/test_class_import.py::test_fake_uses_real_when_ignored
+C004,https://github.com/TestingResearchIllinois/idoft/blob/master/py-data.csv,https://github.com/spulec/freezegun,b46da782a7a051081fd51577749cfc0074db0cc6,tests/test_datetimes.py::test_context_manager
+C005,https://github.com/TestingResearchIllinois/idoft/blob/master/py-data.csv,https://github.com/spulec/freezegun,b46da782a7a051081fd51577749cfc0074db0cc6,tests/test_datetimes.py::test_min_and_max
+C006,https://github.com/TestingResearchIllinois/idoft/blob/master/py-data.csv,https://github.com/spulec/freezegun,b46da782a7a051081fd51577749cfc0074db0cc6,tests/test_datetimes.py::test_nested_context_manager
+C007,https://github.com/TestingResearchIllinois/idoft/blob/master/py-data.csv,https://github.com/spulec/freezegun,b46da782a7a051081fd51577749cfc0074db0cc6,tests/test_datetimes.py::test_nested_context_manager_with_tz_offsets
+C008,https://github.com/TestingResearchIllinois/idoft/blob/master/py-data.csv,https://github.com/spulec/freezegun,b46da782a7a051081fd51577749cfc0074db0cc6,tests/test_datetimes.py::test_simple_api
+C009,https://github.com/TestingResearchIllinois/idoft/blob/master/py-data.csv,https://github.com/spulec/freezegun,b46da782a7a051081fd51577749cfc0074db0cc6,tests/test_datetimes.py::test_time_localtime
+C010,https://github.com/TestingResearchIllinois/idoft/blob/master/py-data.csv,https://github.com/spulec/freezegun,b46da782a7a051081fd51577749cfc0074db0cc6,tests/test_datetimes.py::test_time_ns
+C011,https://github.com/TestingResearchIllinois/idoft/blob/master/py-data.csv,https://github.com/spulec/freezegun,b46da782a7a051081fd51577749cfc0074db0cc6,tests/test_errors.py::test_ignore_errors_in_start[ImportError]
+C012,https://github.com/TestingResearchIllinois/idoft/blob/master/py-data.csv,https://github.com/spulec/freezegun,b46da782a7a051081fd51577749cfc0074db0cc6,tests/test_errors.py::test_ignore_errors_in_start[TypeError]
+C013,https://github.com/TestingResearchIllinois/idoft/blob/master/py-data.csv,https://github.com/spulec/freezegun,b46da782a7a051081fd51577749cfc0074db0cc6,tests/test_uuid.py::test_uuid1_future
+C014,https://github.com/TestingResearchIllinois/idoft/blob/master/py-data.csv,https://github.com/spulec/freezegun,b46da782a7a051081fd51577749cfc0074db0cc6,tests/test_warnings.py::test_ignore_warnings_in_start
+C015,https://github.com/TestingResearchIllinois/idoft/blob/master/py-data.csv,https://github.com/spulec/freezegun,b46da782a7a051081fd51577749cfc0074db0cc6,tests/test_warnings.py::test_ignore_warnings_in_stop
