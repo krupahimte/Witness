@@ -35,7 +35,12 @@ class StackFrame(Contract):
 
 
 class FailureRecord(Contract):
-    """One red test. Fields that come from a model may be None."""
+    """One observed failure episode for a test.
+
+    error_signature describes the original failure. Confirming reproduction
+    requires matching rerun evidence against that failure. History and model
+    fields carry triage inputs only.
+    """
 
     failure_id: NonEmpty
     repo: RepoName
