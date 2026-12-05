@@ -1,0 +1,141 @@
+{
+ "error_type": "AssertionError",
+ "message": "assert 'tests.another_module' not in dict_keys(['sys', 'builtins', '_frozen_importlib', '_imp', '_thread', '_warnings', '_weakref', 'winreg', '_io', 'marsh...l', 'multiprocessing.connection', 'multiprocessing.queues', 'concurrent.futures.process', 'concurrent.futures.thread'])",
+ "frames": [
+  {
+   "file": ".venv/lib/site-packages/_pytest/runner.py",
+   "symbol": "CallInfo.from_call",
+   "line": 341
+  },
+  {
+   "file": ".venv/lib/site-packages/_pytest/runner.py",
+   "symbol": "call_and_report.<locals>.<lambda>",
+   "line": 242
+  },
+  {
+   "file": ".venv/lib/site-packages/pluggy/_caller.py",
+   "symbol": "HookCaller.__call__",
+   "line": 197
+  },
+  {
+   "file": ".venv/lib/site-packages/pluggy/_manager.py",
+   "symbol": "PluginManager._hookexec",
+   "line": 183
+  },
+  {
+   "file": ".venv/lib/site-packages/pluggy/_execution.py",
+   "symbol": "_multicall",
+   "line": 195
+  },
+  {
+   "file": ".venv/lib/site-packages/pluggy/_execution.py",
+   "symbol": "_multicall",
+   "line": 167
+  },
+  {
+   "file": ".venv/lib/site-packages/_pytest/threadexception.py",
+   "symbol": "pytest_runtest_call",
+   "line": 92
+  },
+  {
+   "file": ".venv/lib/site-packages/_pytest/threadexception.py",
+   "symbol": "thread_exception_runtest_hook",
+   "line": 68
+  },
+  {
+   "file": ".venv/lib/site-packages/pluggy/_execution.py",
+   "symbol": "_multicall",
+   "line": 167
+  },
+  {
+   "file": ".venv/lib/site-packages/_pytest/unraisableexception.py",
+   "symbol": "pytest_runtest_call",
+   "line": 95
+  },
+  {
+   "file": ".venv/lib/site-packages/_pytest/unraisableexception.py",
+   "symbol": "unraisable_exception_runtest_hook",
+   "line": 70
+  },
+  {
+   "file": ".venv/lib/site-packages/pluggy/_execution.py",
+   "symbol": "_multicall",
+   "line": 167
+  },
+  {
+   "file": ".venv/lib/site-packages/_pytest/logging.py",
+   "symbol": "LoggingPlugin.pytest_runtest_call",
+   "line": 846
+  },
+  {
+   "file": ".venv/lib/site-packages/_pytest/logging.py",
+   "symbol": "LoggingPlugin._runtest_for",
+   "line": 829
+  },
+  {
+   "file": ".venv/lib/site-packages/pluggy/_execution.py",
+   "symbol": "_multicall",
+   "line": 167
+  },
+  {
+   "file": ".venv/lib/site-packages/_pytest/capture.py",
+   "symbol": "CaptureManager.pytest_runtest_call",
+   "line": 898
+  },
+  {
+   "file": ".venv/lib/site-packages/pluggy/_execution.py",
+   "symbol": "_multicall",
+   "line": 167
+  },
+  {
+   "file": ".venv/lib/site-packages/_pytest/skipping.py",
+   "symbol": "pytest_runtest_call",
+   "line": 257
+  },
+  {
+   "file": ".venv/lib/site-packages/pluggy/_execution.py",
+   "symbol": "_multicall",
+   "line": 147
+  },
+  {
+   "file": ".venv/lib/site-packages/_pytest/runner.py",
+   "symbol": "pytest_runtest_call",
+   "line": 174
+  },
+  {
+   "file": ".venv/lib/site-packages/_pytest/python.py",
+   "symbol": "Function.runtest",
+   "line": 1627
+  },
+  {
+   "file": ".venv/lib/site-packages/pluggy/_caller.py",
+   "symbol": "HookCaller.__call__",
+   "line": 197
+  },
+  {
+   "file": ".venv/lib/site-packages/pluggy/_manager.py",
+   "symbol": "PluginManager._hookexec",
+   "line": 183
+  },
+  {
+   "file": ".venv/lib/site-packages/pluggy/_execution.py",
+   "symbol": "_multicall",
+   "line": 195
+  },
+  {
+   "file": ".venv/lib/site-packages/pluggy/_execution.py",
+   "symbol": "_multicall",
+   "line": 147
+  },
+  {
+   "file": ".venv/lib/site-packages/_pytest/python.py",
+   "symbol": "pytest_pyfunc_call",
+   "line": 159
+  },
+  {
+   "file": "tests/test_class_import.py",
+   "symbol": "test_import_after_start",
+   "line": 135
+  }
+ ]
+}

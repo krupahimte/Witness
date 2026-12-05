@@ -40,8 +40,13 @@ def read_report(
     if root.tag not in {"testsuite", "testsuites"}:
         raise ValueError(f"expected JUnit testsuite or testsuites, got {root.tag!r}")
 
+    suite_of = {
+        child: parent for parent in root.iter() if parent.tag == "testsuite"
+        for child in parent
+    }
     records = []
     for index, case in enumerate(root.iter("testcase"), start=1):
+        suite = suite_of.get(case)
         name = case.get("name")
         if not name or not name.strip():
             raise ValueError(f"testcase {index} is missing its name")
@@ -94,6 +99,8 @@ def read_report(
                 "xml_status": raw_status,
                 "xml_status_attributes": dict(status.attrib) if status is not None else None,
                 "xml_child_tags": [child.tag for child in case],
+                # Session start of the enclosing suite, not this test's own time.
+                "testsuite_timestamp": suite.get("timestamp") if suite is not None else None,
             },
         ))
     return records
