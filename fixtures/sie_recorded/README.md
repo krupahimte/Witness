@@ -8,6 +8,7 @@ the cloud build environment cannot reach `api.superlinked.com`.
 |---|---|---|
 | `models.json` | `SIEClient.list_models()` output, 55 models | `sie_probe.py` |
 | `pii-redact-response.json` | `extract("superlinked/pii-redact", ...)` on 2 texts | `sie_probe2.py` |
+| `pii-redact-request.json` | The 2 input texts below, as JSON (added 5 Dec for `witness.sie.recorded`; transcribed from this README, text 0 cannot be checked against the response because it has no entities) | hand |
 
 Inputs to the pii-redact call:
 0. `AssertionError: assert 'tests.another_module' not in dict_keys(['sys', 'builtins'])` (public Freezegun C001 line) → no entities
