@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?><!-- MOCK: synthetic test project (tests/test_real.py, written for Witness adversarial tests), run with real pytest 9.2.0: python -m pytest -p no:randomly --junitxml=real.xml tests. Not from any real repository. --><testsuites name="pytest tests"><testsuite name="pytest" errors="2" failures="5" skipped="0" tests="7" time="0.030" timestamp="2026-12-05T16:24:50.370093+05:30" hostname="vm"><testcase classname="tests.test_real" name="test_fail_then_teardown_error" time="0.000"><failure message="assert 3 == 2">bad_teardown = None
+
+    def test_fail_then_teardown_error(bad_teardown):
+&gt;       assert 3 == 2
+E       assert 3 == 2
+
+tests/test_real.py:13: AssertionError</failure></testcase><testcase classname="tests.test_real" name="test_fail_then_teardown_error" time="0.000"><error message="failed on teardown with &quot;RuntimeError: teardown broke&quot;">@pytest.fixture
+    def bad_teardown():
+        yield
+&gt;       raise RuntimeError("teardown broke")
+E       RuntimeError: teardown broke
+
+tests/test_real.py:6: RuntimeError</error></testcase><testcase classname="tests.test_real" name="test_setup_error" time="0.000"><error message="failed on setup with &quot;RuntimeError: setup broke&quot;">@pytest.fixture
+    def bad_setup():
+&gt;       raise RuntimeError("setup broke")
+E       RuntimeError: setup broke
+
+tests/test_real.py:10: RuntimeError</error></testcase><testcase classname="tests.test_real" name="test_chained" time="0.000"><failure message="RuntimeError: config failed">def test_chained():
+        try:
+&gt;           load()
+
+tests/test_real.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load():
+&gt;       raise FileNotFoundError("missing.cfg")
+E       FileNotFoundError: missing.cfg
+
+tests/test_real.py:19: FileNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+    def test_chained():
+        try:
+            load()
+        except FileNotFoundError as e:
+&gt;           raise RuntimeError("config failed") from e
+E           RuntimeError: config failed
+
+tests/test_real.py:25: RuntimeError</failure></testcase><testcase classname="tests.test_real" name="test_param[a b]" time="0.001"><failure message="AssertionError: assert 'a b' == 'x'&#10;  &#10;  - x&#10;  + a b">v = 'a b'
+
+    @pytest.mark.parametrize("v", ["a b", "é☃", "a::b"])
+    def test_param(v):
+&gt;       assert v == "x"
+E       AssertionError: assert 'a b' == 'x'
+E         
+E         - x
+E         + a b
+
+tests/test_real.py:29: AssertionError</failure></testcase><testcase classname="tests.test_real" name="test_param[\xe9\u2603]" time="0.001"><failure message="AssertionError: assert 'é☃' == 'x'&#10;  &#10;  - x&#10;  + é☃">v = 'é☃'
+
+    @pytest.mark.parametrize("v", ["a b", "é☃", "a::b"])
+    def test_param(v):
+&gt;       assert v == "x"
+E       AssertionError: assert 'é☃' == 'x'
+E         
+E         - x
+E         + é☃
+
+tests/test_real.py:29: AssertionError</failure></testcase><testcase classname="tests.test_real" name="test_param[a::b]" time="0.000"><failure message="AssertionError: assert 'a::b' == 'x'&#10;  &#10;  - x&#10;  + a::b">v = 'a::b'
+
+    @pytest.mark.parametrize("v", ["a b", "é☃", "a::b"])
+    def test_param(v):
+&gt;       assert v == "x"
+E       AssertionError: assert 'a::b' == 'x'
+E         
+E         - x
+E         + a::b
+
+tests/test_real.py:29: AssertionError</failure></testcase></testsuite></testsuites>
