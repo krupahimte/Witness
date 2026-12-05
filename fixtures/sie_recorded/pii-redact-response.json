@@ -1,0 +1,73 @@
+[
+ {
+  "entities": [],
+  "relations": [],
+  "classifications": [],
+  "objects": [],
+  "id": "0",
+  "model": "superlinked/pii-redact",
+  "request": {
+   "id": "01a24534-a305-7d22-8ba5-e1902ee842c6",
+   "credits_debited": 2,
+   "rate_book_version": "2026-12-03-production-bootstrap-v70",
+   "credits_debited_decimal": "2.000000",
+   "usage": {
+    "input_tokens": 140,
+    "credits_charged": 2,
+    "rate_book_version": "2026-12-03-production-bootstrap-v70",
+    "credits_charged_decimal": "2.000000"
+   },
+   "execution_identity_sha256": "4520ccf267588f8a0061e21f94bde89933ce9927367d09145857dd6b38cd5264",
+   "execution_binding_sha256": "fc37134ff2c92feaa0b8e98b228f27a4df00515999386d393f44d5b745f1f926",
+   "served_by": "local"
+  }
+ },
+ {
+  "entities": [
+   {
+    "text": "jane.doe@example.com",
+    "label": "email address",
+    "score": 0.99609375,
+    "start": 17,
+    "end": 37,
+    "bbox": null
+   },
+   {
+    "text": "10.0.0.12",
+    "label": "ip address",
+    "score": 0.99072265625,
+    "start": 43,
+    "end": 52,
+    "bbox": null
+   },
+   {
+    "text": "token=abc123",
+    "label": "unique identifier",
+    "score": 0.71435546875,
+    "start": 54,
+    "end": 66,
+    "bbox": null
+   }
+  ],
+  "relations": [],
+  "classifications": [],
+  "objects": [],
+  "id": "1",
+  "model": "superlinked/pii-redact",
+  "request": {
+   "id": "01a24534-a305-7d22-8ba5-e1902ee842c6",
+   "credits_debited": 2,
+   "rate_book_version": "2026-12-03-production-bootstrap-v70",
+   "credits_debited_decimal": "2.000000",
+   "usage": {
+    "input_tokens": 140,
+    "credits_charged": 2,
+    "rate_book_version": "2026-12-03-production-bootstrap-v70",
+    "credits_charged_decimal": "2.000000"
+   },
+   "execution_identity_sha256": "4520ccf267588f8a0061e21f94bde89933ce9927367d09145857dd6b38cd5264",
+   "execution_binding_sha256": "fc37134ff2c92feaa0b8e98b228f27a4df00515999386d393f44d5b745f1f926",
+   "served_by": "local"
+  }
+ }
+]
