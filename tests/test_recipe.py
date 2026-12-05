@@ -3,8 +3,8 @@
 import json
 
 import pytest
-
 from conftest import fake_runner, mock_record
+
 from witness import infra, recipe, retrieval, triage_models
 from witness.cli import main
 from witness.sie.backend import ModelCall, ModelUnavailable, NullBackend

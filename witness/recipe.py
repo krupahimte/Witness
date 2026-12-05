@@ -31,8 +31,13 @@ from witness.harness.axes import AxisRun
 from witness.harness.budget import Runner
 from witness.harness.runner import run_single_test
 from witness.harness.store import (
-    StoreError, create_run_dir, load_investigation, load_results,
-    record_investigation, replay_runner, write_recipe,
+    StoreError,
+    create_run_dir,
+    load_investigation,
+    load_results,
+    record_investigation,
+    replay_runner,
+    write_recipe,
 )
 from witness.repro import build_recipe
 from witness.rules import Rules

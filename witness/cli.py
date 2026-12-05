@@ -11,7 +11,10 @@ from pathlib import Path
 
 from witness.extraction import Episode
 from witness.recipe import (
-    DEFAULT_QUARANTINE_POLICY, real_runner, saved_runner, triage,
+    DEFAULT_QUARANTINE_POLICY,
+    real_runner,
+    saved_runner,
+    triage,
 )
 from witness.retrieval import HistoryItem
 from witness.rules import load_rules
