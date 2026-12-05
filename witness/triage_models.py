@@ -20,7 +20,7 @@ only, never on the held-out split. See docs/triage-models.md.
 
 import math
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any, get_args
 
@@ -170,7 +170,7 @@ def _valid_scores(rows: Any, names: Mapping[str, str]) -> tuple[list[tuple[str, 
         raise ValueError("expected exactly one result")
     scores = getattr(rows[0], "scores", None)
     if not isinstance(scores, list):
-        raise ValueError("result has no score list")
+        raise ValueError("result has no score list")  # noqa: TRY004 (bad model output)
     kept: dict[str, float] = {}
     dropped: list[str] = []
     for pair in scores:
