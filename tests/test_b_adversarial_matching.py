@@ -82,21 +82,12 @@ def test_message_fallback_must_not_hide_different_assertion_values():
     assert compare(from_record(record), found) == "different"  # observed: "message_match"
 
 
-def test_observed_value_blind_match_reaches_the_verdict(rules):
-    """Records exactly what the engine does today with a value-blind match."""
-    record = record_for(3)
-    runs = [rerun(record, "pass-1", None, outcome="passed"),
-            rerun(record, "fail-1", "assert 7 == 2"),
-            rerun(record, "fail-2", "assert 7 == 2")]
-    assert [r.run_id for r in sort_runs(record, runs).matching] == ["fail-1", "fail-2"]
-    result = verdict(record, runs, rules)
-    assert (result.verdict, result.action, result.fail_count) == ("flake", "quarantine_pr", 2)
-
-
 @pytest.mark.xfail(strict=True, reason="FINDING-1: value-blind match yields a quarantine PR")
 def test_different_values_must_not_produce_a_quarantine(rules):
     record = record_for(3)
     runs = [rerun(record, "pass-1", None, outcome="passed"),
             rerun(record, "fail-1", "assert 7 == 2"),
             rerun(record, "fail-2", "assert 7 == 2")]
+    assert [r.run_id for r in sort_runs(record, runs).matching] == []
+    # observed: matching == [fail-1, fail-2]; verdict flake, fail_count 2, quarantine_pr
     assert verdict(record, runs, rules).action != "quarantine_pr"

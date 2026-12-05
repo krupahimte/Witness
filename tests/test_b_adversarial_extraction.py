@@ -14,7 +14,13 @@ from xml.etree.ElementTree import ParseError
 import pytest
 
 from witness.extraction import (
-    LOG_LIMIT, MESSAGE_LIMIT, Blocked, Episode, IdentityMapping, extract, main,
+    LOG_LIMIT,
+    MESSAGE_LIMIT,
+    Blocked,
+    Episode,
+    IdentityMapping,
+    extract,
+    main,
 )
 from witness.ingestion import junit, test_flare
 from witness.ingestion.models import FailureDetails
@@ -51,7 +57,7 @@ def mapping_for(row, node: str):
 def run_module(*args: str) -> subprocess.CompletedProcess:
     env = dict(os.environ, PYTHONPATH=str(ROOT))
     return subprocess.run([sys.executable, "-m", *args], capture_output=True, text=True,
-                          env=env, cwd=ROOT)
+                          env=env, cwd=ROOT, check=False)
 
 
 # Risk 2: re-import idempotency ------------------------------------------------
