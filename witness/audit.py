@@ -45,7 +45,7 @@ Kind = Literal[
 Actor = Literal["witness", "agent", "human"]
 # The entries that end a run. A log whose last entry is not one of these may
 # have lost lines from its end, which the hash chain alone cannot show (D58).
-CLOSING = frozenset({"investigation_end", "proposal", "escalation",
+CLOSING = frozenset({"investigation_end", "proposal", "escalation", "pr_created",
                      "action"})  # a `witness.agent propose` run is one action
 
 
@@ -165,10 +165,11 @@ class AuditLog:
         self.seq, self.last = entry.seq, entry.hash
         return entry
 
-    def record_action(self, decision: ActionDecision, purpose: str) -> AuditEntry:
+    def record_action(self, decision: ActionDecision, purpose: str,
+                      actor: Actor = "agent") -> AuditEntry:
         verdict = "ALLOWED" if decision.allowed else "DENIED"
         return self.record(
-            "action", "agent", f"{verdict} {shlex.join(decision.argv)} - {decision.reason}",
+            "action", actor,f"{verdict} {shlex.join(decision.argv)} - {decision.reason}",
             {"argv": list(decision.argv), "purpose": purpose,
              "allowlist": _plain(decision.allowlist), "guard": _plain(decision.guard)},
             decision.allowed,
@@ -191,22 +192,23 @@ def _log_failed(error: Exception) -> str:
 
 
 def audited_action(log: AuditLog | None, argv: Sequence[str], purpose: str,
-                   model: GuardModel, extra_rules: Sequence[AllowRule] = ()) -> ActionDecision:
+                   model: GuardModel, extra_rules: Sequence[AllowRule] = (),
+                   actor: Actor = "agent") -> ActionDecision:
     """Decide, then log. Allowed only if the decision is safely on disk."""
     decision = check_action(argv, purpose, model, extra_rules)
     try:
         if log is None:
             raise AuditError("no audit log")
-        log.record_action(decision, purpose)
+        log.record_action(decision, purpose, actor)
     except AuditError as error:
         return dataclasses.replace(decision, allowed=False, reason=_log_failed(error))
     return decision
 
 
 def require_audited_action(log: AuditLog | None, argv: Sequence[str], purpose: str,
-                           model: GuardModel,
-                           extra_rules: Sequence[AllowRule] = ()) -> ActionDecision:
-    decision = audited_action(log, argv, purpose, model, extra_rules)
+                           model: GuardModel, extra_rules: Sequence[AllowRule] = (),
+                           actor: Actor = "agent") -> ActionDecision:
+    decision = audited_action(log, argv, purpose, model, extra_rules, actor)
     if not decision.allowed:
         raise ActionDenied(decision)
     return decision

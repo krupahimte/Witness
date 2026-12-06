@@ -158,6 +158,11 @@ _SHA = r"[0-9a-f]{40}"
 _TREE = r".+[/\\]witness-tree-[A-Za-z0-9_]+[/\\]tree"
 _PYTHON_PATH = r"(.*[/\\])?python(3(\.\d+)*)?(\.exe)?"
 _TEST_ID = r"[^-\s][^\x00\r\n]*\.py(::[^\x00\r\n]+)?"
+_PR_BRANCH = r"witness/quarantine-[a-z0-9_-]{1,60}-\d{8}"
+_PR_TITLE = r"Quarantine [^\x00\r\n]{1,200}"
+_BASE = r"[A-Za-z0-9_][A-Za-z0-9._/-]{0,99}"
+_REMOTE = r"[A-Za-z0-9_][A-Za-z0-9._-]{0,49}"
+_REL_PATH = r"[^-/\\\x00\r\n][^\x00\r\n:]*"  # relative, not an option
 _PYTEST_ARG = "|".join([
     "-o", "addopts=", "-p", "no:(rerunfailures|flaky|cacheprovider|randomly)",
     "witness_probe", r"--rootdir=\.", "required_plugins=pytest-(randomly|xdist)",
@@ -177,6 +182,17 @@ BUILT_IN: tuple[AllowRule, ...] = (
     AllowRule(name="pytest-one-test", argv=[_PYTHON_PATH, "-m", "pytest"],
               rest=_PYTEST_ARG),
     AllowRule(name="windows-stop-run", argv=["taskkill", "/F", "/T", "/PID", r"\d{1,10}"]),
+    # Step 13, quarantine PR (D74): only a witness/quarantine-* branch, never main,
+    # never forced (the hard denials above still run first).
+    AllowRule(name="git-resolve-branch", argv=[
+        *_GIT, "rev-parse", "--verify", "--end-of-options", rf"refs/heads/{_BASE}\^\{{commit\}}"]),
+    AllowRule(name="git-pr-branch-create", argv=[*_GIT, "branch", _PR_BRANCH, _SHA]),
+    AllowRule(name="git-pr-stage", argv=[*_GIT, "add", "--"], rest=_REL_PATH),
+    AllowRule(name="git-pr-commit", argv=[*_GIT, "commit", "--quiet", "-m", _PR_TITLE]),
+    AllowRule(name="git-pr-push", argv=[*_GIT, "push", _REMOTE, _PR_BRANCH]),
+    AllowRule(name="gh-pr-create", argv=[
+        "gh", "pr", "create", "--base", _BASE, "--head", _PR_BRANCH, "--title", _PR_TITLE,
+        "--body-file", r"[^\x00\r\n]+[/\\]pr_body\.md"]),
 )
 
 

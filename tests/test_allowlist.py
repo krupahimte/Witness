@@ -125,8 +125,8 @@ def test_denied_command_never_starts(tmp_path):
 
 
 def test_every_process_start_in_witness_goes_through_the_check():
-    """Only process.py and worktree.py may start processes, and every function
-    that does must call require_allowed first."""
+    """Only process.py, worktree.py and pr.py (Step 13) may start processes, and
+    every function that does must call require_allowed first."""
     starters = {"Popen", "run", "call", "check_call", "check_output", "system",
                 "popen", "execv", "execve", "execvp", "spawnv", "spawnl", "startfile"}
     for source in WITNESS.rglob("*.py"):
@@ -139,6 +139,6 @@ def test_every_process_start_in_witness_goes_through_the_check():
                      and n.func.attr in starters]
             if not calls:
                 continue
-            assert source.name in ("process.py", "worktree.py"), (source, function.name)
+            assert source.name in ("process.py", "worktree.py", "pr.py"), (source, function.name)
             names = {n.id for n in ast.walk(function) if isinstance(n, ast.Name)}
             assert "require_allowed" in names, (source, function.name)
