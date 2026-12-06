@@ -1,5 +1,6 @@
 """Read rules.yaml and refuse settings that make no sense."""
 
+import re
 from pathlib import Path
 from typing import Annotated, Self, get_args
 
@@ -7,6 +8,27 @@ import yaml
 from pydantic import Field, model_validator
 
 from witness.schemas import Axis, Contract, NonEmpty, Probability
+
+
+class AllowRule(Contract):
+    """One allowed command shape (decision D42).
+
+    Argument i must fully match argv[i]. Any further arguments must each fully
+    match rest; with no rest, extra arguments are refused.
+    """
+
+    name: NonEmpty
+    argv: list[NonEmpty] = Field(min_length=1)
+    rest: NonEmpty | None = None
+
+    @model_validator(mode="after")
+    def check_patterns(self) -> Self:
+        for pattern in [*self.argv, *([self.rest] if self.rest else [])]:
+            try:
+                re.compile(pattern)
+            except re.error as error:
+                raise ValueError(f"rule {self.name}: bad pattern {pattern!r}: {error}")
+        return self
 
 
 class Rules(Contract):
@@ -19,7 +41,9 @@ class Rules(Contract):
     # flake needs (D47, D48). 0 means no test is ever called a flake.
     flake_control_runs: int = Field(ge=0, le=20)
     quarantine_expiry_days: int = Field(ge=1)
-    allowlist: list[NonEmpty]
+    # Extra commands for the agent's tools only; Witness's own commands are
+    # built in (decision D43). Empty means the agent may run nothing new.
+    allowlist: list[AllowRule]
     decide_threshold: Probability | None
     models: dict[NonEmpty, NonEmpty] = Field(default_factory=dict)  # Person B
 

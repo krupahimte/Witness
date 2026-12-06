@@ -12,6 +12,7 @@ from pathlib import Path
 
 from pydantic import TypeAdapter
 
+from witness.guard.allowlist import require_allowed
 from witness.schemas import Commit
 
 GIT_TIMEOUT_S = 120
@@ -32,9 +33,11 @@ def _git(repo_dir: Path, *args: str) -> str:
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
     env["GIT_TERMINAL_PROMPT"] = "0"
     env["GIT_NO_LAZY_FETCH"] = "1"  # never download missing objects
+    argv = ["git", "-c", "core.hooksPath=/dev/null", *args]
+    require_allowed(argv)  # decision D41: raises before git starts
     try:
         done = subprocess.run(
-            ["git", "-c", "core.hooksPath=/dev/null", *args],
+            argv,
             cwd=repo_dir, env=env, stdin=subprocess.DEVNULL, capture_output=True,
             encoding="utf-8", errors="replace", timeout=GIT_TIMEOUT_S, check=False,
         )
