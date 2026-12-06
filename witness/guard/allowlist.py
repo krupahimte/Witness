@@ -190,6 +190,22 @@ BUILT_IN: tuple[AllowRule, ...] = (
     AllowRule(name="git-pr-stage", argv=[*_GIT, "add", "--"], rest=_REL_PATH),
     AllowRule(name="git-pr-commit", argv=[*_GIT, "commit", "--quiet", "-m", _PR_TITLE]),
     AllowRule(name="git-pr-push", argv=[*_GIT, "push", _REMOTE, _PR_BRANCH]),
+    # Step 14, attribution (D85): reads only.
+    AllowRule(name="git-attr-window", argv=[
+        *_GIT, "rev-list", "--first-parent", "--parents", r"--max-count=\d{1,4}",
+        rf"{_SHA}\.\.{_SHA}"]),
+    AllowRule(name="git-attr-diff", argv=[
+        *_GIT, "diff", "--unified=0", "--no-color", "--no-ext-diff", "--no-textconv",
+        "--no-renames", _SHA, _SHA]),
+    AllowRule(name="git-attr-show-file", argv=[
+        *_GIT, "show", "--no-textconv", rf"{_SHA}:[^-\x00\r\n][^\x00\r\n]*"]),
+    AllowRule(name="git-attr-subject", argv=[*_GIT, "log", "-1", "--format=%s", _SHA]),
+    AllowRule(name="coverage-run-one-test", argv=[
+        _PYTHON_PATH, "-m", "coverage", "run", r"--data-file=[^\x00\r\n]+", "--source=.",
+        "-m", "pytest"], rest=_PYTEST_ARG),
+    AllowRule(name="coverage-json", argv=[
+        _PYTHON_PATH, "-m", "coverage", "json", r"--data-file=[^\x00\r\n]+", "-o",
+        r"[^-\x00\r\n][^\x00\r\n]*\.json", "-q"]),
     AllowRule(name="gh-pr-create", argv=[
         "gh", "pr", "create", "--base", _BASE, "--head", _PR_BRANCH, "--title", _PR_TITLE,
         "--body-file", r"[^\x00\r\n]+[/\\]pr_body\.md"]),

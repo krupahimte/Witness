@@ -41,6 +41,8 @@ class Rules(Contract):
     # flake needs (D47, D48). 0 means no test is ever called a flake.
     flake_control_runs: int = Field(ge=0, le=20)
     quarantine_expiry_days: int = Field(ge=1)
+    # Step 14 (D80): a longer green-to-red window gets no suspects at all.
+    attribution_max_commits: int = Field(default=50, ge=1, le=1000)
     # Extra commands for the agent's tools only; Witness's own commands are
     # built in (decision D43). Empty means the agent may run nothing new.
     allowlist: list[AllowRule]

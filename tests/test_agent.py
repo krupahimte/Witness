@@ -16,7 +16,9 @@ from test_sie_guard import MockClient
 from witness import agent, sie_models
 from witness.agent import NoGuard, main, triage
 from witness.agent_llm import parse_order, plan_order
+from witness.attribution import Attribution
 from witness.audit import load_audit
+from witness.schemas import Suspect
 from witness.guard.sie_guard import SieGuard
 from witness.sie_chat import CreditBudget, SieChat
 
@@ -86,7 +88,7 @@ def test_regression_is_escalated_never_quarantined(tmp_path, rules):
     run_dir, report, _ = run_triage(tmp_path, rules, REGRESSION)
     assert (report.outcome, report.verdict.verdict) == ("escalation", "regression")
     text = (run_dir / "escalation.md").read_text(encoding="utf-8")
-    assert "do not quarantine" in text and "Step 14" in text
+    assert "do not quarantine" in text and "attribution was not run" in text
     assert not (run_dir / "proposal.md").exists()
 
 
@@ -170,6 +172,50 @@ def test_explanation_that_changes_the_story_is_replaced_by_code(tmp_path, rules,
     run_dir, report, _ = run_triage(tmp_path, rules, FLAKE, MockLLM(text=text), guard)
     assert report.explanation_source == "code" and report.verdict.verdict == "flake"
     assert guard.calls == []  # refused by code before the guard was asked
+
+
+def mock_attributor(calls):
+    """MOCK Step 14: names one suspect and logs the way the real one does."""
+    def attributor(record, log):
+        calls.append(record.test_id)
+        found = Attribution(method="coverage", window=["c" * 40], note="1 commit(s)",
+                            suspects=[Suspect(commit="c" * 40, symbol="t.py::f", score=1.0)],
+                            candidates=[])
+        log.record("attribution", "witness", "suspects: cccc", {"suspects": 1})
+        return found
+    return attributor
+
+
+def test_regression_gets_suspects_in_report_document_and_log(tmp_path, rules):
+    calls = []
+    run_dir, report = triage(mock_record(), rules, tmp_path, fake_runner(*REGRESSION),
+                             today=TODAY, attributor=mock_attributor(calls))
+    assert calls == ["t.py::test_x"]
+    assert [s.commit for s in report.verdict.suspects] == ["c" * 40]
+    saved = json.loads((run_dir / "agent_report.json").read_text())
+    assert saved["verdict"]["suspects"][0]["symbol"] == "t.py::f"
+    assert (run_dir / "suspects.json").exists()
+    text = (run_dir / "escalation.md").read_text(encoding="utf-8")
+    assert "suspects, not proven causes" in text and "`cccccccccccc` score 1.0" in text
+    assert kinds(run_dir)[-2:] == ["attribution", "escalation"]
+
+
+@pytest.mark.parametrize("scenario", [FLAKE, NEVER])
+def test_attribution_runs_only_after_a_regression(tmp_path, rules, scenario):
+    calls = []
+    run_dir, report = triage(mock_record(), rules, tmp_path, fake_runner(*scenario),
+                             today=TODAY, attributor=mock_attributor(calls))
+    assert calls == [] and not (run_dir / "suspects.json").exists()
+    assert report.verdict.suspects is None
+
+
+def test_rerank_needs_person_b_model_line(tmp_path, capsys):
+    record = tmp_path / "record.json"
+    record.write_text(mock_record().model_dump_json(), encoding="utf-8")
+    with pytest.raises(SystemExit):  # rules.yaml has models: {} until B fills it
+        main(["triage", "--record", str(record), "--repo", str(tmp_path),
+              "--rerank", "sie"], models=(None, NoGuard()))
+    assert "`rerank:` model line" in capsys.readouterr().err
 
 
 def test_llm_explanation_is_off_by_default(tmp_path, rules):

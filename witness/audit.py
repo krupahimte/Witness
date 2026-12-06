@@ -40,7 +40,7 @@ Hash = str  # 64 lowercase hex characters
 
 Kind = Literal[
     "triage_start", "plan", "investigation_start", "investigation_end", "action",
-    "text", "proposal", "escalation", "pr_created", "human_approval",
+    "text", "proposal", "escalation", "pr_created", "human_approval", "attribution",
 ]
 Actor = Literal["witness", "agent", "human"]
 # The entries that end a run. A log whose last entry is not one of these may

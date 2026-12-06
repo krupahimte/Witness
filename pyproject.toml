@@ -10,6 +10,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "coverage>=7.6,<8",
     "pytest>=9.1,<10",
     "pytest-randomly>=5.1,<6",
     "pytest-xdist>=3.8,<4",

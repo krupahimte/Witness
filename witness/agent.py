@@ -30,6 +30,7 @@ D68  The only way to run a command is audited_action (allowlist, then
 import argparse
 import json
 import sys
+from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Literal
@@ -37,6 +38,7 @@ from typing import Any, Literal
 from witness.agent_llm import (
     MAX_TOKENS, PROMPT_VERSION, Explanation, TextModel, code_explanation, explain, plan_order,
 )
+from witness.attribution import SUSPECTS_FILE, Attribution, SieReranker, Target, attribute
 from witness.audit import AuditLog, audited_action, audited_text, render, verify_audit
 from witness.guard.model_gate import GuardModel
 from witness.harness.budget import Runner
@@ -54,6 +56,7 @@ TRIAGE_FILE, PROPOSAL_FILE, ESCALATION_FILE = "agent_report.json", "proposal.md"
 EXPLAIN_PURPOSE = "Explain a test verdict to the developer who owns the test."
 
 Route = Literal["infra_gate", "existing_quarantine", "investigated"]
+Attributor = Callable[[FailureRecord, AuditLog], Attribution]  # Step 14
 Outcome = Literal["quarantine_proposal", "escalation"]
 
 
@@ -116,7 +119,19 @@ def _escalation_doc(record: FailureRecord, title: str, body: list[str]) -> str:
     ])
 
 
-def _verdict_escalation(record: FailureRecord, recipe: Recipe, expl: Explanation) -> str:
+def _suspect_lines(found: Attribution | None) -> list[str]:
+    if found is None:
+        return ["- Suspect commits: attribution was not run."]
+    lines = [f"- Suspect commits ({found.method}; suspects, not proven causes): {found.note}"]
+    for n, s in enumerate(found.suspects, start=1):
+        lines.append(f"  {n}. `{s.commit[:12]}` score {s.score}: changed `{s.symbol}`")
+    if not found.suspects:
+        lines.append("  none")
+    return lines
+
+
+def _verdict_escalation(record: FailureRecord, recipe: Recipe, expl: Explanation,
+                        found: Attribution | None = None) -> str:
     v = recipe.verdict
     title = {
         "regression": "Real failure (regression): do not quarantine.",
@@ -125,7 +140,7 @@ def _verdict_escalation(record: FailureRecord, recipe: Recipe, expl: Explanation
     }[v.verdict]
     body = []
     if v.verdict == "regression":
-        body += ["- Suspect commits: not computed yet (attribution comes with Step 14)."]
+        body += _suspect_lines(found)
     if v.missing_evidence:
         body += [f"- Missing evidence: {v.missing_evidence}"]
     body += [f"- Reproduction recipe: `{RECIPE_MD}` in this folder", "",
@@ -166,7 +181,8 @@ def _checked_explanation(log: AuditLog, verdict: Verdict, recipe: Recipe,
 
 def triage(record: FailureRecord, rules: Rules, root: Path, run: Runner,
            llm: TextModel | None = None, guard: GuardModel | None = None,
-           today: date | None = None, llm_explain: bool = False) -> tuple[Path, TriageReport]:
+           today: date | None = None, llm_explain: bool = False,
+           attributor: Attributor | None = None) -> tuple[Path, TriageReport]:
     guard = guard or NoGuard()
     run_dir = create_run_dir(root)
     log = AuditLog(run_dir)
@@ -218,23 +234,36 @@ def triage(record: FailureRecord, rules: Rules, root: Path, run: Runner,
                               f"(waiting for a person's approval)")
         return run_dir, _finish(run_dir, log, done,
                                 _quarantine_doc(record, recipe, expl, expires))
+    found = None
+    if verdict.verdict == "regression" and attributor is not None:  # D79, after the verdict
+        found = attributor(record, log)
+        _write_synced(run_dir / SUSPECTS_FILE, "x", found.model_dump_json(indent=2) + "\n")
+        common["verdict"] = verdict.model_copy(update={"suspects": found.suspects})
     done = report(**common, outcome="escalation", document=ESCALATION_FILE,
                   summary=f"escalated {record.test_id}: verdict {verdict.verdict}")
-    return run_dir, _finish(run_dir, log, done, _verdict_escalation(record, recipe, expl))
+    return run_dir, _finish(run_dir, log, done,
+                            _verdict_escalation(record, recipe, expl, found))
 
 
 # ---- command line --------------------------------------------------------------------
 
 
+def _sie(options: argparse.Namespace) -> tuple[Any, Any]:
+    """One SIE client and one spend limit for every model in this run."""
+    if not hasattr(options, "sie_client"):
+        from sie_sdk import SIEClient  # needs SIE_API_KEY
+
+        from witness.sie_chat import CreditBudget
+        options.sie_client = (SIEClient(), CreditBudget(options.max_spend))
+    return options.sie_client
+
+
 def _sie_models(options: argparse.Namespace) -> tuple[TextModel | None, GuardModel]:
-    """Real SIE models; needs sie-sdk and SIE_API_KEY. One spend limit for both."""
-    from sie_sdk import SIEClient
-
+    """Real SIE models; needs sie-sdk and SIE_API_KEY. One spend limit for all."""
     from witness.guard.sie_guard import SieGuard
-    from witness.sie_chat import CreditBudget, SieChat
+    from witness.sie_chat import SieChat
 
-    client = SIEClient()
-    budget = CreditBudget(options.max_spend)
+    client, budget = _sie(options)
     guard = SieGuard(client, budget=budget)
     if options.llm != "sie":
         return None, guard
@@ -264,6 +293,10 @@ def main(argv: list[str] | None = None, models: Any = None) -> int:
     # with --llm-explain (two guard checks on the text).
     tri.add_argument("--agent-max-hold", type=int, default=300)
     tri.add_argument("--max-spend", type=int, default=60, help="SIE credits for the whole run")
+    tri.add_argument("--rerank", choices=["none", "sie"], default="none",
+                     help="reorder suspect commits with rules.yaml's `rerank` model (D84)")
+    tri.add_argument("--no-attribution", action="store_true",
+                     help="skip suspect commits after a regression (saves one test run)")
     pro = sub.add_parser("propose", help="check one command the agent wants to run")
     pro.add_argument("--purpose", required=True)
     pro.add_argument("--guard", choices=["none", "sie"], default="none")
@@ -302,8 +335,19 @@ def main(argv: list[str] | None = None, models: Any = None) -> int:
                                failure_id=record.failure_id, commit=commit,
                                test_id=record.test_id, attempt=attempt, setting=setting)
 
+    reranker = None
+    if options.rerank == "sie":
+        if "rerank" not in rules.models:
+            parser.error("--rerank sie needs a `rerank:` model line in rules.yaml (Person B)")
+        client, budget = models[2] if models is not None and len(models) > 2 else _sie(options)
+        reranker = SieReranker(client, rules.models["rerank"], budget, root / "sie-cache")
+
+    def attributor(rec: FailureRecord, log: AuditLog) -> Attribution:
+        return attribute(options.repo, options.python, Target.of(rec), rules, log, reranker)
+
     run_dir, report = triage(record, rules, root, run, llm, guard,
-                             llm_explain=options.llm_explain)
+                             llm_explain=options.llm_explain,
+                             attributor=None if options.no_attribution else attributor)
     print(json.dumps(json.loads(report.model_dump_json()), indent=2))
     print(f"\n{report.summary}\nrun folder: {run_dir} (see {report.document})")
     return 0
