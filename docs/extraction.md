@@ -47,6 +47,18 @@ private keys, e-mail addresses, home directories and other absolute Windows
 paths. The checkout given by `--repo-root` becomes `<repo>/`. Numbers and
 assertion operands are kept. Model-based PII redaction is a later stage.
 
+## Known duplicate risk
+
+The same report bytes imported from two different paths give two separate
+observations, and so two episodes, because the artifact URI is part of the
+execution ID (FINDING-4, kept as a strict xfail; behaviour unchanged for now,
+and `test_cli_keeps_multiple_reports_with_identical_bytes` still expects
+separate observations). Consumers can detect such
+copies with `provenance.artifact_sha256` plus
+`source_metadata.testsuite_timestamp`: the same digest and the same timestamp
+mean the same run. The suite `hostname` and the CI job are not captured, so
+they cannot be used to tell copies apart.
+
 ## Reference case: fresh Freezegun capture (C001 target)
 
 Captured 2026-12-04 21:35 UTC on Windows 11, Python 3.11, C's pinned
