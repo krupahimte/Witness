@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-06",
+  "platform": "Windows",
+  "person_a_commit": "51132d2239298b08b32ce6e7eeb7f4bf5d597863",
+  "person_b_commit": "fe3132a00ddc6a485d9eef6e10f13619a24ef936",
+  "c_full_suite_before_final_eval_changes": {"passed": 210, "skipped": 1, "failed": 0},
+  "c_final_eval_suite": {"passed": 39, "failed": 0},
+  "b_normal_suite": {"passed": 397, "skipped": 1, "xfailed": 17, "failed": 0},
+  "b_forced_matching": {"passed": 3, "failed": 3},
+  "b_forced_extraction_redaction": {"passed": 41, "failed": 14},
+  "saved_control_raw_hash_and_git_intervention_validation": "passed",
+  "native_b_outputs_validated": 7,
+  "native_replay_equivalence": "passed",
+  "settled_sie_credits": 3,
+  "inference_requests": 2,
+  "limitations": "Constructed controls are correlated and automated-reviewed; no verified natural cause denominator or full model ablation."
+}

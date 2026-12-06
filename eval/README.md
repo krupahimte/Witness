@@ -190,6 +190,24 @@ not recur. A same-process repetition adapter is needed to reproduce this
 particular non-idempotent test automatically. This finding is a useful handoff
 to A, not a reason to weaken evidence requirements.
 
+## December 6 integration and review
+
+Start with [current results](results/STATUS.md). Native B predictions, replay
+checks, a fresh rerun-all baseline, capped live SIE receipts and two explicitly
+constructed matched-control regressions are now published. They do not create
+a verified natural held-out benchmark. Separate [A](../docs/person-c/TO_PERSON_A.md)
+and [B](../docs/person-c/TO_PERSON_B.md) handoffs identify reproduced changes needed.
+
+New entry points: `python -m eval.collect --help`,
+`python -m eval.rerun_all --help`, `python -m eval.controlled_cases --help`,
+`python -m eval.controlled_integration --help`, and
+`python -m eval.verify_c001 --help`. The external SIE entry script runs with
+B's interpreter: `python /path/to/person-c/eval/person_b_entry.py --help`.
+Install SDK 0.11.6 there. Keep key files, cache, the spending ledger, raw evidence
+and answers outside both checkouts. The trial gate is single-process/sequential,
+not a distributed credit controller. Quotes reserve the exact encoded request;
+unknown charges remain reserved and cache-only replay forbids new inference.
+
 ## Remaining team inputs
 
 - Independent review of C001 and additional natural/constructed episodes.
