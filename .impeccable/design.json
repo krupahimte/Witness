@@ -184,7 +184,7 @@
         "role": "neutral",
         "displayName": "Ink 3",
         "purpose": "Captions, roles, timestamps.",
-        "canonical": "#6b7872",
+        "canonical": "#59665f",
         "tonalRamp": [
           "#050e09",
           "#1c2722",
@@ -263,8 +263,8 @@
       "diff-amber": {
         "role": "secondary",
         "displayName": "Different-Way Amber",
-        "purpose": "Failed differently; warnings. Adapted from #c48a10 for text contrast.",
-        "canonical": "#a8740a",
+        "purpose": "Failed differently; warnings. Adapted from #c48a10, then #875c00, to #875c00 so text meets 4.5:1 on every surface.",
+        "canonical": "#875c00",
         "tonalRamp": [
           "#130900",
           "#331f00",
@@ -480,7 +480,7 @@
       "refersTo": "score-mark",
       "description": "Two-row line score: drawn marks per rerun, condensed totals on a control tint. The lead object of every investigation.",
       "html": "<table class=\"ds-ls\"><thead><tr><th>Commit</th><th><span class=\"ds-ah\">Repeat</span><span class=\"ds-ap\">6 planned</span></th><th><span class=\"ds-ah\">Isolation</span><span class=\"ds-ap\">2 planned</span></th><th class=\"ds-tot\">Pass</th><th class=\"ds-tot\">Same</th></tr></thead><tbody><tr><th class=\"ds-who\"><b>Failing</b><code>50cc385</code></th><td><a href=\"#\" class=\"ds-mk ds-same\"><svg viewBox=\"0 0 20 20\"><path d=\"M5 5l10 10M15 5L5 15\"/></svg></a><a href=\"#\" class=\"ds-mk ds-same\"><svg viewBox=\"0 0 20 20\"><path d=\"M5 5l10 10M15 5L5 15\"/></svg></a></td><td><span class=\"ds-nr\">not run</span></td><td class=\"ds-tot ds-z\">0</td><td class=\"ds-tot ds-hot\">2</td></tr><tr class=\"ds-ctl\"><th class=\"ds-who\"><b>Last good</b><code>cf3d711</code></th><td><a href=\"#\" class=\"ds-mk ds-pass\"><svg viewBox=\"0 0 20 20\"><circle cx=\"10\" cy=\"10\" r=\"5.5\"/></svg></a></td><td>&ndash;</td><td class=\"ds-tot\">1</td><td class=\"ds-tot ds-z\">0</td></tr></tbody></table>",
-      "css": ".ds-ls{border-collapse:collapse;font:14px/1.5 'Public Sans',system-ui,sans-serif;color:#14201b;background:#fbfcfb}.ds-ls thead th{text-align:left;vertical-align:bottom;padding:0 8px 10px;border-bottom:2px solid #14201b;font:700 15px 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#4a5852}.ds-ah{display:block;color:#14201b;letter-spacing:.01em}.ds-ap{display:block;font:400 11.5px 'Public Sans',sans-serif;color:#6b7872;text-transform:none;letter-spacing:0}.ds-ls td,.ds-ls .ds-who{padding:22px 8px;border-bottom:1px solid #e5eae7;border-left:1px solid #e5eae7;text-align:left}.ds-who b{display:block;font:700 22px/1 'Barlow Condensed',sans-serif}.ds-who code{font:12px 'JetBrains Mono',monospace;color:#4a5852}.ds-ctl>*{background:#f3f6f4}.ds-ls .ds-tot{text-align:center;width:50px;background:#f3f6f4;font:700 36px/1 'Barlow Condensed',sans-serif}.ds-ls thead .ds-tot{font-size:16px}.ds-ls .ds-z{color:#7a8680}.ds-ls .ds-hot{color:#c93d23}.ds-mk{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:3px;color:#14201b}.ds-mk:hover{background:#e5eae7}.ds-mk:focus-visible{outline:2px solid #1f5f9e;outline-offset:2px}.ds-mk svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}.ds-same{color:#c93d23}.ds-pass svg{fill:#14201b;stroke:none}.ds-nr{font-size:13px;color:#5d6a64}"
+      "css": ".ds-ls{border-collapse:collapse;font:14px/1.5 'Public Sans',system-ui,sans-serif;color:#14201b;background:#fbfcfb}.ds-ls thead th{text-align:left;vertical-align:bottom;padding:0 8px 10px;border-bottom:2px solid #14201b;font:700 15px 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#4a5852}.ds-ah{display:block;color:#14201b;letter-spacing:.01em}.ds-ap{display:block;font:400 11.5px 'Public Sans',sans-serif;color:#59665f;text-transform:none;letter-spacing:0}.ds-ls td,.ds-ls .ds-who{padding:22px 8px;border-bottom:1px solid #e5eae7;border-left:1px solid #e5eae7;text-align:left}.ds-who b{display:block;font:700 22px/1 'Barlow Condensed',sans-serif}.ds-who code{font:12px 'JetBrains Mono',monospace;color:#4a5852}.ds-ctl>*{background:#f3f6f4}.ds-ls .ds-tot{text-align:center;width:50px;background:#f3f6f4;font:700 36px/1 'Barlow Condensed',sans-serif}.ds-ls thead .ds-tot{font-size:16px}.ds-ls .ds-z{color:#7a8680}.ds-ls .ds-hot{color:#c93d23}.ds-mk{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:3px;color:#14201b}.ds-mk:hover{background:#e5eae7}.ds-mk:focus-visible{outline:2px solid #1f5f9e;outline-offset:2px}.ds-mk svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}.ds-same{color:#c93d23}.ds-pass svg{fill:#14201b;stroke:none}.ds-nr{font-size:13px;color:#5d6a64}"
     },
     {
       "name": "Verdict Block",
@@ -520,7 +520,7 @@
       "refersTo": "panel",
       "description": "Board-white panel with a sans section heading and hairline list rows.",
       "html": "<section class=\"ds-col\"><h2>Suspect commits <small>by coverage &middot; 4 in window</small></h2><ol class=\"ds-sus\"><li><span class=\"ds-n\">1</span><code>e388813</code><span class=\"ds-s\">1.0</span></li><li><span class=\"ds-n\">2</span><code>50cc385</code><span class=\"ds-s ds-plain\">0.3</span></li></ol></section>",
-      "css": ".ds-col{background:#fbfcfb;border:1px solid #d3dbd7;border-radius:4px;padding:18px 20px;font:14px/1.5 'Public Sans',sans-serif;color:#14201b;max-width:340px}.ds-col h2{font:600 15px/1.3 'Public Sans',sans-serif;display:flex;justify-content:space-between;align-items:baseline;margin:0 0 14px}.ds-col h2 small{font:400 13px 'Public Sans',sans-serif;color:#4a5852}.ds-sus{list-style:none;margin:0;padding:0}.ds-sus li{display:grid;grid-template-columns:20px 1fr auto;gap:10px;padding:9px 0;border-top:1px solid #e5eae7;align-items:baseline}.ds-sus code{font:12.5px 'JetBrains Mono',monospace}.ds-n{font:700 19px 'Barlow Condensed',sans-serif;color:#6b7872}.ds-s{font:700 20px 'Barlow Condensed',sans-serif;color:#c93d23}.ds-s.ds-plain{color:#14201b}"
+      "css": ".ds-col{background:#fbfcfb;border:1px solid #d3dbd7;border-radius:4px;padding:18px 20px;font:14px/1.5 'Public Sans',sans-serif;color:#14201b;max-width:340px}.ds-col h2{font:600 15px/1.3 'Public Sans',sans-serif;display:flex;justify-content:space-between;align-items:baseline;margin:0 0 14px}.ds-col h2 small{font:400 13px 'Public Sans',sans-serif;color:#4a5852}.ds-sus{list-style:none;margin:0;padding:0}.ds-sus li{display:grid;grid-template-columns:20px 1fr auto;gap:10px;padding:9px 0;border-top:1px solid #e5eae7;align-items:baseline}.ds-sus code{font:12.5px 'JetBrains Mono',monospace}.ds-n{font:700 19px 'Barlow Condensed',sans-serif;color:#59665f}.ds-s{font:700 20px 'Barlow Condensed',sans-serif;color:#c93d23}.ds-s.ds-plain{color:#14201b}"
     },
     {
       "name": "Tags",

@@ -1,4 +1,4 @@
-"""Serve the Investigation Detail pages for a folder of Witness run folders.
+"""Serve the Investigations list and Investigation Detail pages for a folder of Witness run folders.
 
     uv run python -m webui --runs runs/ [--port 8765]
 
@@ -12,9 +12,10 @@ from functools import lru_cache
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 from webui.data import DOCUMENTS, list_folders, load
+from webui.listing import FILTERS, render_list
 from webui.page import render
 
 STATIC = Path(__file__).resolve().parent / "static"
@@ -58,14 +59,12 @@ def make_handler(root: Path):
             folders = {f.name: f for f in list_folders(root)}
 
             if not parts:
-                if not folders:
-                    return self.text(HTTPStatus.NOT_FOUND,
-                                     f"No investigation run folders in {root}.")
-                newest = next(iter(folders))
-                self.send_response(HTTPStatus.FOUND)
-                self.send_header("Location", f"/investigation/{newest}/")
-                self.end_headers()
-                return None
+                query = parse_qs(urlsplit(self.path).query)
+                active = (query.get("verdict") or ["all"])[0]
+                if active not in dict(FILTERS):
+                    active = "all"
+                html = render_list([load(f) for f in folders.values()], active, str(root))
+                return self.send(HTTPStatus.OK, html.encode("utf-8"), "text/html; charset=utf-8")
 
             if parts[0] == "static" and len(parts) > 1:
                 file = static_files().get("/".join(parts[1:]))

@@ -13,6 +13,7 @@ from pathlib import Path
 
 from witness.audit import CLOSING, AuditEntry, verify_audit
 from witness.rules import load_rules
+from witness.schemas import RunResult
 from witness.verdict import SETUP_ERRORS
 
 AXES = ("repeat", "environment", "isolation", "shuffled_order", "xdist")
@@ -90,6 +91,10 @@ class Investigation:
     decide_conf: float | None
     llm: str | None
     runs: list[Run]
+    damaged_lines: list[int]
+    unfinished_line: bool
+    runs_unreadable: str | None
+    missing_evidence_runs: list[str]
     verdict: dict | None
     rule: Rule | None
     outcome: str | None
@@ -125,18 +130,32 @@ def _json(path: Path):
         return None
 
 
-def _jsonl(path: Path) -> list[dict]:
+@dataclass
+class Ledger:
+    rows: list[dict]
+    damaged: list[int]   # line numbers that are not a valid RunResult
+    unfinished: bool     # the last line has no newline yet (still being written)
+    unreadable: str | None = None
+
+
+def read_runs(path: Path) -> Ledger:
+    """Every line must be a valid RunResult, as witness/harness/store.py requires.
+    A bad line is reported, never skipped silently. Only a last line without
+    its newline is treated as a write in progress."""
+    if not path.exists():
+        return Ledger([], [], False)
     try:
-        lines = path.read_text(encoding="utf-8").split("\n")
-    except OSError:
-        return []
-    rows = []
-    for line in lines:
+        data = path.read_bytes()
+    except OSError as error:
+        return Ledger([], [], False, f"run_results.jsonl cannot be read: {error}")
+    *lines, rest = data.split(b"\n")
+    rows, damaged = [], []
+    for number, line in enumerate(lines, start=1):
         try:
-            rows.append(json.loads(line))
+            rows.append(RunResult.model_validate_json(line).model_dump(mode="json"))
         except ValueError:
-            continue  # a half-written last line while a run is in progress
-    return rows
+            damaged.append(number)
+    return Ledger(rows, damaged, bool(rest.strip()))
 
 
 def is_run_folder(path: Path) -> bool:
@@ -265,12 +284,15 @@ def load(folder: Path) -> Investigation:
         rules = {}
 
     red = details.get("commit") or (recipe or {}).get("commit")
-    runs = _classify(_jsonl(folder / "run_results.jsonl"), recipe, red)
+    ledger = read_runs(folder / "run_results.jsonl")
+    runs = _classify(ledger.rows, recipe, red)
     verdict = (report or {}).get("verdict") or (recipe or {}).get("verdict")
+    missing_runs: list[str] = []
     if verdict:
         evidence = set(verdict.get("evidence") or [])
         for r in runs:
             r.evidence = r.run_id in evidence
+        missing_runs = sorted(evidence - {r.run_id for r in runs})
 
     if summary or end:
         status = "finished"
@@ -306,6 +328,10 @@ def load(folder: Path) -> Investigation:
         decide_conf=triage.details.get("decide_conf") if triage else None,
         llm=triage.details.get("llm") if triage else None,
         runs=runs,
+        damaged_lines=ledger.damaged,
+        unfinished_line=ledger.unfinished,
+        runs_unreadable=ledger.unreadable,
+        missing_evidence_runs=missing_runs,
         verdict=verdict,
         rule=None,
         outcome=(report or {}).get("outcome"),

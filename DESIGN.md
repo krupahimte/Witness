@@ -13,12 +13,12 @@ colors:
   control-tint: "#f3f6f4"
   ink: "#14201b"
   ink-2: "#4a5852"
-  ink-3: "#6b7872"
+  ink-3: "#59665f"
   rule: "#d3dbd7"
   rule-2: "#e5eae7"
   same-vermilion: "#c93d23"
   same-tint: "#fbebe7"
-  diff-amber: "#a8740a"
+  diff-amber: "#875c00"
   diff-tint: "#fbf3e2"
   not-run-sage: "#5d6a64"
   zero-total: "#7a8680"
@@ -168,7 +168,7 @@ A cool, nearly monochrome green-grey field where colour is spent only on outcome
 
 ### Secondary (state colours: run outcomes only)
 - **Same-Way Vermilion** (`same-vermilion`): failed the same way. Marks, non-zero SAME totals, ledger rows, the top suspect score, human actors in the audit log, broken-chain status, and the live pulse. Adapted from the contract's #d4442a to hold text contrast on white.
-- **Different-Way Amber** (`diff-amber`): failed differently. Marks, non-zero OTHER totals, warnings, "chain still open". Adapted from the contract's #c48a10 for text contrast.
+- **Different-Way Amber** (`diff-amber`): failed differently. Marks, non-zero OTHER totals, warnings, "chain still open". Adapted from the contract's #c48a10 (then #a8740a) to #875c00 so text meets 4.5:1 on every surface.
 - **Unknown Slate** (`unknown-slate`): error, timeout and skipped runs, and agent actors in the audit log. A pale variant (#cfe0f2) is the verdict word for UNKNOWN on green.
 - **Tints** (`same-tint`, `diff-tint`, `unknown-tint`): pale grounds paired with their state; `same-tint` backs the Synthetic tag.
 

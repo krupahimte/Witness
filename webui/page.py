@@ -212,6 +212,29 @@ def stop_note(inv: Investigation) -> str:
     return f'<p class="stop">{text}</p>'
 
 
+def integrity_note(inv: Investigation) -> str:
+    """Say plainly when the saved evidence is not all there."""
+    problems = []
+    if inv.runs_unreadable:
+        problems.append(e(inv.runs_unreadable) + ".")
+    if inv.damaged_lines:
+        n = len(inv.damaged_lines)
+        where = ", ".join(str(x) for x in inv.damaged_lines[:8]) + ("…" if n > 8 else "")
+        problems.append(f"{n} line{'s' if n != 1 else ''} of <code>run_results.jsonl</code> "
+                        f"{'are' if n != 1 else 'is'} damaged and not shown (line {where}).")
+    if inv.unfinished_line and inv.status != "running":
+        problems.append("The last line of <code>run_results.jsonl</code> was cut off mid-write and is not shown.")
+    if inv.missing_evidence_runs:
+        n = len(inv.missing_evidence_runs)
+        problems.append(f"The verdict cites {n} run{'s' if n != 1 else ''} that "
+                        f"{'are' if n != 1 else 'is'} not in the saved runs.")
+    if not problems:
+        return ""
+    return (f'<div class="integrity" role="alert">{icon("no")}<p><b>Evidence is incomplete.</b> '
+            f'{" ".join(problems)} The marks and totals leave these out; check the run folder '
+            f'before acting on the verdict.</p></div>')
+
+
 def join(items: list[str]) -> str:
     items = [i.lower() if n else i for n, i in enumerate(items)]
     return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
@@ -376,6 +399,11 @@ def audit_col(inv: Investigation) -> str:
 </section>"""
 
 
+def damaged_count(inv: Investigation) -> str:
+    n = len(inv.damaged_lines)
+    return f" · {n} damaged line{'s' if n != 1 else ''} not shown" if n else ""
+
+
 def ledger(inv: Investigation) -> str:
     if not inv.runs:
         msg = "No runs saved yet." if inv.status == "running" else "This investigation saved no runs."
@@ -401,7 +429,7 @@ def ledger(inv: Investigation) -> str:
 </tr>""")
     return f"""
 <section class="ledger" id="runs" aria-labelledby="lh">
-  <h2 id="lh">Runs <small>{len(inv.runs)} saved in order · <code>run_results.jsonl</code></small></h2>
+  <h2 id="lh">Runs <small>{len(inv.runs)} saved in order{damaged_count(inv)} · <code>run_results.jsonl</code></small></h2>
   <div class="tbl"><table>
     <thead><tr><th scope="col">Outcome</th><th scope="col">Commit</th><th scope="col">Axis</th><th scope="col">Setting</th><th scope="col" class="num">Time</th><th scope="col"><span class="sr">Evidence</span></th><th scope="col"><span class="sr">Details</span></th></tr></thead>
     <tbody>{''.join(rows)}</tbody>
@@ -479,6 +507,7 @@ def render(inv: Investigation, others: list[tuple[str, str, str | None]]) -> str
       {phone_score(inv)}
       {legend(inv)}
       {stop_note(inv)}
+      {integrity_note(inv)}
       {budget(inv)}
     </section>
     {verdict_block(inv)}
