@@ -187,13 +187,16 @@ def parse_exception(
 
 
 def junit_error_phase(observation: TestExecutionRecord) -> str | None:
-    """Blocked reason for a JUnit <error> row, or None for any other row.
+    """Blocked reason for a JUnit <error> or unrecognized-status row, else None.
 
     pytest writes 'failed on setup with ...', 'failed on teardown with ...',
     'collection failure' or 'internal error' in the message; anything else
     (other producers) keeps the error visible without guessing its phase.
     """
-    if observation.source_metadata.get("xml_status") != "error":
+    status = observation.source_metadata.get("xml_status")
+    if status == "unrecognized-status":
+        return "unrecognized_status"
+    if status != "error":
         return None
     attributes = observation.source_metadata.get("xml_status_attributes")
     message = attributes.get("message") if isinstance(attributes, dict) else None
@@ -334,8 +337,8 @@ def main(argv: list[str] | None = None) -> int:
         observation = TestExecutionRecord.model_validate_json(line)
         if observation.outcome != "FAIL" and junit_error_phase(observation) is None:
             continue  # passes and skips are history, not episodes
-        # JUnit <error> rows are UNKNOWN, so extract always blocks them: they are
-        # counted in blocked.jsonl instead of vanishing.
+        # JUnit <error> and unrecognized-status rows are UNKNOWN, so extract always
+        # blocks them: they are counted in blocked.jsonl instead of vanishing.
         result = extract(observation, identity_map=identity_map, repo_root=args.repo_root)
         (episodes if isinstance(result, Episode) else blocked).append(result)
 

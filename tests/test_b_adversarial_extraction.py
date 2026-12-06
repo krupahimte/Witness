@@ -172,6 +172,20 @@ def test_cli_never_drops_a_junit_error_and_still_skips_passes(tmp_path):
     assert (tmp_path / "x" / "episodes.jsonl").read_text(encoding="utf-8") == ""
 
 
+def test_cli_blocks_an_unrecognized_status_row(tmp_path):
+    data = (f'<testsuite timestamp="{TS}"><testcase classname="tests.t" name="test_x" '
+            'nodeid="tests/t.py::test_x" status="MOCK-flaky"/></testsuite>').encode()
+    rows = read(data)
+    assert rows[0].source_metadata["xml_status"] == "unrecognized-status"
+    source = tmp_path / "o.jsonl"
+    source.write_text(rows[0].model_dump_json() + "\n", encoding="utf-8")
+    main([str(source), "--output", str(tmp_path / "x")])
+    (line,) = (tmp_path / "x" / "blocked.jsonl").read_text(encoding="utf-8").splitlines()
+    assert Blocked.model_validate_json(line).reasons[:2] == [
+        "outcome is UNKNOWN, not FAIL", "unrecognized_status"]
+    assert (tmp_path / "x" / "episodes.jsonl").read_text(encoding="utf-8") == ""
+
+
 @pytest.mark.xfail(strict=True, reason="FINDING-10: type from the traceback is joined to a "
                    "message attribute that names another exception")
 def test_message_attribute_of_another_exception_is_not_joined_to_the_type():

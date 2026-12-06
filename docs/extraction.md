@@ -35,7 +35,9 @@ with `outcome is UNKNOWN, not FAIL` and a phase reason. pytest's
 `failed on setup with ...` message gives `setup_error`, `failed on teardown
 with ...` gives `teardown_error`, `collection failure` gives `collection_error`,
 `internal error` gives `internal_error`, and any other message (other
-producers) gives `error_phase_unknown`. Passes and skips are still not written. A suite start time precedes the failure, so using it as
+producers) gives `error_phase_unknown`. A testcase with an unrecognized result
+marker (also `UNKNOWN`) is blocked the same way with `unrecognized_status`.
+Passes and skips are still not written. A suite start time precedes the failure, so using it as
 `failed_at` keeps prior-only history conservative. `failure_id` is
 `wx-` plus a hash of the execution ID, so reimporting gives the same episode.
 
