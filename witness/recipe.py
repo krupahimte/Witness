@@ -63,6 +63,17 @@ ACTION_ROUTES: dict[str, str] = {
 QuarantinePolicy = Literal["investigate", "no_reruns"]
 DEFAULT_QUARANTINE_POLICY: QuarantinePolicy = "investigate"
 
+# The methods the CLI accepts, and what each one does. Recorded in triage.json.
+METHOD_SEMANTICS: dict[str, str] = {
+    "no_model_triage": "infra rule shortcut, then reruns in rules.axis_order; "
+                       "no model is called (backend none)",
+    "sie_assisted": "infra rule shortcut, then SIE models may fill triage fields "
+                    "(category, axis order, route, similar past); any model "
+                    "problem leaves them empty",
+    "rerun_all": "baseline: no infra shortcut and no models; every failure is "
+                 "investigated with rules.axis_order and the unchanged budget",
+}
+
 Route = Literal["quarantine", "escalate", "release"]
 CostMode = Literal["fresh", "replay", "policy_only"]
 
@@ -209,6 +220,8 @@ def triage(
     history: Sequence[retrieval.HistoryItem] = (),
     concurrent: Sequence[infra.Concurrent] = (),
     method: str = "witness_triage",
+    rerun_all: bool = False,
+    existing_quarantine: bool = False,
     quarantine_policy: QuarantinePolicy = DEFAULT_QUARANTINE_POLICY,
     order_override: Sequence[Axis] | None = None,
     extra: dict[str, Any] | None = None,
@@ -217,6 +230,12 @@ def triage(
 
     order_override fixes the axis order (used to replay a saved investigation
     exactly); otherwise the model's order or rules.axis_order is used.
+
+    rerun_all: skip the infra shortcut, the models and retrieval, and always
+    investigate with rules.axis_order (the baseline method). The infra
+    evidence is still computed and recorded, but not acted on.
+    existing_quarantine: evidence that the test is already quarantined, passed
+    to the triage models; without it they never route existing_quarantine.
     """
     started = time.perf_counter()
     errors: list[str] = []
@@ -233,14 +252,27 @@ def triage(
     order: list[Axis] | None = None
     order_source = None
 
-    if evidence.signal:
+    if rerun_all:
+        route = "investigate"
+        order, order_source = check_order(rules.axis_order), "rules"
+        if order_override is not None and list(order_override) != order:
+            notes.append("rerun_all uses rules.axis_order; the given axis order "
+                         f"{list(order_override)} was not used")
+        if evidence.signal:
+            notes.append("rerun_all: the infra rule fired but was not acted on")
+        run_dir, done = record_investigation(runs_root, record, rules, runner, order)
+        results, stop_reason, control_note = (
+            done.results, done.stop_reason, done.control_note)
+        result = run_verdict(record, results, rules)
+    elif evidence.signal:
         route = "infra_rule"
         record = FailureRecord.model_validate(record.model_dump() | {"infra_signal": True})
         result = run_verdict(record, [], rules)
         run_dir = create_run_dir(runs_root)
     else:
         try:
-            guess = triage_models.guess(record, backend, rules.models)
+            guess = triage_models.guess(record, backend, rules.models,
+                                        existing_quarantine=existing_quarantine)
             if guess.error:
                 errors.append(f"triage models: {guess.error}")
         except Exception as error:  # noqa: BLE001 - conservative route
@@ -299,6 +331,9 @@ def triage(
         "failure_id": record.failure_id,
         "config_id": config_id,
         "method": method,
+        "method_semantics": METHOD_SEMANTICS.get(method),
+        "rerun_all": rerun_all,
+        "existing_quarantine_evidence": existing_quarantine,
         "route": route,
         "notes": notes,
         "errors": errors,

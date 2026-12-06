@@ -39,7 +39,8 @@ def model_guess(monkeypatch, **fields):
     call = ModelCall(model="MOCK-model", revision=None, task="decide", items=1,
                      cached=False)
     guess = triage_models.TriageGuess(calls=[call], **fields)
-    monkeypatch.setattr(triage_models, "guess", lambda record, backend, models: guess)
+    monkeypatch.setattr(triage_models, "guess",
+                        lambda record, backend, models, **options: guess)
 
 
 def test_infra_rule_gives_infra_with_zero_reruns(tmp_path, rules, monkeypatch):
@@ -184,6 +185,44 @@ def test_invalid_model_field_is_dropped(tmp_path, rules, monkeypatch):
     done = run(tmp_path, rules, fake_runner(flaky))
     assert done.record.decide is None and done.record.decide_conf is None
     assert any("rejected" in e for e in done.triage["errors"])
+
+
+def test_rerun_all_ignores_the_infra_rule_and_the_models(tmp_path, rules, monkeypatch):
+    fire_infra(monkeypatch)
+
+    def no_models(*args, **kwargs):
+        raise AssertionError("rerun_all must not call the models or retrieval")
+
+    monkeypatch.setattr(triage_models, "guess", no_models)
+    monkeypatch.setattr(retrieval, "find_similar", no_models)
+    done = run(tmp_path, rules, fake_runner(flaky, failed_before_too),
+               method="rerun_all", rerun_all=True,
+               order_override=list(reversed(rules.axis_order)))
+    assert done.triage["route"] == "investigate" and not done.record.infra_signal
+    assert done.triage["axis_order"] == list(rules.axis_order)
+    assert done.triage["axis_order_source"] == "rules"
+    assert done.triage["method_semantics"] == recipe.METHOD_SEMANTICS["rerun_all"]
+    assert done.triage["infra"]["signal"] is True  # recorded, not acted on
+    assert any("not acted on" in note for note in done.triage["notes"])
+    assert any("was not used" in note for note in done.triage["notes"])
+    assert done.verdict.verdict == "flake" and done.prediction.cost.reruns > 0
+    assert done.prediction.cost.model_calls == 0
+
+
+@pytest.mark.parametrize("quarantined", [False, True])
+def test_existing_quarantine_evidence_reaches_the_models(
+        tmp_path, rules, monkeypatch, quarantined):
+    seen = {}
+
+    def spy(record, backend, models, **options):
+        seen.update(options)
+        return triage_models.TriageGuess()
+
+    monkeypatch.setattr(triage_models, "guess", spy)
+    done = run(tmp_path, rules, fake_runner(flaky, failed_before_too),
+               existing_quarantine=quarantined)
+    assert seen == {"existing_quarantine": quarantined}
+    assert done.triage["existing_quarantine_evidence"] is quarantined
 
 
 def test_input_with_infra_signal_is_refused(tmp_path, rules):
