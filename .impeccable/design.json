@@ -1,0 +1,592 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T18:46:08+00:00",
+  "title": "Design System: Witness",
+  "extensions": {
+    "colorMeta": {
+      "scoreboard-green": {
+        "role": "primary",
+        "displayName": "Scoreboard Green",
+        "purpose": "Rail and verdict block only.",
+        "canonical": "#123c2f",
+        "tonalRamp": [
+          "#060d0a",
+          "#182822",
+          "#2d463d",
+          "#436659",
+          "#608778",
+          "#88a69a",
+          "#b4cac1",
+          "#e6f2ed"
+        ]
+      },
+      "scoreboard-green-raised": {
+        "role": "primary",
+        "displayName": "Raised Scoreboard Green",
+        "purpose": "Rail hover and active row.",
+        "canonical": "#1c4b3c",
+        "tonalRamp": [
+          "#050d0a",
+          "#162822",
+          "#2a473c",
+          "#406759",
+          "#5d8878",
+          "#85a79a",
+          "#b2cbc1",
+          "#e5f2ed"
+        ]
+      },
+      "scoreboard-rule": {
+        "role": "primary",
+        "displayName": "Scoreboard Rule",
+        "purpose": "Hairlines on green.",
+        "canonical": "#2b5a4a",
+        "tonalRamp": [
+          "#050d0a",
+          "#162822",
+          "#2a473c",
+          "#3f6759",
+          "#5c8878",
+          "#85a79a",
+          "#b2cbc1",
+          "#e5f2ed"
+        ]
+      },
+      "rail-ink": {
+        "role": "primary",
+        "displayName": "Rail Ink",
+        "purpose": "Primary text on green.",
+        "canonical": "#dfe9e4",
+        "tonalRamp": [
+          "#070d0a",
+          "#1f2622",
+          "#3a423e",
+          "#57605c",
+          "#77807b",
+          "#98a19c",
+          "#bdc7c2",
+          "#e7f1ec"
+        ]
+      },
+      "rail-dim": {
+        "role": "primary",
+        "displayName": "Rail Dim",
+        "purpose": "Secondary text on green; pending verdict word.",
+        "canonical": "#a9c0b6",
+        "tonalRamp": [
+          "#080c0a",
+          "#1e2623",
+          "#36433e",
+          "#50625b",
+          "#6f837a",
+          "#93a39c",
+          "#bcc7c2",
+          "#eaf0ed"
+        ]
+      },
+      "hot-cream": {
+        "role": "primary",
+        "displayName": "Hot Cream",
+        "purpose": "Regression/flake verdict word, hover on white-on-green buttons, focus ring on green.",
+        "canonical": "#ffd9cf",
+        "tonalRamp": [
+          "#100908",
+          "#2d201d",
+          "#4e3a35",
+          "#72564f",
+          "#94756d",
+          "#b29891",
+          "#d2bfba",
+          "#f6ece9"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Ground",
+        "purpose": "Page background.",
+        "canonical": "#eef1ef",
+        "tonalRamp": [
+          "#0a0c0a",
+          "#222523",
+          "#3e403f",
+          "#5c5e5d",
+          "#7b7e7c",
+          "#9c9f9d",
+          "#c2c5c3",
+          "#ecefed"
+        ]
+      },
+      "board-white": {
+        "role": "neutral",
+        "displayName": "Board White",
+        "purpose": "Every panel surface.",
+        "canonical": "#fbfcfb",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#232423",
+          "#3f403f",
+          "#5d5e5d",
+          "#7d7d7d",
+          "#9e9f9e",
+          "#c3c4c3",
+          "#eeefee"
+        ]
+      },
+      "control-tint": {
+        "role": "neutral",
+        "displayName": "Control Tint",
+        "purpose": "Last-good row, totals column, output blocks.",
+        "canonical": "#f3f6f4",
+        "tonalRamp": [
+          "#0a0c0a",
+          "#222523",
+          "#3e403f",
+          "#5c5e5d",
+          "#7b7e7c",
+          "#9c9f9d",
+          "#c2c5c3",
+          "#ecefed"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "purpose": "Primary text, pass marks, command-block ground.",
+        "canonical": "#14201b",
+        "tonalRamp": [
+          "#040e09",
+          "#1b2722",
+          "#36433d",
+          "#54615b",
+          "#73817b",
+          "#94a39c",
+          "#b9c8c1",
+          "#e3f3ec"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink 2",
+        "purpose": "Secondary text, column heads, legends.",
+        "canonical": "#4a5852",
+        "tonalRamp": [
+          "#090c0b",
+          "#202623",
+          "#39423e",
+          "#55615c",
+          "#73817b",
+          "#96a19d",
+          "#bec6c3",
+          "#ebf0ee"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Ink 3",
+        "purpose": "Captions, roles, timestamps.",
+        "canonical": "#6b7872",
+        "tonalRamp": [
+          "#050e09",
+          "#1c2722",
+          "#37433e",
+          "#54615b",
+          "#74817b",
+          "#94a29c",
+          "#bac8c1",
+          "#e4f3ec"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "purpose": "Panel borders, totals divider.",
+        "canonical": "#d3dbd7",
+        "tonalRamp": [
+          "#070d0a",
+          "#202623",
+          "#3b413e",
+          "#595f5c",
+          "#787f7c",
+          "#99a09d",
+          "#bec6c2",
+          "#e9f1ed"
+        ]
+      },
+      "rule-2": {
+        "role": "neutral",
+        "displayName": "Rule 2",
+        "purpose": "Cell and row hairlines, empty ticks.",
+        "canonical": "#e5eae7",
+        "tonalRamp": [
+          "#090c0a",
+          "#212523",
+          "#3d413e",
+          "#5b5f5c",
+          "#7a7e7c",
+          "#9ba09d",
+          "#c1c5c2",
+          "#ebf0ed"
+        ]
+      },
+      "same-vermilion": {
+        "role": "secondary",
+        "displayName": "Same-Way Vermilion",
+        "purpose": "Failed the same way. Adapted from #d4442a for text contrast.",
+        "canonical": "#c93d23",
+        "tonalRamp": [
+          "#1c0301",
+          "#450e05",
+          "#721d0d",
+          "#a42e18",
+          "#ce4d35",
+          "#e47d68",
+          "#faae9e",
+          "#ffe3da"
+        ]
+      },
+      "same-tint": {
+        "role": "secondary",
+        "displayName": "Same Tint",
+        "purpose": "Pale vermilion ground; Synthetic tag.",
+        "canonical": "#fbebe7",
+        "tonalRamp": [
+          "#120806",
+          "#2c211e",
+          "#493c39",
+          "#675a57",
+          "#887a76",
+          "#a99b97",
+          "#d0c0bc",
+          "#faeae6"
+        ]
+      },
+      "diff-amber": {
+        "role": "secondary",
+        "displayName": "Different-Way Amber",
+        "purpose": "Failed differently; warnings. Adapted from #c48a10 for text contrast.",
+        "canonical": "#a8740a",
+        "tonalRamp": [
+          "#130900",
+          "#331f00",
+          "#583900",
+          "#7f5400",
+          "#a3731c",
+          "#be975d",
+          "#dbbf97",
+          "#fcecd6"
+        ]
+      },
+      "diff-tint": {
+        "role": "secondary",
+        "displayName": "Different Tint",
+        "purpose": "Pale amber ground.",
+        "canonical": "#fbf3e2",
+        "tonalRamp": [
+          "#0c0b08",
+          "#26241e",
+          "#443f36",
+          "#635d50",
+          "#837d6f",
+          "#a39e92",
+          "#c8c4bb",
+          "#f0eeea"
+        ]
+      },
+      "not-run-sage": {
+        "role": "neutral",
+        "displayName": "Not-Run Sage",
+        "purpose": "'not run' text in empty line-score cells.",
+        "canonical": "#5d6a64",
+        "tonalRamp": [
+          "#040e09",
+          "#1c2722",
+          "#37433d",
+          "#54615b",
+          "#73817b",
+          "#94a29c",
+          "#bac8c1",
+          "#e4f3ec"
+        ]
+      },
+      "zero-total": {
+        "role": "neutral",
+        "displayName": "Zero Total",
+        "purpose": "Totals of zero, so they recede.",
+        "canonical": "#7a8680",
+        "tonalRamp": [
+          "#050d09",
+          "#1d2722",
+          "#38433d",
+          "#55615b",
+          "#75817b",
+          "#95a29c",
+          "#bbc8c1",
+          "#e5f2eb"
+        ]
+      },
+      "unknown-slate": {
+        "role": "secondary",
+        "displayName": "Unknown Slate",
+        "purpose": "Error, timeout, skipped runs; agent actors.",
+        "canonical": "#33557a",
+        "tonalRamp": [
+          "#060c13",
+          "#172534",
+          "#2c4159",
+          "#426081",
+          "#5f80a5",
+          "#87a1bf",
+          "#b3c6dc",
+          "#e5f0fc"
+        ]
+      },
+      "unknown-tint": {
+        "role": "secondary",
+        "displayName": "Unknown Tint",
+        "purpose": "Pale slate ground.",
+        "canonical": "#e7eef6",
+        "tonalRamp": [
+          "#070c11",
+          "#1f252a",
+          "#3b4047",
+          "#585e65",
+          "#787e85",
+          "#999fa7",
+          "#bec5cd",
+          "#e8eff7"
+        ]
+      },
+      "focus-blue": {
+        "role": "neutral",
+        "displayName": "Focus Blue",
+        "purpose": "2px focus ring on light surfaces.",
+        "canonical": "#1f5f9e",
+        "tonalRamp": [
+          "#020c18",
+          "#0d253e",
+          "#1b4169",
+          "#2b6096",
+          "#4880bd",
+          "#76a2d3",
+          "#a8c7eb",
+          "#dff1ff"
+        ]
+      },
+      "target-highlight": {
+        "role": "neutral",
+        "displayName": "Target Highlight",
+        "purpose": "Linked ledger row; fade-from colour of live swaps.",
+        "canonical": "#fff6dc",
+        "tonalRamp": [
+          "#0d0b07",
+          "#27241b",
+          "#443f32",
+          "#645d4a",
+          "#847d67",
+          "#a49e8d",
+          "#c8c4b7",
+          "#f1eee7"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Verdict Word",
+        "purpose": "The verdict word only; 54px under 760px, 46px while pending."
+      },
+      "headline": {
+        "displayName": "Test Heading",
+        "purpose": "Test ID in the page header; 28px under 760px."
+      },
+      "numeral": {
+        "displayName": "Score Numeral",
+        "purpose": "Line-score totals and every compared count."
+      },
+      "title": {
+        "displayName": "Row Name",
+        "purpose": "Failing / Last good row names."
+      },
+      "section": {
+        "displayName": "Section Heading",
+        "purpose": "Panel headings with a 13px aside."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All prose; tabular numerals on."
+      },
+      "label": {
+        "displayName": "Condensed Label",
+        "purpose": "Uppercase column heads, status words, step numbers, actors (13-16px, .06-.12em)."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Commits, IDs, commands, paths, timestamps only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "pulse-ring",
+        "value": "0 0 0 9px rgba(201,61,35,0)",
+        "purpose": "End frame of the live pulse ring; motion, not elevation. The system has no elevation shadows."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "The one easing curve: pulse, swap, flash, chevron."
+      },
+      {
+        "name": "live-pulse",
+        "value": "1.6s infinite",
+        "purpose": "Vermilion dot while an investigation is running. Off under reduced motion."
+      },
+      {
+        "name": "live-swap",
+        "value": "0.6s",
+        "purpose": "Polled region fades from #fff6dc. Off under reduced motion."
+      },
+      {
+        "name": "row-flash",
+        "value": "1.6s",
+        "purpose": "Linked ledger row fades #ffe6a6 to #fff6dc."
+      },
+      {
+        "name": "disclosure",
+        "value": "0.2s",
+        "purpose": "Recipe step chevron rotation; button background change."
+      },
+      {
+        "name": "no-entrance",
+        "value": "none",
+        "purpose": "Evidence marks have deliberately no entrance animation."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stack",
+        "value": "1180px"
+      },
+      {
+        "name": "phone",
+        "value": "760px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Line Score",
+      "kind": "custom",
+      "refersTo": "score-mark",
+      "description": "Two-row line score: drawn marks per rerun, condensed totals on a control tint. The lead object of every investigation.",
+      "html": "<table class=\"ds-ls\"><thead><tr><th>Commit</th><th><span class=\"ds-ah\">Repeat</span><span class=\"ds-ap\">6 planned</span></th><th><span class=\"ds-ah\">Isolation</span><span class=\"ds-ap\">2 planned</span></th><th class=\"ds-tot\">Pass</th><th class=\"ds-tot\">Same</th></tr></thead><tbody><tr><th class=\"ds-who\"><b>Failing</b><code>50cc385</code></th><td><a href=\"#\" class=\"ds-mk ds-same\"><svg viewBox=\"0 0 20 20\"><path d=\"M5 5l10 10M15 5L5 15\"/></svg></a><a href=\"#\" class=\"ds-mk ds-same\"><svg viewBox=\"0 0 20 20\"><path d=\"M5 5l10 10M15 5L5 15\"/></svg></a></td><td><span class=\"ds-nr\">not run</span></td><td class=\"ds-tot ds-z\">0</td><td class=\"ds-tot ds-hot\">2</td></tr><tr class=\"ds-ctl\"><th class=\"ds-who\"><b>Last good</b><code>cf3d711</code></th><td><a href=\"#\" class=\"ds-mk ds-pass\"><svg viewBox=\"0 0 20 20\"><circle cx=\"10\" cy=\"10\" r=\"5.5\"/></svg></a></td><td>&ndash;</td><td class=\"ds-tot\">1</td><td class=\"ds-tot ds-z\">0</td></tr></tbody></table>",
+      "css": ".ds-ls{border-collapse:collapse;font:14px/1.5 'Public Sans',system-ui,sans-serif;color:#14201b;background:#fbfcfb}.ds-ls thead th{text-align:left;vertical-align:bottom;padding:0 8px 10px;border-bottom:2px solid #14201b;font:700 15px 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#4a5852}.ds-ah{display:block;color:#14201b;letter-spacing:.01em}.ds-ap{display:block;font:400 11.5px 'Public Sans',sans-serif;color:#6b7872;text-transform:none;letter-spacing:0}.ds-ls td,.ds-ls .ds-who{padding:22px 8px;border-bottom:1px solid #e5eae7;border-left:1px solid #e5eae7;text-align:left}.ds-who b{display:block;font:700 22px/1 'Barlow Condensed',sans-serif}.ds-who code{font:12px 'JetBrains Mono',monospace;color:#4a5852}.ds-ctl>*{background:#f3f6f4}.ds-ls .ds-tot{text-align:center;width:50px;background:#f3f6f4;font:700 36px/1 'Barlow Condensed',sans-serif}.ds-ls thead .ds-tot{font-size:16px}.ds-ls .ds-z{color:#7a8680}.ds-ls .ds-hot{color:#c93d23}.ds-mk{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:3px;color:#14201b}.ds-mk:hover{background:#e5eae7}.ds-mk:focus-visible{outline:2px solid #1f5f9e;outline-offset:2px}.ds-mk svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}.ds-same{color:#c93d23}.ds-pass svg{fill:#14201b;stroke:none}.ds-nr{font-size:13px;color:#5d6a64}"
+    },
+    {
+      "name": "Verdict Block",
+      "kind": "card",
+      "refersTo": "verdict-block",
+      "description": "Scoreboard-green block carrying the verdict word, the deciding rule and its conditions.",
+      "html": "<aside class=\"ds-verdict\"><h2 class=\"ds-v\">Regression</h2><p class=\"ds-signoff\"><b>Final</b> &middot; decided by the harness under rule 4</p><ul class=\"ds-conds\"><li><span>&#10003; Fails alone, same way</span><b>6 / 6</b></li><li><span>&#10003; Passes on the last good commit</span><b>4 / 4</b></li></ul><a class=\"ds-evlink\" href=\"#\">Open the 12 evidence runs &rarr;</a></aside>",
+      "css": ".ds-verdict{background:#123c2f;color:#dfe9e4;border-radius:4px;padding:20px 22px;display:flex;flex-direction:column;gap:12px;font:14px/1.5 'Public Sans',system-ui,sans-serif;max-width:364px}.ds-v{font:700 66px/.9 'Barlow Condensed','Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.005em;color:#ffd9cf;margin:0}.ds-signoff{font-size:13px;color:#a9c0b6;margin:0}.ds-signoff b{color:#fff;font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase}.ds-conds{list-style:none;margin:0;padding:0;font-size:13px}.ds-conds li{display:flex;justify-content:space-between;gap:14px;padding:6px 0;border-top:1px solid #2b5a4a}.ds-conds b{font:700 16px/1.25 'Barlow Condensed',sans-serif;color:#fff}.ds-evlink{color:#fff;font-weight:600;text-underline-offset:3px}.ds-evlink:focus-visible{outline:2px solid #ffd9cf;outline-offset:2px}"
+    },
+    {
+      "name": "Button on Green",
+      "kind": "button",
+      "refersTo": "button-on-green",
+      "description": "The one call to action, placed on the verdict block's green.",
+      "html": "<div style=\"background:#123c2f;padding:16px\"><a href=\"#\" class=\"ds-btn\"><svg viewBox=\"0 0 16 16\"><path d=\"M4 2.5h5.5L12.5 5.5v8H4z M9.5 2.5v3h3\"/></svg>Read the escalation</a></div>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#123c2f;font:600 14px 'Public Sans',system-ui,sans-serif;padding:8px 14px;border-radius:3px;text-decoration:none;transition:background .2s}.ds-btn:hover{background:#ffd9cf}.ds-btn:focus-visible{outline:2px solid #ffd9cf;outline-offset:2px}.ds-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}"
+    },
+    {
+      "name": "Command Block with Copy",
+      "kind": "custom",
+      "refersTo": "command-block",
+      "description": "Copyable reproduction command on ink with a pinned copy button.",
+      "html": "<div class=\"ds-cmd\"><pre>git worktree add --detach /tmp/witness-repro 50cc385\ncd /tmp/witness-repro</pre><button type=\"button\" class=\"ds-copy\">Copy</button></div>",
+      "css": ".ds-cmd{position:relative}.ds-cmd pre{margin:0;font:12px/1.6 'JetBrains Mono',ui-monospace,monospace;background:#14201b;color:#e3ece7;padding:38px 14px 12px;border-radius:3px;white-space:pre-wrap}.ds-copy{position:absolute;top:8px;right:8px;font:600 12px 'Public Sans',sans-serif;background:#26342e;color:#e3ece7;border:1px solid #3a4a43;border-radius:3px;padding:4px 9px;cursor:pointer}.ds-copy:hover{background:#33453d}.ds-copy:focus-visible{outline:2px solid #1f5f9e;outline-offset:2px}"
+    },
+    {
+      "name": "Rail Navigation",
+      "kind": "nav",
+      "refersTo": "rail-link",
+      "description": "Green rail list of investigations with a condensed status word.",
+      "html": "<nav class=\"ds-rail\"><a class=\"ds-mark\" href=\"#\">Witness</a><ul><li><a href=\"#\"><span class=\"ds-t\">test_cache_is_warm</span><span class=\"ds-vt ds-hot\">Flake</span></a></li><li><a href=\"#\" class=\"ds-on\"><span class=\"ds-t\">test_total</span><span class=\"ds-vt ds-hot\">Regression</span></a></li></ul></nav>",
+      "css": ".ds-rail{background:#123c2f;color:#dfe9e4;padding:22px 0;width:232px;font:13.5px/1.5 'Public Sans',sans-serif}.ds-mark{display:block;font:700 27px/1 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#fff;text-decoration:none;padding:0 22px 28px}.ds-rail ul{list-style:none;margin:0;padding:0}.ds-rail li a{display:flex;justify-content:space-between;gap:10px;padding:9px 22px;color:#dfe9e4;text-decoration:none}.ds-rail li a:hover,.ds-rail li a.ds-on{background:#1c4b3c}.ds-rail li a.ds-on{color:#fff;font-weight:600}.ds-rail a:focus-visible{outline:2px solid #ffd9cf;outline-offset:2px}.ds-t{font:12.5px 'JetBrains Mono',monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ds-vt{font:700 13px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#a9c0b6}.ds-vt.ds-hot{color:#ffd9cf}"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Board-white panel with a sans section heading and hairline list rows.",
+      "html": "<section class=\"ds-col\"><h2>Suspect commits <small>by coverage &middot; 4 in window</small></h2><ol class=\"ds-sus\"><li><span class=\"ds-n\">1</span><code>e388813</code><span class=\"ds-s\">1.0</span></li><li><span class=\"ds-n\">2</span><code>50cc385</code><span class=\"ds-s ds-plain\">0.3</span></li></ol></section>",
+      "css": ".ds-col{background:#fbfcfb;border:1px solid #d3dbd7;border-radius:4px;padding:18px 20px;font:14px/1.5 'Public Sans',sans-serif;color:#14201b;max-width:340px}.ds-col h2{font:600 15px/1.3 'Public Sans',sans-serif;display:flex;justify-content:space-between;align-items:baseline;margin:0 0 14px}.ds-col h2 small{font:400 13px 'Public Sans',sans-serif;color:#4a5852}.ds-sus{list-style:none;margin:0;padding:0}.ds-sus li{display:grid;grid-template-columns:20px 1fr auto;gap:10px;padding:9px 0;border-top:1px solid #e5eae7;align-items:baseline}.ds-sus code{font:12.5px 'JetBrains Mono',monospace}.ds-n{font:700 19px 'Barlow Condensed',sans-serif;color:#6b7872}.ds-s{font:700 20px 'Barlow Condensed',sans-serif;color:#c93d23}.ds-s.ds-plain{color:#14201b}"
+    },
+    {
+      "name": "Tags",
+      "kind": "chip",
+      "refersTo": "evidence-tag",
+      "description": "Synthetic data tag and the ledger's evidence tag.",
+      "html": "<span class=\"ds-syntag\">Synthetic</span> <span class=\"ds-evtag\">Evidence</span>",
+      "css": ".ds-syntag{border:1px solid #e0a596;color:#9b2c17;background:#fbebe7;padding:0 8px;border-radius:3px;font:600 12px 'Public Sans',sans-serif}.ds-evtag{font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;border:1px solid #d3dbd7;padding:0 6px;border-radius:2px;color:#4a5852}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Line Score",
+    "overview": "Witness scores an investigation the way a scorer keeps a ballgame: a two-row line score (the failing commit against the last good commit) across axis columns, one drawn mark per rerun, totals in big condensed numerals at the right. The comparison that decides the verdict is legible before a single sentence is read. A deep scoreboard-green rail and verdict block frame a cool white board on a pale green-grey ground; everything else is hairline rules, ink, and three state colours that only ever mean a run outcome.\n\nThe system is dense and documentary rather than decorative. Condensed caps carry numerals, column heads and the verdict word; a plain humanist sans carries every sentence; monospace appears only where a person would copy or match a string (commits, IDs, commands, file paths, timestamps). Depth comes from tone (green against white against ground), never from shadow. Motion exists only to say something is still live.",
+    "keyCharacteristics": [
+      "Two-row line score with drawn SVG marks and condensed totals as the page's lead object.",
+      "Scoreboard green reserved for the shell rail and the verdict block; the board itself is white.",
+      "Three state hues (vermilion, amber, slate) carry run outcomes and nothing else.",
+      "Hairline rules, a 2px ink rule under every table head, 4px panel corners.",
+      "No shadows, no gradients, no entrance animation; one live pulse."
+    ],
+    "rules": [
+      {
+        "name": "The Outcome-Only Colour Rule",
+        "body": "Vermilion, amber and slate mean a run outcome (or the actor and chain status that derive from it). They never decorate a heading, a button or a panel.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Green Surfaces Rule",
+        "body": "Scoreboard green fills the rail and the verdict block. A third green surface would dilute the verdict.",
+        "section": "colors"
+      },
+      {
+        "name": "The Receding Zero Rule",
+        "body": "Zero totals drop to `zero-total`; only a non-zero SAME or OTHER total takes its state colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Numbers-In-Condensed Rule",
+        "body": "Any count or score a person compares is set in Barlow Condensed 700; prose never is.",
+        "section": "typography"
+      },
+      {
+        "name": "The Copyable-Only Mono Rule",
+        "body": "Monospace marks a string a person would copy or match against a terminal. Labels and sentences stay in Public Sans.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tone-Not-Shadow Rule",
+        "body": "A surface is separated by a tone step or a hairline, never a drop shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** make the line score the first thing read: marks and condensed totals before any verdict prose.",
+      "**Do** encode every run outcome with both a drawn glyph and its state colour, so the score survives without colour.",
+      "**Do** keep zero totals in Zero Total and let only non-zero SAME or OTHER totals take vermilion or amber.",
+      "**Do** use the 2px Focus Blue ring on light surfaces and the Hot Cream ring on the rail and verdict block.",
+      "**Do** set every compared number in Barlow Condensed 700 and every sentence in Public Sans.",
+      "**Do** separate surfaces with tone and 1px hairlines; close table heads with a 2px ink rule."
+    ],
+    "donts": [
+      "**Don't** reduce the verdict to a coloured pill on a run table; the verdict lives in the green block beside the score.",
+      "**Don't** animate evidence marks in; there is deliberately no entrance animation, and evidence never waits on one.",
+      "**Don't** use vermilion, amber or slate for decoration, headings or calls to action.",
+      "**Don't** add drop shadows, gradients or a third green surface.",
+      "**Don't** set prose, labels or headings in monospace."
+    ]
+  }
+}
