@@ -20,6 +20,19 @@ NODE = "tests/test_class_import.py::test_import_after_start"
 DETECTION_SHA = "b46da782a7a051081fd51577749cfc0074db0cc6"
 
 
+def repeat_selection(node: str, count: int) -> list[str]:
+    """Select a repeated parameter without mistaking its neighbour for it."""
+    # pytest-repeat changes parameter IDs before pytest performs node selection.
+    # Select the function plus a parameter keyword; XML still has to match the
+    # exact original parameter identity and expected target execution count.
+    if count > 1 and "[" in node:
+        function, parameter = node[:-1].split("[", 1)
+        if not re.fullmatch(r"[A-Za-z0-9_]+", parameter):
+            raise ValueError("repeat selection supports one simple parameter keyword only")
+        return [function, "-k", parameter]
+    return [node]
+
+
 def target_outcomes(xml: Path, node: str = NODE) -> list[dict]:
     """Keep duplicate executions, and judge each target rather than the job."""
     root = ET.fromstring(xml.read_bytes())
@@ -70,7 +83,7 @@ def capture(repo: Path, python: Path, output: Path, attempts: int = 3,
     if git("status", "--porcelain", "--untracked-files=no"):
         raise ValueError("candidate has modified tracked files")
     output.mkdir(parents=True, exist_ok=False)
-    env = os.environ.copy()
+    env = {k: v for k, v in os.environ.items() if k.upper() != "SIE_API_KEY"}
     env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     env["PYTHONIOENCODING"] = "utf-8"
@@ -82,7 +95,7 @@ def capture(repo: Path, python: Path, output: Path, attempts: int = 3,
         for scenario, count in (("control", 1), ("trigger", 2)):
             stem = f"{scenario}-{attempt:02d}"
             report = output / f"{stem}.xml"
-            command = [*prefix, f"--count={count}", node, f"--junitxml={report}"]
+            command = [*prefix, f"--count={count}", *repeat_selection(node, count), f"--junitxml={report}"]
             start = datetime.now(UTC).isoformat()
             clock = time.perf_counter()
             try:
@@ -101,10 +114,16 @@ def capture(repo: Path, python: Path, output: Path, attempts: int = 3,
                                "started_at": start, "exit_status": run.returncode,
                                "duration_s": time.perf_counter()-clock,
                                "target": node, "repeat_count": count,
+                               "selection": repeat_selection(node, count),
                                "target_executions": outcomes,
                                "blocker": None if len(outcomes) == count else "target count mismatch"})
     version = subprocess.check_output([str(python), "--version"], text=True).strip()
-    packages = subprocess.check_output([str(python), "-m", "pip", "freeze"], text=True).splitlines()
+    # uv-created environments need not contain pip. Query the candidate's own
+    # installed-distribution metadata without modifying its dependencies.
+    packages = subprocess.check_output([str(python), "-c",
+        "from importlib.metadata import distributions; "
+        "print('\\n'.join(sorted(d.metadata['Name']+'=='+d.version for d in distributions())))"],
+        text=True).splitlines()
     metadata = {
         "candidate": candidate_id, "repo": "spulec/freezegun", "commit": sha, "test_id": node,
         "source_url": "https://github.com/spulec/freezegun/pull/407" if node == NODE

@@ -1,5 +1,11 @@
 # Review scope and validation, 6 December 2026
 
+Follow-up validation: 220 passed / 1 Windows TZ skip in the full suite; 46 final
+evaluation checks passed. All 12 published score dictionaries were reproduced
+offline from private frozen answers. See [independent completion](INDEPENDENT_COMPLETION.md)
+for parameter-collection repairs, review drafts and the artifact audit. Zero
+additional SIE calls or credits were used.
+
 Snapshots: A `51132d2239298b08b32ce6e7eeb7f4bf5d597863`; B `fe3132a00ddc6a485d9eef6e10f13619a24ef936`; C started at `1a9e3c32fbbafae20cbb65d32df6b1df6df89512`. Only person-c is changed/pushed. No merges or messages to teammates.
 
 Review covered the available repository code and handoffs for contracts, ingestion, redaction, matching, verdicts, execution/worktrees, evidence/replay, model backend/cache, CLI selection and cost reporting. This is not a claim that every possible defect was excluded. Planned unimplemented features are distinguished from reproduced bugs in each owner's handoff.

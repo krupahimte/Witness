@@ -1,5 +1,11 @@
 # Current Person C results
 
+Follow-up: the independent work is in [completion notes](../../docs/person-c/INDEPENDENT_COMPLETION.md).
+[Parameter retries](parameter-retry-v1/) clear the two collection blockers without creating new labels.
+[Current inventory](readiness-v1/) records 15 natural candidates (1 reproduced-pending-review,
+14 unresolved), 2 constructed controls in one group, and zero independently human-reviewed causes.
+Shareable PDFs are in `output/pdf/`. The publication audit works offline with no SIE key.
+
 Read the two experiments separately:
 
 | Experiment | Evidence | Interpretation |

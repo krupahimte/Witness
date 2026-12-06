@@ -1,0 +1,18 @@
+case_id,origin,independent_human_review,current_status,evidence,scope
+C001,natural,False,reproduced_pending_review,eval/tripwire.csv,public development convenience sample; not a verified-cause label
+C002,natural,False,unresolved,eval/tripwire.csv,public development convenience sample; not a verified-cause label
+C003,natural,False,unresolved,eval/tripwire.csv,public development convenience sample; not a verified-cause label
+C004,natural,False,unresolved,eval/tripwire.csv,public development convenience sample; not a verified-cause label
+C005,natural,False,unresolved,eval/tripwire.csv,public development convenience sample; not a verified-cause label
+C006,natural,False,unresolved,eval/tripwire.csv,public development convenience sample; not a verified-cause label
+C007,natural,False,unresolved,eval/tripwire.csv,public development convenience sample; not a verified-cause label
+C008,natural,False,unresolved,eval/tripwire.csv,public development convenience sample; not a verified-cause label
+C009,natural,False,unresolved,eval/tripwire.csv,public development convenience sample; not a verified-cause label
+C010,natural,False,unresolved,eval/tripwire.csv,public development convenience sample; not a verified-cause label
+C011,natural,False,unresolved,eval/results/parameter-retry-v1/observations.json,public development convenience sample; not a verified-cause label
+C012,natural,False,unresolved,eval/results/parameter-retry-v1/observations.json,public development convenience sample; not a verified-cause label
+C013,natural,False,unresolved,eval/tripwire.csv,public development convenience sample; not a verified-cause label
+C014,natural,False,unresolved,eval/tripwire.csv,public development convenience sample; not a verified-cause label
+C015,natural,False,unresolved,eval/tripwire.csv,public development convenience sample; not a verified-cause label
+E101,constructed,False,automated_matched_controls_passed_human_review_pending,eval/results/controlled-development-v1/E101/evidence-summary.json,one correlated fault-injection group; not held-out
+E102,constructed,False,automated_matched_controls_passed_human_review_pending,eval/results/controlled-development-v1/E102/evidence-summary.json,one correlated fault-injection group; not held-out

@@ -210,6 +210,12 @@ unknown charges remain reserved and cache-only replay forbids new inference.
 
 ## Remaining team inputs
 
+The [independent completion guide](../docs/person-c/INDEPENDENT_COMPLETION.md)
+adds an offline publication audit, private evidence-only review drafts, repaired
+parameter collection, current readiness inventory and PDF export. Run
+`python -m eval.publication --manifest eval/release/artifacts-v1.json` without
+credentials; use separate private frozen answers to reproduce score metrics.
+
 - Independent review of C001 and additional natural/constructed episodes.
 - Matched buggy/fixed product comparisons and prior flake evidence for eligible
   regressions. A flaky-test cleanup fix alone is not a product regression.

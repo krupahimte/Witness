@@ -3,3 +3,5 @@ eval/results/** -text whitespace=cr-at-eol
 eval/inputs/** -text whitespace=cr-at-eol
 # Unified patches use a single space for an empty context line.
 eval/results/**/product.patch -whitespace
+docs/person-c/** -text whitespace=cr-at-eol
+output/pdf/** binary
