@@ -171,3 +171,44 @@ def test_bad_concurrent_line_is_one_line_error(tmp_path, saved):
         cli(tmp_path, saved, "--method", "no_model_triage", "--concurrent", str(path))
     assert "line 1" in str(stopped.value.code) and "\n" not in str(stopped.value.code)
     assert not (tmp_path / "cli").exists()
+
+
+@pytest.mark.parametrize("config_id", ["", "   "])
+def test_empty_config_id_is_refused_before_writing(tmp_path, saved, capsys, config_id):
+    episode, run_dir = saved
+    with pytest.raises(SystemExit) as stopped:
+        main(["triage", "--episode", str(episode), "--runs", str(tmp_path / "cli"),
+              "--config-id", config_id, "--replay", str(run_dir),
+              "--rules", str(ROOT / "rules.yaml"), "--method", "no_model_triage"])
+    assert stopped.value.code == 2
+    assert "--config-id must not be empty" in capsys.readouterr().err
+    assert not (tmp_path / "cli").exists()
+
+
+@pytest.mark.parametrize("flag", ["--episode", "--replay", "--history", "--concurrent"])
+def test_missing_input_is_a_one_line_error(tmp_path, saved, flag):
+    episode, run_dir = saved
+    given = {"--episode": str(episode), "--replay": str(run_dir)}
+    given[flag] = str(tmp_path / "absent")
+    argv = ["triage", "--runs", str(tmp_path / "cli"), "--config-id", "MOCK",
+            "--rules", str(ROOT / "rules.yaml"), "--method", "no_model_triage"]
+    for name, value in given.items():
+        argv += [name, value]
+    with pytest.raises(SystemExit) as stopped:
+        main(argv)
+    message = str(stopped.value.code)
+    assert message == f"error: not found: {flag} {tmp_path / 'absent'}"
+    assert not (tmp_path / "cli").exists()
+
+
+def test_replay_folder_without_saved_runs_is_a_one_line_error(tmp_path, saved):
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    episode, _ = saved
+    with pytest.raises(SystemExit) as stopped:
+        main(["triage", "--episode", str(episode), "--runs", str(tmp_path / "cli"),
+              "--config-id", "MOCK", "--replay", str(empty), "--method", "no_model_triage",
+              "--rules", str(ROOT / "rules.yaml")])
+    assert str(stopped.value.code).startswith(f"error: cannot replay {empty}")
+    assert "\n" not in str(stopped.value.code)
+    assert not (tmp_path / "cli").exists()

@@ -16,6 +16,7 @@ from pathlib import Path
 
 from witness.concurrent_io import ConcurrentFileError, load_concurrent
 from witness.extraction import Episode
+from witness.harness.store import StoreError
 from witness.recipe import (
     DEFAULT_QUARANTINE_POLICY,
     METHOD_SEMANTICS,
@@ -97,9 +98,23 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _missing_inputs(args: argparse.Namespace) -> list[str]:
+    """Input files and folders that do not exist, as 'flag path' strings."""
+    wanted = [("--episode", args.episode, Path.is_file), ("--rules", args.rules, Path.is_file),
+              ("--history", args.history, Path.is_file),
+              ("--concurrent", args.concurrent, Path.is_file),
+              ("--replay", args.replay, Path.is_dir)]
+    return [f"{flag} {path}" for flag, path, exists in wanted
+            if path is not None and not exists(path)]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    if not args.config_id.strip():
+        parser.error("--config-id must not be empty")
+    if missing := _missing_inputs(args):
+        raise SystemExit(f"error: not found: {', '.join(missing)}")
     if args.repo_dir is not None and args.python is None:
         parser.error("--repo-dir needs --python")
     if args.replay is not None and args.python is not None:
@@ -121,10 +136,13 @@ def main(argv: list[str] | None = None) -> int:
     except BackendError as error:
         parser.error(str(error))
 
-    episode = read_episode(args.episode, args.line)
+    try:
+        episode = read_episode(args.episode, args.line)
+        rules = load_rules(args.rules)
+        history = read_history(args.history) if args.history else []
+    except OSError as error:
+        raise SystemExit(f"error: cannot read {error.filename}: {error.strerror}") from None
     record = episode.record
-    rules = load_rules(args.rules)
-    history = read_history(args.history) if args.history else []
     try:
         concurrent = load_concurrent(args.concurrent) if args.concurrent else []
     except ConcurrentFileError as error:
@@ -132,7 +150,10 @@ def main(argv: list[str] | None = None) -> int:
 
     order = None
     if args.replay is not None:
-        runner, order = saved_runner(args.replay, record.failure_id)
+        try:
+            runner, order = saved_runner(args.replay, record.failure_id)
+        except (OSError, StoreError) as error:
+            raise SystemExit(f"error: cannot replay {args.replay}: {error}") from None
         mode = "replay"
     else:
         runner = real_runner(
