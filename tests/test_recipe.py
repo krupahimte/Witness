@@ -14,6 +14,10 @@ def flaky(setting, n):  # MOCK: fails twice, then passes
     return "failed" if n <= 2 else "passed"
 
 
+def failed_before_too(n):  # MOCK: same failure on the last good commit (A's D47)
+    return "failed"
+
+
 def never_called(setting, attempt, commit):
     raise AssertionError("the runner must not be called")
 
@@ -52,7 +56,7 @@ def test_infra_rule_gives_infra_with_zero_reruns(tmp_path, rules, monkeypatch):
 
 def test_model_infra_suggestion_does_not_set_infra_signal(tmp_path, rules, monkeypatch):
     model_guess(monkeypatch, decide="infra", decide_conf=0.99)
-    done = run(tmp_path, rules, fake_runner(flaky))
+    done = run(tmp_path, rules, fake_runner(flaky, failed_before_too))
     assert done.record.decide == "infra" and not done.record.infra_signal
     assert done.verdict.verdict == "flake"
     assert done.prediction.action == "quarantine"
@@ -69,7 +73,7 @@ def test_unavailable_models_still_complete(tmp_path, rules, monkeypatch):
 
     monkeypatch.setattr(triage_models, "guess", unavailable)
     monkeypatch.setattr(retrieval, "find_similar", crashed)
-    done = run(tmp_path, rules, fake_runner(flaky))
+    done = run(tmp_path, rules, fake_runner(flaky, failed_before_too))
     assert done.verdict.verdict == "flake"
     assert done.record.decide is None and done.record.category_guess is None
     assert done.record.similar_past == [] and done.record.cluster_id is None
@@ -177,7 +181,7 @@ def test_input_with_infra_signal_is_refused(tmp_path, rules):
 
 
 def test_cli_replays_a_saved_investigation(tmp_path, rules, capsys):
-    first = run(tmp_path, rules, fake_runner(flaky))
+    first = run(tmp_path, rules, fake_runner(flaky, failed_before_too))
     episode = tmp_path / "episode.jsonl"
     episode.write_text(json.dumps({
         "record": mock_record().model_dump(mode="json"),
