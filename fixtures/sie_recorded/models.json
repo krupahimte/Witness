@@ -1,0 +1,2765 @@
+[
+ {
+  "name": "BAAI/bge-m3",
+  "inputs": [
+   "text"
+  ],
+  "outputs": [
+   "dense",
+   "sparse",
+   "multivector",
+   "score"
+  ],
+  "dims": {
+   "sparse": 250002,
+   "multivector": 1024,
+   "dense": 1024
+  },
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 8192,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   },
+   "bge_m3_flag": {
+    "is_default": false
+   },
+   "medical-vn": {
+    "is_default": false
+   },
+   "dense": {
+    "is_default": false
+   },
+   "sparse": {
+    "is_default": false
+   },
+   "candle": {
+    "is_default": false
+   },
+   "multivector": {
+    "is_default": false
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "BAAI/bge-m3:multivector",
+  "inputs": [
+   "text"
+  ],
+  "outputs": [
+   "dense",
+   "sparse",
+   "multivector",
+   "score"
+  ],
+  "dims": {
+   "sparse": 250002,
+   "multivector": 1024,
+   "dense": 1024
+  },
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 8192,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "BAAI/bge-m3:sparse",
+  "inputs": [
+   "text"
+  ],
+  "outputs": [
+   "dense",
+   "sparse",
+   "multivector",
+   "score"
+  ],
+  "dims": {
+   "sparse": 250002,
+   "multivector": 1024,
+   "dense": 1024
+  },
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 8192,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "IDEA-Research/grounding-dino-base",
+  "inputs": [
+   "image",
+   "text"
+  ],
+  "outputs": [
+   "json"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": null,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "12bdfa3120f3e7ec7b434d90674b3396eccf88eb",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "Ihor/gliner-biomed-large-v1.0",
+  "inputs": [
+   "text"
+  ],
+  "outputs": [
+   "json"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": null,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "f79771210ab2111a2081ef31620fdb7342f602e9",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "MoritzLaurer/deberta-v3-large-zeroshot-v2.0",
+  "inputs": [
+   "text"
+  ],
+  "outputs": [
+   "json"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 512,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "cf44676c28ba7312e5c5f8f8d2c22b3e0c9cdae2",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "Qwen/Qwen3-Embedding-4B",
+  "inputs": [
+   "text"
+  ],
+  "outputs": [
+   "dense"
+  ],
+  "dims": {
+   "dense": 2560
+  },
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 32768,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "5cf2132abc99cad020ac570b19d031efec650f2b",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "flash": {
+    "is_default": false
+   },
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "Qwen/Qwen3-Reranker-0.6B",
+  "inputs": [
+   "text"
+  ],
+  "outputs": [
+   "score"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 32768,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   },
+   "fast": {
+    "is_default": false
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "Qwen/Qwen3-Reranker-4B",
+  "inputs": [
+   "text"
+  ],
+  "outputs": [
+   "score"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 32768,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "22e683669bc0f0bd69640a1354a6d0aebcfeede5",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   },
+   "fast": {
+    "is_default": false
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "Qwen/Qwen3-VL-Reranker-2B",
+  "inputs": [
+   "text",
+   "image"
+  ],
+  "outputs": [
+   "score"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 32768,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "4bd860ac4f15ad1897a214615cccc700f8f71818",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "Qwen/Qwen3.5-4B",
+  "inputs": [
+   "image",
+   "text"
+  ],
+  "outputs": [
+   "tokens"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 8192,
+  "context_length": 8192,
+  "max_output_tokens": 4096,
+  "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   },
+   "no-spec": {
+    "is_default": false
+   },
+   "a100-40gb": {
+    "is_default": false
+   },
+   "default-no-admission": {
+    "is_default": false
+   },
+   "h100": {
+    "is_default": false
+   },
+   "thinking": {
+    "is_default": false
+   },
+   "long-context": {
+    "is_default": false
+   },
+   "l4-smoke": {
+    "is_default": false
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": [
+    "json_schema",
+    "regex"
+   ],
+   "streaming": true,
+   "tools": true,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": {
+    "effort": [],
+    "default_effort": null,
+    "grammar_effort": null,
+    "budget_tokens": {}
+   }
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "Qwen/Qwen3.8-27B-FP8",
+  "inputs": [
+   "text",
+   "image"
+  ],
+  "outputs": [
+   "tokens"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 8192,
+  "context_length": 8192,
+  "max_output_tokens": 4096,
+  "revision": "017b9c7af6b5689d5dd426a76e0bc077eb5ca20a",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "rtx-pro-6000-256k": {
+    "is_default": false
+   },
+   "h100-256k-no-spec": {
+    "is_default": false
+   },
+   "h100-256k-batch": {
+    "is_default": false
+   },
+   "rtx-pro-6000-32k-thinking-bounded-rlm-no-spec": {
+    "is_default": false
+   },
+   "thinking": {
+    "is_default": false
+   },
+   "h200-256k": {
+    "is_default": false
+   },
+   "h100-256k-thinking-no-spec": {
+    "is_default": false
+   },
+   "h100-256k-batch-no-spec": {
+    "is_default": false
+   },
+   "h100-256k-thinking": {
+    "is_default": false
+   },
+   "no-spec": {
+    "is_default": false
+   },
+   "h200-256k-no-spec": {
+    "is_default": false
+   },
+   "rtx-pro-6000-256k-no-spec": {
+    "is_default": false
+   },
+   "default": {
+    "is_default": true
+   },
+   "h100-256k": {
+    "is_default": false
+   },
+   "rtx-pro-6000-32k-thinking-bounded-rlm": {
+    "is_default": false
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": [
+    "json_schema",
+    "regex"
+   ],
+   "streaming": true,
+   "tools": true,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": {
+    "effort": [],
+    "default_effort": null,
+    "grammar_effort": null,
+    "budget_tokens": {}
+   }
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "Qwen/Qwen3.8-27B-FP8:h100-256k-batch-no-spec",
+  "inputs": [
+   "text",
+   "image"
+  ],
+  "outputs": [
+   "tokens"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 262144,
+  "context_length": 262144,
+  "max_output_tokens": 32768,
+  "revision": "017b9c7af6b5689d5dd426a76e0bc077eb5ca20a",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": [
+    "json_schema",
+    "regex"
+   ],
+   "streaming": true,
+   "tools": true,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": {
+    "effort": [],
+    "default_effort": null,
+    "grammar_effort": null,
+    "budget_tokens": {}
+   }
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "Qwen/Qwen3Guard-Gen-4B",
+  "inputs": [
+   "text"
+  ],
+  "outputs": [
+   "tokens"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 32768,
+  "context_length": 32768,
+  "max_output_tokens": 128,
+  "revision": "6ec42827da0c1ff11e7a49dc269d2e810d27e108",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   },
+   "a100-40gb": {
+    "is_default": false
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": [],
+   "streaming": true,
+   "tools": false,
+   "code": false,
+   "sql": false,
+   "guard": true,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "Snowflake/snowflake-arctic-embed-l-v2.0",
+  "inputs": [
+   "text"
+  ],
+  "outputs": [
+   "dense"
+  ],
+  "dims": {
+   "dense": 1024
+  },
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 8192,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "ac6544c8a46e00af67e330e85a9028c66b8cfd9a",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   },
+   "candle": {
+    "is_default": false
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "TomoroAI/tomoro-colqwen3-embed-4b:compact",
+  "inputs": [
+   "image",
+   "text"
+  ],
+  "outputs": [
+   "multivector"
+  ],
+  "dims": {
+   "multivector": 320
+  },
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 8192,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "bf790bd8780b098b86453444632a184bb770be1a",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+  "inputs": [
+   "text"
+  ],
+  "outputs": [
+   "tokens"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 1000000,
+  "context_length": 1000000,
+  "max_output_tokens": 32768,
+  "revision": null,
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true,
+    "partner": {
+     "vendor": "sie-relay",
+     "vendor_name": "SIE Relay",
+     "vendor_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+     "regions": [
+      "us"
+     ],
+     "declared": {
+      "quantization": "unpublished",
+      "context_length": 1000000,
+      "max_output_tokens": 32768
+     },
+     "declaration_url": "https://sie.dev/models"
+    }
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": [
+    "json_schema"
+   ],
+   "streaming": true,
+   "tools": true,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": {
+    "effort": [
+     "none",
+     "low",
+     "medium",
+     "high",
+     "xhigh",
+     "max"
+    ],
+    "default_effort": "high",
+    "grammar_effort": "none",
+    "budget_tokens": {}
+   }
+  },
+  "routing": {
+   "policy": "remote_only",
+   "upstream_kind": "openai"
+  },
+  "pending_generation": {
+   "total": 1,
+   "groups": [
+    {
+     "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+     "display_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+     "pool": "default",
+     "count": 1,
+     "waiting_first_chunk": 1,
+     "active_streams": 0,
+     "republished": 0,
+     "oldest_request_age_ms": 22616
+    }
+   ]
+  },
+  "aliases": [],
+  "partner": {
+   "vendor": "sie-relay",
+   "vendor_name": "SIE Relay",
+   "vendor_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+   "regions": [
+    "us"
+   ],
+   "declared": {
+    "quantization": "unpublished",
+    "context_length": 1000000,
+    "max_output_tokens": 32768
+   },
+   "declaration_url": "https://sie.dev/models"
+  }
+ },
+ {
+  "name": "docling",
+  "inputs": [
+   "image",
+   "document"
+  ],
+  "outputs": [
+   "json"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": null,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "310479be56f3a99a0fea75d930e11eea38bf5ef7",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   },
+   "ocr": {
+    "is_default": false
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "docling:ocr",
+  "inputs": [
+   "image",
+   "document"
+  ],
+  "outputs": [
+   "json"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": null,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "310479be56f3a99a0fea75d930e11eea38bf5ef7",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "facebook/sam3",
+  "inputs": [
+   "image"
+  ],
+  "outputs": [
+   "json"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": null,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "3c879f39826c281e95690f02c7821c4de09afae7",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "fastino/GLiNER2.5-Decide",
+  "inputs": [
+   "text"
+  ],
+  "outputs": [
+   "json"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 512,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "7ee5da4c2415e32259bcdc0b1a7367c32ce8d6f6",
+  "description": "English typed-decision classifier (GLiNER2.5, DeBERTa-v3-large): answers noul, choice and score questions about a text in one pass. 512-token window.",
+  "release_date": "2026-09-24",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "fastino/gliguard-LLMGuardrails-300M",
+  "inputs": [
+   "text"
+  ],
+  "outputs": [
+   "json"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 512,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "4c03acfe6fcef7bb806d0ae721742d593ddba387",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "fastino/gliner2-base-v1",
+  "inputs": [
+   "text"
+  ],
+  "outputs": [
+   "json"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 512,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "f5b2ecedebe4381b088c1cf276f5bf72a52cac54",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "fastino/gliner2-large-v1",
+  "inputs": [
+   "text"
+  ],
+  "outputs": [
+   "json"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 512,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "b122b11eeaee4dabd32bed80412f3234c0d0e943",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec",
+  "inputs": [
+   "image",
+   "text"
+  ],
+  "outputs": [
+   "tokens"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 98304,
+  "context_length": 98304,
+  "max_output_tokens": 8192,
+  "revision": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": [
+    "json_schema",
+    "regex"
+   ],
+   "streaming": true,
+   "tools": true,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": {
+    "effort": [],
+    "default_effort": null,
+    "grammar_effort": null,
+    "budget_tokens": {}
+   }
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "google/gemma-4-31B-it:h100-96k-hires-thinking-budget512-no-spec",
+  "inputs": [
+   "image",
+   "text"
+  ],
+  "outputs": [
+   "tokens"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 98304,
+  "context_length": 98304,
+  "max_output_tokens": 32768,
+  "revision": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": [
+    "json_schema",
+    "regex"
+   ],
+   "streaming": true,
+   "tools": true,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": {
+    "effort": [],
+    "default_effort": null,
+    "grammar_effort": null,
+    "budget_tokens": {}
+   }
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "google/gemma-4-31B-it:h100-96k-hires-thinking-no-spec",
+  "inputs": [
+   "image",
+   "text"
+  ],
+  "outputs": [
+   "tokens"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 98304,
+  "context_length": 98304,
+  "max_output_tokens": 32768,
+  "revision": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": [
+    "json_schema",
+    "regex"
+   ],
+   "streaming": true,
+   "tools": true,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": {
+    "effort": [],
+    "default_effort": null,
+    "grammar_effort": null,
+    "budget_tokens": {}
+   }
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "google/madlad400-3b-mt",
+  "inputs": [
+   "text"
+  ],
+  "outputs": [
+   "tokens"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 512,
+  "context_length": 512,
+  "max_output_tokens": 512,
+  "revision": "fa184c675da0b5c9e1c8694fccd4e12e2d422094",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": [],
+   "streaming": true,
+   "tools": false,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "google/owlv2-base-patch16-ensemble",
+  "inputs": [
+   "image"
+  ],
+  "outputs": [
+   "json"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": null,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "cfd3195ba4ea9592eec887ded089f4c08eff231d",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "google/siglip-so400m-patch14-384",
+  "inputs": [
+   "image",
+   "text"
+  ],
+  "outputs": [
+   "dense"
+  ],
+  "dims": {
+   "dense": 1152
+  },
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 64,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "9fdffc58afc957d1a03a25b10dba0329ab15c2a3",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "google/siglip2-base-patch16-224",
+  "inputs": [
+   "text",
+   "image"
+  ],
+  "outputs": [
+   "dense"
+  ],
+  "dims": {
+   "dense": 768
+  },
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 64,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "ibm-granite/granite-guardian-3.0-2b",
+  "inputs": [
+   "text"
+  ],
+  "outputs": [
+   "tokens"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 8192,
+  "context_length": 8192,
+  "max_output_tokens": 512,
+  "revision": "e48b7b8acf438d24daa2271ada6df945b5b8895e",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   },
+   "a100-40gb": {
+    "is_default": false
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": [],
+   "streaming": true,
+   "tools": false,
+   "code": false,
+   "sql": false,
+   "guard": true,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "knowledgator/gliclass-instruct-large-v1.0",
+  "inputs": [
+   "text"
+  ],
+  "outputs": [
+   "json"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 1024,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "825e5478c1bf4bffbf297690517097ccbdb2e006",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "multi-label": {
+    "is_default": false
+   },
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "knowledgator/gliner-relex-large-v1.0",
+  "inputs": [
+   "text"
+  ],
+  "outputs": [
+   "json"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 2048,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "4aedc9226a5ac9e2f6b5ea3e91c1ee577c88a290",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "lightonai/GTE-ModernColBERT-v1",
+  "inputs": [
+   "text"
+  ],
+  "outputs": [
+   "multivector",
+   "score"
+  ],
+  "dims": {
+   "multivector": 128
+  },
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 8192,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "cbbe53366e564450558f5e639dd499171f127538",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "long_context": {
+    "is_default": false
+   },
+   "default": {
+    "is_default": true
+   },
+   "muvera": {
+    "is_default": false
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "lightonai/GTE-ModernColBERT-v1:long_context",
+  "inputs": [
+   "text"
+  ],
+  "outputs": [
+   "multivector",
+   "score"
+  ],
+  "dims": {
+   "multivector": 128
+  },
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 8192,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "cbbe53366e564450558f5e639dd499171f127538",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "lightonai/LightOnOCR-2-1B",
+  "inputs": [
+   "image"
+  ],
+  "outputs": [
+   "json"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 16384,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "c97bd377f04481830395218fa8951df9deaba756",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "transformers": {
+    "is_default": false
+   },
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "lightonai/LightOnOCR-3-4B",
+  "inputs": [
+   "image"
+  ],
+  "outputs": [
+   "json"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 24576,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "b71010f095dc3735de7ee6b9969bff8f8f50b39a",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "transformers": {
+    "is_default": false
+   },
+   "markdown": {
+    "is_default": false
+   },
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "lightonai/LightOnOCR-3-4B:markdown",
+  "inputs": [
+   "image"
+  ],
+  "outputs": [
+   "json"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 24576,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "b71010f095dc3735de7ee6b9969bff8f8f50b39a",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "numind/NuNER_Zero",
+  "inputs": [
+   "text"
+  ],
+  "outputs": [
+   "json"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 384,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "c90187673f464518dca09f41689184ed6976242c",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "numind/NuNER_Zero-span",
+  "inputs": [
+   "text"
+  ],
+  "outputs": [
+   "json"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 384,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "063b4dec1aaf626058e7c071657b15d52abffca0",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "nvidia/parakeet-tdt-0.6b-v3",
+  "inputs": [
+   "audio"
+  ],
+  "outputs": [
+   "json"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": null,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "541d1f99c6b0c3cd0b11a95167540bb8edefd82b",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "openai/whisper-large-v3-turbo",
+  "inputs": [
+   "audio"
+  ],
+  "outputs": [
+   "json"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 448,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "41f01f3fe87f28c78e2fbf8b568835947dd65ed9",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "opensearch-project/opensearch-neural-sparse-encoding-doc-v3-gte",
+  "inputs": [
+   "text"
+  ],
+  "outputs": [
+   "sparse"
+  ],
+  "dims": {
+   "sparse": 30522
+  },
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 512,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "1646fef40807937e8e130c66d327a26421c408d5",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "prithivida/Splade_PP_en_v2",
+  "inputs": [
+   "text"
+  ],
+  "outputs": [
+   "sparse"
+  ],
+  "dims": {
+   "sparse": 30522
+  },
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 512,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "f0d4aa214dcb60c274052a52c0497535e3aec64c",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "candle": {
+    "is_default": false
+   },
+   "sentence_transformer": {
+    "is_default": false
+   },
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "superlinked/pii-redact",
+  "inputs": [
+   "text"
+  ],
+  "outputs": [
+   "json"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 384,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "1fcf13e85f4eef5394e1fcd406cf2ca9ea82351d",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "tencent/Hy-MT2-1.8B",
+  "inputs": [
+   "text"
+  ],
+  "outputs": [
+   "tokens"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 4096,
+  "context_length": 4096,
+  "max_output_tokens": 1024,
+  "revision": "9a341cd1b679d3efd23b46e847b01745a71ed792",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": [],
+   "streaming": true,
+   "tools": false,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "tencent/R3-embedding-0.6b",
+  "inputs": [
+   "text"
+  ],
+  "outputs": [
+   "dense"
+  ],
+  "dims": {
+   "dense": 1024
+  },
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 4096,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "9df7e112330d858f4fd0a9d1aa5e1def15d5d25a",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "tencent/R3-rerank-0.6b",
+  "inputs": [
+   "text"
+  ],
+  "outputs": [
+   "score"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 4096,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "6d0c3e486b8653578fd3f0e3c8e7871a0ce01953",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "urchade/gliner_multi-v2.1",
+  "inputs": [
+   "text"
+  ],
+  "outputs": [
+   "json"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 384,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "443d26d654e0324125a96bebd8e796c14ff2efe6",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "urchade/gliner_multi_pii-v1",
+  "inputs": [
+   "text"
+  ],
+  "outputs": [
+   "json"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 384,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "1fcf13e85f4eef5394e1fcd406cf2ca9ea82351d",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "vllm-sr/d3-ultra",
+  "inputs": [
+   "text"
+  ],
+  "outputs": [
+   "json"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 8192,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "37fee01926f3de396620e794201b074fb427ac2d",
+  "description": "d3-ultra typed text decisions over the native Qwen3.5 architecture. Preserves header-v1 prompts, block-bidirectional full attention, FP32 readout and question-count calibration.",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ },
+ {
+  "name": "zai-org/GLM-5.3-Flash:relay",
+  "inputs": [
+   "text"
+  ],
+  "outputs": [
+   "tokens"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 131072,
+  "context_length": 131072,
+  "max_output_tokens": 32768,
+  "revision": "eb9eb208eb0d988989d07a6a12d0fdeb5f52574a",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": [
+    "json_schema"
+   ],
+   "streaming": true,
+   "tools": true,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": {
+    "effort": [],
+    "default_effort": null,
+    "grammar_effort": null,
+    "budget_tokens": {}
+   }
+  },
+  "routing": {
+   "policy": "remote_only",
+   "upstream_kind": "openai"
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": [],
+  "partner": {
+   "vendor": "sie-relay",
+   "vendor_name": "SIE Relay",
+   "vendor_model": "zai-org/GLM-5.3-Flash",
+   "regions": [
+    "us"
+   ],
+   "declared": {
+    "quantization": "unpublished",
+    "context_length": 131072,
+    "max_output_tokens": 32768
+   },
+   "declaration_url": "https://sie.dev/models"
+  }
+ },
+ {
+  "name": "zai-org/GLM-5.4",
+  "inputs": [
+   "text",
+   "image"
+  ],
+  "outputs": [
+   "tokens"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 1000000,
+  "context_length": 1000000,
+  "max_output_tokens": 32768,
+  "revision": null,
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true,
+    "partner": {
+     "vendor": "sie-relay",
+     "vendor_name": "SIE Relay",
+     "vendor_model": "zai-org/GLM-5.4",
+     "regions": [
+      "us"
+     ],
+     "declared": {
+      "quantization": "unpublished",
+      "context_length": 1000000,
+      "max_output_tokens": 32768
+     },
+     "declaration_url": "https://sie.dev/models"
+    }
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": [
+    "json_schema"
+   ],
+   "streaming": true,
+   "tools": true,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": {
+    "effort": [],
+    "default_effort": null,
+    "grammar_effort": null,
+    "budget_tokens": {}
+   }
+  },
+  "routing": {
+   "policy": "remote_only",
+   "upstream_kind": "openai"
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": [],
+  "partner": {
+   "vendor": "sie-relay",
+   "vendor_name": "SIE Relay",
+   "vendor_model": "zai-org/GLM-5.4",
+   "regions": [
+    "us"
+   ],
+   "declared": {
+    "quantization": "unpublished",
+    "context_length": 1000000,
+    "max_output_tokens": 32768
+   },
+   "declaration_url": "https://sie.dev/models"
+  }
+ },
+ {
+  "name": "zai-org/GLM-OCR",
+  "inputs": [
+   "image"
+  ],
+  "outputs": [
+   "json"
+  ],
+  "dims": {},
+  "loaded": false,
+  "state": "available",
+  "last_error": null,
+  "max_sequence_length": 16384,
+  "context_length": null,
+  "max_output_tokens": null,
+  "revision": "ca5d8b3e287e52589e37c28385d9655ee4372f9d",
+  "description": "",
+  "release_date": "",
+  "profiles": {
+   "default": {
+    "is_default": true
+   },
+   "transformers": {
+    "is_default": false
+   }
+  },
+  "capabilities": {
+   "lora_adapters": null,
+   "profile_lora_adapters": null,
+   "grammar": null,
+   "streaming": null,
+   "tools": null,
+   "code": false,
+   "sql": false,
+   "guard": false,
+   "reasoning": null
+  },
+  "routing": {
+   "policy": null,
+   "upstream_kind": null
+  },
+  "pending_generation": {
+   "total": 0,
+   "groups": []
+  },
+  "aliases": []
+ }
+]
