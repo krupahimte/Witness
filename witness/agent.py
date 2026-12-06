@@ -55,7 +55,12 @@ from witness.verdict import verdict as decide_verdict
 TRIAGE_FILE, PROPOSAL_FILE, ESCALATION_FILE = "agent_report.json", "proposal.md", "escalation.md"
 EXPLAIN_PURPOSE = "Explain a test verdict to the developer who owns the test."
 
-Route = Literal["infra_gate", "existing_quarantine", "investigated"]
+# infra_gate / existing_quarantine: A's own Decide routes; infra_rule /
+# not_investigated: B's pipeline (its infra rule fired, or its policy skipped reruns).
+Route = Literal["infra_gate", "existing_quarantine", "investigated", "infra_rule",
+                "not_investigated"]
+# llm / rules: A's agent; model / override: B's pipeline (category guess, replay).
+OrderSource = Literal["llm", "rules", "model", "override"]
 Attributor = Callable[[FailureRecord, AuditLog], Attribution]  # Step 14
 Outcome = Literal["quarantine_proposal", "escalation"]
 
@@ -68,7 +73,7 @@ class TriageReport(Contract):
     route: Route
     verdict: Verdict | None
     order: list[Axis] | None
-    order_source: Literal["llm", "rules"] | None
+    order_source: OrderSource | None
     explanation_source: Literal["llm", "code"] | None
     outcome: Outcome
     document: NonEmpty
@@ -222,27 +227,52 @@ def triage(record: FailureRecord, rules: Rules, root: Path, run: Runner,
     verdict = decide_verdict(record, investigation.results, rules)
     recipe = build_recipe(record, investigation.results, verdict, investigation.control_note)
     write_recipe(run_dir, recipe)
+    return run_dir, act(run_dir, record, verdict, recipe, rules, llm=llm, guard=guard,
+                        today=today, llm_explain=llm_explain, attributor=attributor,
+                        order=list(plan.order), order_source=plan.source)
+
+
+def act(run_dir: Path, record: FailureRecord, verdict: Verdict, recipe: Recipe, rules: Rules,
+        *, llm: TextModel | None = None, guard: GuardModel | None = None,
+        today: date | None = None, llm_explain: bool = False,
+        attributor: Attributor | None = None, route: Route = "investigated",
+        order: list[Axis] | None = None, order_source: OrderSource | None = None,
+        ) -> TriageReport:
+    """D87: everything after the verdict, in the run folder the verdict came from.
+
+    Person B's `python -m witness triage` calls this once it has written the
+    recipe, so both pipelines end the same way: an explanation written by code
+    (or a checked LLM one), a proposal or an escalation, suspect commits after
+    a regression (Step 14), agent_report.json, and the audit entries.
+
+    D88: the returned report's verdict carries the suspects. Person B writes
+    that verdict to triage.json and its suspects to prediction.json's
+    ranked_commits, which is where Person C's eval reads them.
+    """
+    guard = guard or NoGuard()
+    log = AuditLog(run_dir)
     expl = _checked_explanation(log, verdict, recipe, llm, guard, llm_explain)
-    common = {"route": "investigated", "verdict": verdict, "order": list(plan.order),
-              "order_source": plan.source, "explanation_source": expl.source}
+    fields: dict[str, Any] = {
+        "failure_id": record.failure_id, "test_id": record.test_id, "route": route,
+        "verdict": verdict, "order": order, "order_source": order_source,
+        "explanation_source": expl.source, "expires": None, "needs_approval": True}
     if verdict.verdict == "flake":
         expires = ((today or datetime.now(UTC).date())
                    + timedelta(days=rules.quarantine_expiry_days)).isoformat()
-        done = report(**common, outcome="quarantine_proposal", document=PROPOSAL_FILE,
-                      expires=expires,
-                      summary=f"proposed quarantine of {record.test_id} until {expires} "
-                              f"(waiting for a person's approval)")
-        return run_dir, _finish(run_dir, log, done,
-                                _quarantine_doc(record, recipe, expl, expires))
+        done = TriageReport(**fields | {
+            "outcome": "quarantine_proposal", "document": PROPOSAL_FILE, "expires": expires,
+            "summary": f"proposed quarantine of {record.test_id} until {expires} "
+                       f"(waiting for a person's approval)"})
+        return _finish(run_dir, log, done, _quarantine_doc(record, recipe, expl, expires))
     found = None
     if verdict.verdict == "regression" and attributor is not None:  # D79, after the verdict
         found = attributor(record, log)
         _write_synced(run_dir / SUSPECTS_FILE, "x", found.model_dump_json(indent=2) + "\n")
-        common["verdict"] = verdict.model_copy(update={"suspects": found.suspects})
-    done = report(**common, outcome="escalation", document=ESCALATION_FILE,
-                  summary=f"escalated {record.test_id}: verdict {verdict.verdict}")
-    return run_dir, _finish(run_dir, log, done,
-                            _verdict_escalation(record, recipe, expl, found))
+        fields["verdict"] = verdict.model_copy(update={"suspects": found.suspects})
+    done = TriageReport(**fields | {
+        "outcome": "escalation", "document": ESCALATION_FILE,
+        "summary": f"escalated {record.test_id}: verdict {verdict.verdict}"})
+    return _finish(run_dir, log, done, _verdict_escalation(record, recipe, expl, found))
 
 
 # ---- command line --------------------------------------------------------------------

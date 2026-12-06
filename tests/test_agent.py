@@ -14,7 +14,10 @@ from conftest import fake_runner, mock_record
 from test_model_gate import JAILBREAK, SAFE, SAFE_PROMPT, MockGuard
 from test_sie_guard import MockClient
 from witness import agent, sie_models
-from witness.agent import NoGuard, main, triage
+from witness.agent import NoGuard, act, main, triage
+from witness.harness.store import create_run_dir, record_investigation, write_recipe
+from witness.repro import build_recipe
+from witness.verdict import verdict as decide_verdict
 from witness.agent_llm import parse_order, plan_order
 from witness.attribution import Attribution
 from witness.audit import load_audit
@@ -207,6 +210,65 @@ def test_attribution_runs_only_after_a_regression(tmp_path, rules, scenario):
                              today=TODAY, attributor=mock_attributor(calls))
     assert calls == [] and not (run_dir / "suspects.json").exists()
     assert report.verdict.suspects is None
+
+
+# ---- D87/D88: act() as Person B's pipeline calls it ---------------------------------------
+
+
+def b_style_run(tmp_path, rules, scenario, record=None):
+    """What B's recipe.triage does before it calls act(): investigation, verdict, recipe."""
+    record = record or mock_record()
+    run_dir, done = record_investigation(tmp_path, record, rules, fake_runner(*scenario),
+                                         list(rules.axis_order))
+    verdict = decide_verdict(record, done.results, rules)
+    recipe = build_recipe(record, done.results, verdict, done.control_note)
+    write_recipe(run_dir, recipe)
+    return run_dir, record, verdict, recipe
+
+
+def test_act_after_b_pipeline_proposes_a_flake_in_the_same_folder_and_log(tmp_path, rules):
+    run_dir, record, verdict, recipe = b_style_run(tmp_path, rules, FLAKE)
+    report = act(run_dir, record, verdict, recipe, rules, today=TODAY,
+                 order=list(rules.axis_order), order_source="model")
+    assert (report.outcome, report.order_source) == ("quarantine_proposal", "model")
+    assert (run_dir / "proposal.md").exists() and (run_dir / "agent_report.json").exists()
+    entries = load_audit(run_dir)  # one chain: B's investigation, then act's proposal
+    assert [e.kind for e in entries] == ["investigation_start", "investigation_end",
+                                         "proposal"]
+
+
+def test_act_returns_suspects_where_b_and_c_read_them(tmp_path, rules):
+    run_dir, record, verdict, recipe = b_style_run(tmp_path, rules, REGRESSION)
+    report = act(run_dir, record, verdict, recipe, rules, attributor=mock_attributor([]))
+    # B's recipe.py builds prediction.json's ranked_commits exactly like this:
+    ranked = list(dict.fromkeys(s.commit for s in report.verdict.suspects or []))
+    assert ranked == ["c" * 40] and verdict.suspects is None  # the input is not changed
+
+
+def test_act_escalates_b_infra_rule_without_any_reruns(tmp_path, rules):
+    record = mock_record(infra_signal=True)
+    run_dir = create_run_dir(tmp_path)
+    verdict = decide_verdict(record, [], rules)
+    recipe = build_recipe(record, [], verdict, None)
+    write_recipe(run_dir, recipe)
+    report = act(run_dir, record, verdict, recipe, rules, route="infra_rule",
+                 attributor=mock_attributor(calls := []))
+    assert (report.verdict.verdict, report.outcome, calls) == ("infra", "escalation", [])
+    assert report.route == "infra_rule"  # B's route reaches agent_report.json
+    assert "Infrastructure problem" in (run_dir / "escalation.md").read_text(encoding="utf-8")
+
+
+def test_act_runs_once_per_run_folder(tmp_path, rules):
+    run_dir, record, verdict, recipe = b_style_run(tmp_path, rules, NEVER)
+    act(run_dir, record, verdict, recipe, rules)
+    with pytest.raises(FileExistsError):
+        act(run_dir, record, verdict, recipe, rules)
+    # Even with the document gone, the first report is never overwritten.
+    first = (run_dir / "agent_report.json").read_bytes()
+    (run_dir / "escalation.md").unlink()
+    with pytest.raises(FileExistsError):
+        act(run_dir, record, verdict, recipe, rules, route="not_investigated")
+    assert (run_dir / "agent_report.json").read_bytes() == first
 
 
 def test_rerank_needs_person_b_model_line(tmp_path, capsys):

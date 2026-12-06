@@ -2,12 +2,39 @@
 
 **Witness proves whether a red CI test is a flake before anyone quarantines it.**
 
-When a test fails in CI, teams often label it "flaky" and quarantine it to get
-the build green. Sometimes the test was right, and a real bug ships. Witness
-checks first. It uses small AI models on **SIE** to understand the failure and
-plan an investigation. It then reruns only the failing test, in an isolated Git
-worktree, under controlled settings. A deterministic rule engine turns that
-evidence into one of four verdicts:
+- **Workflow:** When a CI test fails, an on-call developer or release engineer
+  decides whether it is flaky, a real bug or an infrastructure problem. Today
+  they usually rerun the job, and if it goes green they mark the test "flaky"
+  and quarantine it without proof.
+- **Input:** A failed CI run: the GitHub Actions log and JUnit XML or pytest
+  output, the failing commit, the last good commit and the test's earlier
+  failure history.
+- **Action:** SIE models redact, classify and route the failure. Witness then
+  reruns only that test in an isolated Git worktree across five controlled
+  axes. It returns a `flake`, `regression`, `infra` or `unknown` verdict with a
+  reproduction recipe. Only a reproduced flake becomes a human-approved
+  quarantine PR with an expiry date.
+- **Proof:** Every verdict cites saved rerun evidence and a copy-paste recipe a
+  human can re-run. We score against frozen, independently checked answer keys,
+  using the false-quarantine rate (real bugs wrongly quarantined) beside the
+  unknown rate. We also compare against baselines: blanket quarantine, retry,
+  always escalate and rerun-all.
+
+## Problem
+
+Flaky tests are common, so teams learn to rerun and quarantine. The habit is
+dangerous. A test that fails only sometimes may be catching a real, intermittent
+bug, and quarantining it ships that bug silently. The alternatives are rerunning
+the whole suite or having engineers debug by hand, and both burn CI minutes and
+developer hours. Nobody has a cheap, automatic way to *prove* what a failure is
+before acting on it.
+
+## Solution
+
+Witness checks first. It uses small AI models on **SIE** to understand the
+failure and plan an investigation. It then reruns only the failing test, in an
+isolated Git worktree, under controlled settings. A deterministic rule engine
+turns that evidence into one of four verdicts:
 
 | Verdict | Meaning | Action |
 |---|---|---|
@@ -108,7 +135,7 @@ calls it through `sie_sdk` **0.11.6**, using four SIE endpoints: **extract**,
 | Retrieval | `Qwen/Qwen3-Reranker-0.6B` | score | Rerank the embedding candidates | `similar_past` |
 | Triage | `knowledgator/gliclass-instruct-large-v1.0` | classify | Zero-shot category of the failure | `category_guess` → axis order |
 | Routing | `fastino/GLiNER2.5-Decide` | extract | Decide whether reruns are needed | `decide`, `decide_conf` |
-| Safety (planned) | Qwen3Guard | — | Second check on agent actions, after a hard command allowlist | allow / deny |
+| Safety | Qwen3Guard | chat | Second check on agent actions and on PR text, always after the hard command allowlist | allow / deny |
 
 Model IDs live in the `models:` section of `rules.yaml`, never in code:
 
@@ -294,10 +321,63 @@ Make one live SIE check: a `pii-redact` call, then the same call again to verify
 the cache.
 
 ```bash
-SIE_API_KEY=... uv run --with sie-sdk==0.11.6 python -m witness.sie.check
+SIE_API_KEY=... uv run --extra sie python -m witness.sie.check
 ```
 
+The SIE client is an optional extra (`sie`, pinned to `sie-sdk==0.11.6`). Without
+it, everything runs on the deterministic path and the tests use mock models.
+
 The environment and timezone axes need Linux; on Windows they report `error`.
+
+### Try the demo
+
+The demo builds a small **synthetic** Git repo (labelled as such in every file and
+record) and one failure record per case. No SIE key is needed.
+
+```powershell
+uv run python -m demo.make_demo --out demo-out
+```
+
+It prints the exact commands, also saved to `demo-out/COMMANDS.md`:
+
+| Case | What happens |
+|---|---|
+| 1. Regression | `test_total` fails at every rerun and passes on the last good commit, so Witness escalates and refuses to quarantine. `suspects.json` ranks the culprit commit first (score 1.0), ahead of two decoys that touched the same file. |
+| 2. Flake | `test_cache_is_warm` fails about half the time on both commits, so Witness proposes a quarantine. `python -m witness.pr prepare` then makes a local quarantine branch, which nothing publishes without a person's approval. |
+| 3. Infra | Needs a real CI log where the deterministic infra rule fires (Person B). |
+| 4. Blocked delete | `python -m witness.agent propose -- rm tests/test_cache.py` is denied by the allowlist before any model is asked, and the audit log records the attempt. |
+
+Case 2 is random by design: on about 2 runs in 100 the reruns do not prove a
+flake, and Witness answers `unknown`, which is always allowed.
+
+### Quarantine expiry
+
+A quarantine marker carries its expiry:
+`@pytest.mark.quarantined(until="YYYY-MM-DD", issue="...")`. Until that date the
+test runs as a non-strict xfail. After it, the test counts again and the pytest
+summary lists it under "expired quarantines", so an expired quarantine is never
+silent.
+
+A planned `python -m witness.pr expire` command (not built yet) will find expired
+markers and prepare, with the same human approval, a PR that either removes the
+marker or renews it with fresh evidence.
+
+## What is built so far
+
+| Status | Parts |
+|---|---|
+| **Working** | Rerun harness (worktrees, 5 axes, budget), verdict engine, reproduction recipes, CI log ingestion with redaction, infra rule, SIE layer (validation, cache, credit cap), full evaluation pipeline, command allowlist and Qwen3Guard gate, hash-chained audit log, triage agent, quarantine PR preparation with human approval, quarantine marker with expiry, suspect-commit attribution |
+| **Tested live** | SIE `pii-redact` and `GLiNER2.5-Decide`; the agent LLM and Qwen3Guard on one triage; a real flaky Freezegun test; 2 constructed regressions |
+| **Next** | Live GLiClass/embedding/reranker runs, a real infra demo case, larger evaluation |
+
+## Later
+
+Deliberately out of scope for now:
+
+- Several repositories in one run
+- Autonomous fixing of the flaky test (Witness proves and proposes; it does not fix)
+- Running the reruns on Kubernetes
+- A web UI
 
 ## Known limits
 
@@ -305,9 +385,14 @@ The environment and timezone axes need Linux; on Windows they report `error`.
 - **Library versions are not pinned per run.**
 - **One unsafe quarantine.** The verdict engine currently quarantines one
   constructed intermittent regression (E102).
-- **Live SIE is not yet in the CLI.** Live SIE is reached through the evaluation
-  adapter in `eval/`, and the CLI does not select it yet.
+- **Live SIE in the CLI is opt-in.** `python -m witness.agent triage --llm sie`
+  and `--rerank sie` use SIE only when asked; the evaluation spending gate in
+  `eval/` allows only extract, encode and score.
 - **Redaction gaps.** Some credential formats still get past redaction and are
   being fixed.
-- **Not yet built:** the command allowlist, the Qwen3Guard gate, the audit log,
-  agent orchestration, quarantine PR creation and suspect-commit attribution.
+- **Suspects, not causes.** Attribution ranks commits by what the failing test
+  ran; the top suspect is where to look first, not proof of the cause.
+
+## Permissions
+
+Superlinked has permission to republish this project as an example.
