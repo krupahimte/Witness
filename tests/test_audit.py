@@ -123,6 +123,25 @@ def test_a_damaged_log_is_never_added_to_so_actions_are_denied(three, capsys):
     assert "LOG IS DAMAGED" in capsys.readouterr().out
 
 
+def test_two_writers_in_one_run_keep_one_chain(tmp_path):
+    """The agent and the investigation each hold an AuditLog for the same run."""
+    agent, investigation = AuditLog(tmp_path), AuditLog(tmp_path)
+    agent.record("triage_start", "witness", "a", {})
+    investigation.record("investigation_start", "witness", "b", {})
+    agent.record("proposal", "witness", "c", {})
+    entries, problems = verify_audit(tmp_path)
+    assert problems == [] and [e.seq for e in entries] == [1, 2, 3]
+
+
+def test_a_log_changed_during_a_run_stops_further_writes(three):
+    log = AuditLog(three)
+    rewrite(three, lines(three)[:2])  # someone deletes the last line
+    log.record("text", "agent", "four", {})  # not caught: the end can be cut (D58)
+    rewrite(three, [lines(three)[0].replace('"one"', '"ONE"'), *lines(three)[1:]])
+    with pytest.raises(AuditError):
+        log.record("text", "agent", "five", {})
+
+
 def test_reopening_continues_the_same_chain(three):
     AuditLog(three).record("text", "agent", "four", {}, allowed=True)
     entries, problems = verify_audit(three)
@@ -140,6 +159,8 @@ def test_investigation_start_and_end_are_logged_around_the_runs(tmp_path, rules,
     assert "chain intact: 2 entries" in capsys.readouterr().out
 
 
-def test_viewer_warns_when_the_investigation_never_finished(three, capsys):
-    assert main([str(three)]) == 0
-    assert "no investigation_end entry yet" in capsys.readouterr().out
+def test_viewer_warns_when_the_run_never_finished(tmp_path, capsys):
+    AuditLog(tmp_path).record("triage_start", "witness", "triage t.py::test_x", {})
+    AuditLog(tmp_path).record("plan", "witness", "axis order from rules", {})
+    assert main([str(tmp_path)]) == 0
+    assert "no closing entry yet" in capsys.readouterr().out

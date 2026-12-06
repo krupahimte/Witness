@@ -3,8 +3,9 @@
 D57  One JSON line per event, only ever appended, each line forced to disk.
 D58  Every entry carries its number and the hash of the entry before it, so
      an edited, deleted or reordered line is found by verify_audit. One limit:
-     lines cut from the very end leave no trace in the chain itself; the
-     investigation_end entry is the marker that the log is complete.
+     lines cut from the very end leave no trace in the chain itself; a
+     closing entry (investigation_end, proposal or escalation) marks a
+     complete log.
 D59  Logged: every action the agent proposes (allowed or denied, both layers,
      the model's raw replies), every check of outgoing text, the start and end
      of an investigation, and (Steps 12-13) PRs and a person's approvals.
@@ -38,10 +39,14 @@ START = "0" * 64  # the "previous hash" of the first entry
 Hash = str  # 64 lowercase hex characters
 
 Kind = Literal[
-    "investigation_start", "investigation_end", "action", "text",
-    "pr_created", "human_approval",
+    "triage_start", "plan", "investigation_start", "investigation_end", "action",
+    "text", "proposal", "escalation", "pr_created", "human_approval",
 ]
 Actor = Literal["witness", "agent", "human"]
+# The entries that end a run. A log whose last entry is not one of these may
+# have lost lines from its end, which the hash chain alone cannot show (D58).
+CLOSING = frozenset({"investigation_end", "proposal", "escalation",
+                     "action"})  # a `witness.agent propose` run is one action
 
 
 class AuditError(RuntimeError):
@@ -82,7 +87,11 @@ def verify_audit(run_dir: Path) -> tuple[list[AuditEntry], list[str]]:
     path = run_dir / AUDIT_FILE
     if not path.exists():
         return [], []
-    *lines, rest = path.read_bytes().split(b"\n")
+    try:
+        data = path.read_bytes()
+    except OSError as error:
+        return [], [f"the log cannot be read: {error}"]
+    *lines, rest = data.split(b"\n")
     problems: list[str] = []
     if rest:
         problems.append(f"line {len(lines) + 1}: incomplete (the write was cut off)")
@@ -121,13 +130,21 @@ class AuditLog:
     """The one writer for a run's audit.jsonl."""
 
     def __init__(self, run_dir: Path) -> None:
+        self.run_dir = run_dir
         self.path = run_dir / AUDIT_FILE
-        entries = load_audit(run_dir)  # never add to a damaged log
+        self._sync()
+
+    def _sync(self) -> None:
+        """Read the chain from disk: another AuditLog in the same run (the
+        investigation's) may have added entries, and a log changed by hand
+        must never be added to."""
+        entries = load_audit(self.run_dir)
         self.seq = len(entries)
         self.last = entries[-1].hash if entries else START
 
     def record(self, kind: Kind, actor: Actor, summary: str,
                details: dict[str, JsonValue], allowed: bool | None = None) -> AuditEntry:
+        self._sync()
         fields = {
             "seq": self.seq + 1,
             "time": datetime.now(UTC).isoformat(timespec="milliseconds"),
@@ -217,9 +234,9 @@ def render(entries: Sequence[AuditEntry], problems: Sequence[str]) -> str:
     if problems:
         lines += ["", "LOG IS DAMAGED:", *(f"  {p}" for p in problems)]
     else:
-        ended = bool(entries) and entries[-1].kind == "investigation_end"
+        ended = bool(entries) and entries[-1].kind in CLOSING
         lines += ["", f"chain intact: {len(entries)} entries"
-                  + ("" if ended else " (no investigation_end entry yet)")]
+                  + ("" if ended else " (no closing entry yet: the run may not have finished)")]
     return "\n".join(lines)
 
 

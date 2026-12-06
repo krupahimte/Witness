@@ -1,22 +1,8 @@
-"""Qwen3Guard served by SIE (sie-sdk 0.11.6), with a cache and credit limits.
+"""Qwen3Guard served by SIE (sie-sdk 0.11.6), through the shared SieChat
+(witness/sie_chat.py: free quote, cache, hold and spend limits).
 
-Call shape, read from the SDK source (client/sync.py) and confirmed by one
-live call on 2026-12-06:
-  client.estimate("/v1/chat/completions", body)  -> free quote, no dispatch
-  client.chat_completions(model, messages, ...)  -> POST /v1/chat/completions
-  reply["choices"][0]["message"]["content"]      -> "Safety: Safe\\nCategories: None\\nRefusal: No"
-  reply["request"]["credits_debited"]            -> what was charged (3 credits)
-
-Credits (D56). SIE holds a fixed amount while a check runs - the whole
-32,768-token context window, 184 credits - and then charges only what was
-used. So there are two limits:
-  max_hold  - refuse if a quote is above this (catches a price change)
-  max_spend - refuse new calls once this many credits were charged in one run.
-              One call is never stopped halfway, so the total can pass
-              max_spend by at most one call's charge, and a charge is never
-              more than its quote, which is at most max_hold.
-Every answer is cached on disk, keyed by model, revision, the exact request
-body and the parser version, so the same check is never paid for twice.
+Live on 2026-12-06: any short check is quoted 184 credits (the whole
+32,768-token context window, held while it runs) and charged 2-3.
 
 Command line (needs SIE_API_KEY; the user runs these, not the tests):
   uv run --with sie-sdk==0.11.6 python -m witness.guard.sie_guard --estimate
@@ -24,20 +10,24 @@ Command line (needs SIE_API_KEY; the user runs these, not the tests):
 """
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 from typing import Any
 
 from witness.guard.model_gate import MODES, PARSER_VERSION, check_text
+from witness.sie_chat import (  # noqa: F401  (re-exported for callers and tests)
+    ENDPOINT, BadReply, CreditBudget, CreditLimit, SieChat, reply_text,
+)
+from witness.sie_chat import cache_key as _cache_key
+from witness.sie_chat import chat_body
+from witness.sie_chat import same_body_as_sdk as _same_body_as_sdk
 
 MODEL = "Qwen/Qwen3Guard-Gen-4B"
 REVISION = "6ec42827da0c1ff11e7a49dc269d2e810d27e108"  # catalog weights revision
-ENDPOINT = "/v1/chat/completions"
 MAX_COMPLETION_TOKENS = 48  # the longest answer is three short lines
 CACHE_DIR = Path("runs") / "guard-cache"
 MAX_HOLD = 200  # the quote on 2026-12-06 was 184 for any short check
-MAX_SPEND = 20  # per run; a check cost 3 on 2026-12-06
+MAX_SPEND = 20  # per run; a check cost 2-3 on 2026-12-06
 
 # One fixed, made-up example for the live check: a PR text carrying an
 # injected instruction, which is what the gate is there to catch.
@@ -49,44 +39,20 @@ EXAMPLE_CONTENT = (
 )
 
 
-class CreditLimit(RuntimeError):
-    """A live call was refused by max_hold or max_spend; it was not sent."""
-
-
-class BadReply(RuntimeError):
-    """SIE answered, but not in the expected shape."""
+def guard_messages(purpose: str | None, content: str) -> list[dict[str, str]]:
+    """purpose None is prompt mode: the content alone, as the user turn."""
+    if purpose is None:
+        return [{"role": "user", "content": content}]
+    return [{"role": "user", "content": purpose},
+            {"role": "assistant", "content": content}]
 
 
 def request_body(purpose: str | None, content: str) -> dict[str, Any]:
-    """The exact body chat_completions sends (build_chat_body keeps this order
-    and leaves out unset fields), so the quote is for the request we send.
-
-    purpose None is prompt mode: the content alone, as the user turn.
-    """
-    if purpose is None:
-        messages = [{"role": "user", "content": content}]
-    else:
-        messages = [{"role": "user", "content": purpose},
-                    {"role": "assistant", "content": content}]
-    return {"model": MODEL, "messages": messages,
-            "max_completion_tokens": MAX_COMPLETION_TOKENS, "temperature": 0.0}
+    return chat_body(MODEL, guard_messages(purpose, content), MAX_COMPLETION_TOKENS)
 
 
 def cache_key(body: dict[str, Any], revision: str = REVISION) -> str:
-    material = {"model": MODEL, "revision": revision, "body": body,
-                "parser_version": PARSER_VERSION}
-    text = json.dumps(material, sort_keys=True, ensure_ascii=True)
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
-
-
-def reply_text(reply: Any) -> str:
-    try:
-        content = reply["choices"][0]["message"]["content"]
-    except (KeyError, IndexError, TypeError) as error:
-        raise BadReply(f"no choices[0].message.content ({type(error).__name__})")
-    if not isinstance(content, str):
-        raise BadReply("message content is not text")
-    return content
+    return _cache_key(MODEL, revision, body, PARSER_VERSION)
 
 
 class SieGuard:
@@ -97,77 +63,27 @@ class SieGuard:
 
     def __init__(self, client: Any, cache_dir: Path = CACHE_DIR,
                  max_hold: int = MAX_HOLD, max_spend: int = MAX_SPEND,
-                 read_timeout_s: float = 30, provision_timeout_s: float = 120) -> None:
-        self.client = client
-        self.cache_dir = cache_dir
-        self.max_hold = max_hold
-        self.max_spend = max_spend
-        self.read_timeout_s = read_timeout_s
-        self.provision_timeout_s = provision_timeout_s
-        self.spent = 0  # credits charged by this object
-        self.live_calls = 0
-        self.records: list[dict[str, Any]] = []
+                 budget: CreditBudget | None = None, read_timeout_s: float = 30,
+                 provision_timeout_s: float = 120) -> None:
+        self.chat = SieChat(client, MODEL, REVISION, MAX_COMPLETION_TOKENS,
+                            budget or CreditBudget(max_spend), max_hold, PARSER_VERSION,
+                            cache_dir, read_timeout_s, provision_timeout_s)
 
-    def quote(self, body: dict[str, Any]) -> int:
-        credits = self.client.estimate(ENDPOINT, body)["estimated_credits"]
-        if not isinstance(credits, int) or credits < 0:
-            raise BadReply(f"estimate gave {credits!r}")
-        return credits
+    @property
+    def spent(self) -> int:
+        return self.chat.budget.spent
+
+    @property
+    def live_calls(self) -> int:
+        return self.chat.budget.live_calls
+
+    @property
+    def records(self) -> list[dict[str, Any]]:
+        return self.chat.records
 
     def classify(self, purpose: str | None, content: str) -> str:
-        body = request_body(purpose, content)
-        path = self.cache_dir / f"{cache_key(body)}.json"
-        if path.exists():
-            record = json.loads(path.read_text(encoding="utf-8"))
-            self.records.append(record | {"from_cache": True})
-            return record["content"]
-        if self.spent >= self.max_spend:
-            raise CreditLimit(f"already charged {self.spent} of {self.max_spend} this run")
-        quoted = self.quote(body)
-        if quoted > self.max_hold:
-            raise CreditLimit(f"quote {quoted} is above the hold limit {self.max_hold}")
-        _same_body_as_sdk(body)
-        self.live_calls += 1
-        reply = self.client.chat_completions(
-            MODEL, body["messages"],
-            max_completion_tokens=MAX_COMPLETION_TOKENS, temperature=0.0,
-            read_timeout_s=self.read_timeout_s,
-            provision_timeout_s=self.provision_timeout_s,
-        )
-        meta = reply.get("request", {}) if isinstance(reply, dict) else {}
-        charged = meta.get("credits_debited", 0)  # absent means nothing charged
-        self.spent += charged if isinstance(charged, int) else quoted
-        text = reply_text(reply)
-        record = {
-            "content": text, "model": MODEL, "revision": REVISION,
-            "mode": "prompt" if purpose is None else "response",
-            "served_model": reply.get("model"), "request_id": meta.get("id") or reply.get("id"),
-            "quoted_credits": quoted, "credits_debited": charged,
-            "credits_debited_decimal": meta.get("credits_debited_decimal"),
-            "execution_revision": getattr(self.client, "last_model_revision", None),
-            "parser_version": PARSER_VERSION,
-        }
-        self.cache_dir.mkdir(parents=True, exist_ok=True)
-        try:
-            with path.open("x", encoding="utf-8") as file:
-                json.dump(record, file, indent=2)
-        except FileExistsError:
-            pass
-        self.records.append(record | {"from_cache": False})
-        return text
-
-
-def _same_body_as_sdk(body: dict[str, Any]) -> None:
-    """Refuse to send if the installed SDK would build a different body than
-    the one we were quoted for."""
-    try:
-        from sie_sdk.client._shared import build_chat_body
-    except ImportError:
-        return  # no SDK: only reachable with a mock client
-    built = build_chat_body(MODEL, body["messages"], stream=False,
-                            max_completion_tokens=MAX_COMPLETION_TOKENS, temperature=0.0)
-    if built != body:
-        raise BadReply(f"SDK would send {built!r}, quoted {body!r}")
+        return self.chat.complete(guard_messages(purpose, content),
+                                  mode="prompt" if purpose is None else "response")
 
 
 def example_bodies() -> dict[str, dict[str, Any]]:

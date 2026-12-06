@@ -89,9 +89,13 @@ def record_investigation(
     rules: Rules,
     run: Runner,
     order: Sequence[Axis] | None = None,
+    run_dir: Path | None = None,
 ) -> tuple[Path, Investigation]:
-    """Investigate in a new folder, saving every result before the next run."""
-    run_dir = create_run_dir(root)
+    """Investigate in a new folder (or in run_dir, a folder the agent already
+    opened), saving every result before the next run."""
+    run_dir = run_dir or create_run_dir(root)
+    if (run_dir / RESULTS_FILE).exists():
+        raise StoreError(f"{run_dir} already holds results")
     failure_id = record.failure_id
     audit = AuditLog(run_dir)  # D59: logged before the first run starts
     audit.record("investigation_start", "witness",
