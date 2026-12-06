@@ -1,0 +1,13 @@
+diff --git a/freezegun/api.py b/freezegun/api.py
+index 738016d..be0c040 100644
+--- a/freezegun/api.py
++++ b/freezegun/api.py
+@@ -605,7 +605,7 @@ class _freeze_time(object):
+             return freeze_factory
+ 
+         # Change the modules
+-        datetime.datetime = FakeDatetime
++        datetime.datetime = real_datetime
+         datetime.date = FakeDate
+ 
+         time.time = fake_time

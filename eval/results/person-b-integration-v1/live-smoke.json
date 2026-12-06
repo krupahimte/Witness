@@ -1,0 +1,57 @@
+{
+  "status": "passed",
+  "error_class": null,
+  "error_summary": null,
+  "source_commit": "fe3132a00ddc6a485d9eef6e10f13619a24ef936",
+  "sdk_version": "0.11.6",
+  "calls": [
+    {
+      "model": "superlinked/pii-redact",
+      "revision": "1fcf13e85f4eef5394e1fcd406cf2ca9ea82351d",
+      "task": "extract",
+      "items": 1,
+      "cached": false,
+      "latency_s": 29.827999999999975,
+      "credits": 1.0,
+      "request_id": "01a24a44-f449-7912-8e35-b23a4a161f75"
+    },
+    {
+      "model": "superlinked/pii-redact",
+      "revision": "1fcf13e85f4eef5394e1fcd406cf2ca9ea82351d",
+      "task": "extract",
+      "items": 1,
+      "cached": true,
+      "latency_s": 0.032000000000152795,
+      "credits": null,
+      "request_id": "01a24a44-f449-7912-8e35-b23a4a161f75"
+    }
+  ],
+  "budget": {
+    "version": 1,
+    "max_credits": "20.0",
+    "max_requests": 5,
+    "reservations": [
+      {
+        "ordinal": 1,
+        "endpoint": "/v1/extract/superlinked/pii-redact",
+        "request_sha256": "e170286bcc0bf527506ee8ad707f7aac73f73e295cecfaa7441bd60f92e09483",
+        "quoted_credits": "12",
+        "rate_book_version": "2026-12-03-production-bootstrap-v70",
+        "rate_book_digest": null
+      }
+    ],
+    "responses": [
+      {
+        "ordinal": 1,
+        "http_status": 200
+      }
+    ],
+    "rejected_quotes": [
+      {
+        "endpoint": "/v1/extract/superlinked/pii-redact",
+        "quoted_credits": "31",
+        "reason": "trial ceiling would be exceeded"
+      }
+    ]
+  }
+}

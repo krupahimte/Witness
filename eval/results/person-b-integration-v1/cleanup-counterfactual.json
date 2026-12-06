@@ -1,0 +1,125 @@
+{
+  "cause_check_passed": false,
+  "repo": "spulec/freezegun",
+  "commit": "b46da782a7a051081fd51577749cfc0074db0cc6",
+  "test_id": "tests/test_class_import.py::test_import_after_start",
+  "source": "https://github.com/spulec/freezegun/pull/407",
+  "reviewer": "matched-cleanup-verifier-v1 (automated; peer review still requested)",
+  "scope": "public development example, not blind held-out data",
+  "contrasts": [
+    {
+      "stage": "original",
+      "attempt": 1,
+      "exit_status": 1,
+      "executions": [
+        {
+          "ordinal": 1,
+          "reported_name": "test_import_after_start[1-2]",
+          "outcome": "passed",
+          "documented_assertion_seen": false
+        },
+        {
+          "ordinal": 2,
+          "reported_name": "test_import_after_start[2-2]",
+          "outcome": "failed",
+          "documented_assertion_seen": true
+        }
+      ]
+    },
+    {
+      "stage": "original",
+      "attempt": 2,
+      "exit_status": 1,
+      "executions": [
+        {
+          "ordinal": 1,
+          "reported_name": "test_import_after_start[1-2]",
+          "outcome": "passed",
+          "documented_assertion_seen": false
+        },
+        {
+          "ordinal": 2,
+          "reported_name": "test_import_after_start[2-2]",
+          "outcome": "failed",
+          "documented_assertion_seen": true
+        }
+      ]
+    },
+    {
+      "stage": "original",
+      "attempt": 3,
+      "exit_status": 1,
+      "executions": [
+        {
+          "ordinal": 1,
+          "reported_name": "test_import_after_start[1-2]",
+          "outcome": "passed",
+          "documented_assertion_seen": false
+        },
+        {
+          "ordinal": 2,
+          "reported_name": "test_import_after_start[2-2]",
+          "outcome": "failed",
+          "documented_assertion_seen": true
+        }
+      ]
+    },
+    {
+      "stage": "cleanup",
+      "attempt": 1,
+      "exit_status": 1,
+      "executions": [
+        {
+          "ordinal": 1,
+          "reported_name": "test_import_after_start[1-2]",
+          "outcome": "passed",
+          "documented_assertion_seen": false
+        },
+        {
+          "ordinal": 2,
+          "reported_name": "test_import_after_start[2-2]",
+          "outcome": "failed",
+          "documented_assertion_seen": false
+        }
+      ]
+    },
+    {
+      "stage": "cleanup",
+      "attempt": 2,
+      "exit_status": 1,
+      "executions": [
+        {
+          "ordinal": 1,
+          "reported_name": "test_import_after_start[1-2]",
+          "outcome": "passed",
+          "documented_assertion_seen": false
+        },
+        {
+          "ordinal": 2,
+          "reported_name": "test_import_after_start[2-2]",
+          "outcome": "failed",
+          "documented_assertion_seen": false
+        }
+      ]
+    },
+    {
+      "stage": "cleanup",
+      "attempt": 3,
+      "exit_status": 1,
+      "executions": [
+        {
+          "ordinal": 1,
+          "reported_name": "test_import_after_start[1-2]",
+          "outcome": "passed",
+          "documented_assertion_seen": false
+        },
+        {
+          "ordinal": 2,
+          "reported_name": "test_import_after_start[2-2]",
+          "outcome": "failed",
+          "documented_assertion_seen": false
+        }
+      ]
+    }
+  ]
+}

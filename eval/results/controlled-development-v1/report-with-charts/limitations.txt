@@ -1,0 +1,12 @@
+Constructed development pilot
+Correlated controls; not a held-out benchmark
+
+Counts and rates: comparison.csv. Empty fields mean N/A.
+Natural and constructed strata and uncertainty: score JSON files.
+No raw logs, labels or private evidence are copied into this report.
+
+no_model_triage: Pilot selection is not a representative production benchmark. Related episode variants are correlated; episode-level intervals are omitted.
+blanket_quarantine: Pilot selection is not a representative production benchmark. Related episode variants are correlated; episode-level intervals are omitted. Unmeasured rupee spend is N/A; no cost-saving claim is supported.
+always_escalate: Pilot selection is not a representative production benchmark. Related episode variants are correlated; episode-level intervals are omitted. Unmeasured rupee spend is N/A; no cost-saving claim is supported.
+retry: Pilot selection is not a representative production benchmark. Related episode variants are correlated; episode-level intervals are omitted. Replay counts are evidence consumption, not fresh execution cost or speedup. Unmeasured rupee spend is N/A; no cost-saving claim is supported.
+exact_match: Pilot selection is not a representative production benchmark. Related episode variants are correlated; episode-level intervals are omitted. Unmeasured rupee spend is N/A; no cost-saving claim is supported.

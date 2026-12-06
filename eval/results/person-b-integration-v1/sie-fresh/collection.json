@@ -1,0 +1,55 @@
+{
+  "source_commit": "fe3132a00ddc6a485d9eef6e10f13619a24ef936",
+  "count": 1,
+  "runs": [
+    {
+      "failure_id": "wx-9a9afeddb5d246da954ac09c",
+      "mode": "fresh",
+      "method": "sie_assisted",
+      "config_id": "sie-assisted-v1-source-assertion",
+      "prediction_sha256": "8450904a51153935ca6a8c19382930082167d18f03602c133d7dff4fb699a05a",
+      "triage_sha256": "57570095b148928aab170e75289946582eb865376f5faebac4bcda8480c8da8a",
+      "run_results_sha256": "b6c335b106291754aeca73e4fe45fd1a024d5e24386e1cd1aab0fbffa566a37f",
+      "run_count": 19,
+      "outcomes": {
+        "passed": 17,
+        "failed": 0,
+        "error": 2,
+        "skipped": 0,
+        "timeout": 0
+      },
+      "axis_order": [
+        "repeat",
+        "environment",
+        "isolation",
+        "shuffled_order",
+        "xdist"
+      ],
+      "stop_reason": "plan_finished",
+      "model_calls": [
+        {
+          "model": "fastino/GLiNER2.5-Decide",
+          "revision": "7ee5da4c2415e32259bcdc0b1a7367c32ce8d6f6",
+          "task": "decide",
+          "items": 1,
+          "cached": false,
+          "latency_s": 0.7970000000000255,
+          "credits": 2.0,
+          "request_id": "01a24a4d-4228-79d1-8602-1e1949380ff7"
+        }
+      ],
+      "versions": {
+        "triage": "witness-triage-v1",
+        "infra_rule": "infra-v1",
+        "triage_models": "triage-models-1+categories-1",
+        "retrieval": "retrieval-1",
+        "python": "3.12.12"
+      },
+      "backend": "CachedBackend(SIEBackend), evaluation adapter",
+      "execution_id": "3844898805a6bc4f0830c34f78fbe1649a34a9a02b81de4ca888b3ff7941ea16",
+      "parallel_runs": true,
+      "model_errors": 1,
+      "cost_note": "B's worker_compute_s sums subprocess elapsed times; it is not measured aggregate parallel worker CPU time."
+    }
+  ]
+}

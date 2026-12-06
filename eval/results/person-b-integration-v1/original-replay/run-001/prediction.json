@@ -1,0 +1,19 @@
+{
+  "failure_id": "wx-9a9afeddb5d246da954ac09c",
+  "method": "no_model_triage",
+  "config_id": "no-model-v1",
+  "verdict": "unknown",
+  "action": "escalate",
+  "evidence": [],
+  "reason": "the original failure was not reproduced",
+  "cost": {
+    "mode": "replay",
+    "reruns": 19,
+    "worker_compute_s": null,
+    "wall_s": 0.054259600000023056,
+    "model_calls": 0,
+    "cache_hits": 0,
+    "spend_inr": 0.0
+  },
+  "ranked_commits": []
+}

@@ -1,0 +1,118 @@
+{
+  "case_id": "E102",
+  "origin": "constructed",
+  "commit": "0248da0f9ec2ea4c4a86ca1e55959e9b77154b8f",
+  "parent_commit": "b46da782a7a051081fd51577749cfc0074db0cc6",
+  "test_id": "tests/test_class_import.py::test_import_after_start",
+  "test_unchanged": true,
+  "parent": [
+    {
+      "artifact": "parent-01.xml",
+      "started_at": "2026-12-06T07:49:30.304827+00:00",
+      "exit_status": 0,
+      "duration_s": 2.7264964999999393,
+      "outcome": "passed",
+      "artifact_sha256": "695681c7ca7c474b81b8500d47a3a52aaaf553abd71b57b1af4397388940216f"
+    },
+    {
+      "artifact": "parent-02.xml",
+      "started_at": "2026-12-06T07:49:33.054083+00:00",
+      "exit_status": 0,
+      "duration_s": 2.6310922000002392,
+      "outcome": "passed",
+      "artifact_sha256": "1e0c09c562cf7069ae0f69f7cd660084b513545c9994ad2bd2e95f256bf30f1d"
+    }
+  ],
+  "changed": [
+    {
+      "artifact": "changed-01.xml",
+      "started_at": "2026-12-06T07:49:36.276629+00:00",
+      "exit_status": 0,
+      "duration_s": 2.8354334999999082,
+      "outcome": "passed",
+      "artifact_sha256": "f6fb15784ad92a3ccb6f4303ed1b260d469c5172d3378ba243317bbc5a92f1ed"
+    },
+    {
+      "artifact": "changed-02.xml",
+      "started_at": "2026-12-06T07:49:39.144044+00:00",
+      "exit_status": 0,
+      "duration_s": 2.647317700000258,
+      "outcome": "passed",
+      "artifact_sha256": "5f8c79f31901136bece08f601aa2abbe43a56b714214a37b6be759d892be7672"
+    },
+    {
+      "artifact": "changed-03.xml",
+      "started_at": "2026-12-06T07:49:41.813519+00:00",
+      "exit_status": 1,
+      "duration_s": 3.071226300000035,
+      "outcome": "failed",
+      "artifact_sha256": "9eb253002710385162214a0d79e17a50b6718550ae102d764758cd0b6cd668cd"
+    },
+    {
+      "artifact": "changed-04.xml",
+      "started_at": "2026-12-06T07:49:44.912764+00:00",
+      "exit_status": 1,
+      "duration_s": 4.782562800000051,
+      "outcome": "failed",
+      "artifact_sha256": "f5549307026591c43b05b65dc3123c151182c8ac0bc53fead0d82523c91fd85e"
+    },
+    {
+      "artifact": "changed-05.xml",
+      "started_at": "2026-12-06T07:49:49.723304+00:00",
+      "exit_status": 0,
+      "duration_s": 2.733517699999993,
+      "outcome": "passed",
+      "artifact_sha256": "eac7b5cfd3d494f417878ef831da746b3ea7ff11332869ae93229d1eb24c3d8f"
+    },
+    {
+      "artifact": "changed-06.xml",
+      "started_at": "2026-12-06T07:49:52.483740+00:00",
+      "exit_status": 1,
+      "duration_s": 2.8195427000000564,
+      "outcome": "failed",
+      "artifact_sha256": "bfe99085b27220969e481f273e64f91b5c5739bcbbb32f8ee777591fb733da38"
+    },
+    {
+      "artifact": "changed-07.xml",
+      "started_at": "2026-12-06T07:49:55.332975+00:00",
+      "exit_status": 0,
+      "duration_s": 2.484367999999904,
+      "outcome": "passed",
+      "artifact_sha256": "5d849ce246226e5e41bcfd7c68b7a2b99a50fb102cafa8739495792bf7b0f99b"
+    },
+    {
+      "artifact": "changed-08.xml",
+      "started_at": "2026-12-06T07:49:57.836598+00:00",
+      "exit_status": 0,
+      "duration_s": 2.4180857000001197,
+      "outcome": "passed",
+      "artifact_sha256": "dde7b060fa3bdc0ecda2a15a4118d42d94bbb250f69109829538ffb406865b3c"
+    }
+  ],
+  "restored": [
+    {
+      "artifact": "restored-01.xml",
+      "started_at": "2026-12-06T07:50:00.430053+00:00",
+      "exit_status": 0,
+      "duration_s": 2.3718016000002535,
+      "outcome": "passed",
+      "artifact_sha256": "c5145cc563002c1f7bda0dc3865c422bcf4251bbf14745971f03adb656222388"
+    },
+    {
+      "artifact": "restored-02.xml",
+      "started_at": "2026-12-06T07:50:02.821812+00:00",
+      "exit_status": 0,
+      "duration_s": 2.273947700000008,
+      "outcome": "passed",
+      "artifact_sha256": "78715d4a3817a84b31cca8e62557f245b95ce3091d7db50691a57fd0fa5920a5"
+    }
+  ],
+  "causal_check_passed": true,
+  "reviewer": "matched-control-verifier-v1 (automated; human review still requested)",
+  "group_id": "freezegun-datetime-mapping-development-pilot",
+  "limitations": [
+    "Fault injection, not a naturally occurring regression.",
+    "Both cases share one library/test/parent; not independent samples.",
+    "Intermittent case uses unseeded OS-backed randomness; outcomes may differ on replay."
+  ]
+}

@@ -1,0 +1,14 @@
+Pipeline integration check
+No independently verified cause denominator
+
+Counts and rates: comparison.csv. Empty fields mean N/A.
+Natural and constructed strata and uncertainty: score JSON files.
+No raw logs, labels or private evidence are copied into this report.
+
+no_model_triage: Pilot selection is not a representative production benchmark.
+sie_assisted: Pilot selection is not a representative production benchmark. Unmeasured rupee spend is N/A; no cost-saving claim is supported.
+rerun_all: Pilot selection is not a representative production benchmark.
+blanket_quarantine: Pilot selection is not a representative production benchmark. Unmeasured rupee spend is N/A; no cost-saving claim is supported.
+always_escalate: Pilot selection is not a representative production benchmark. Unmeasured rupee spend is N/A; no cost-saving claim is supported.
+retry: Pilot selection is not a representative production benchmark. Replay counts are evidence consumption, not fresh execution cost or speedup. Unmeasured rupee spend is N/A; no cost-saving claim is supported.
+exact_match: Pilot selection is not a representative production benchmark. Unmeasured rupee spend is N/A; no cost-saving claim is supported.

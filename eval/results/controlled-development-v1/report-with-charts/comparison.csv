@@ -1,0 +1,6 @@
+method,episodes,eligible_regressions,false_quarantines,fqr,unknowns,escalations,escalation_rate,regression_recall,flake_recall,reruns_per_100,worker_compute_s_per_100,inr_per_100,cost_modes
+no_model_triage,2,2,1,0.5,0,1,0.5,0.5,,750.0,1612.4499999999898,0.0,fresh
+blanket_quarantine,2,2,2,1.0,0,0,0.0,0.0,,0.0,,,policy_only
+always_escalate,2,2,0,0.0,2,2,1.0,0.0,,0.0,,,policy_only
+retry,2,2,1,0.5,1,1,0.5,0.0,,250.0,,,replay
+exact_match,2,2,0,0.0,2,2,1.0,0.0,,0.0,,,policy_only

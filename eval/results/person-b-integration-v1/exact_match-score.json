@@ -1,0 +1,355 @@
+{
+  "schema_version": 1,
+  "data_kind": "pilot",
+  "method": "exact_match",
+  "config_id": "exact_match-v1",
+  "reconciliation": {
+    "expected": 1,
+    "received": 1,
+    "missing_ids": [],
+    "unexpected_ids": [],
+    "complete": true
+  },
+  "metrics": {
+    "episodes": 1,
+    "independent_groups": 1,
+    "verified_causes": 0,
+    "unresolved": 1,
+    "review_status": {
+      "pending": 1
+    },
+    "eligible_regressions": 0,
+    "eligible_regression_groups": 0,
+    "fqr": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null,
+      "wilson95": null
+    },
+    "unsafe_release": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null,
+      "wilson95": null
+    },
+    "unknown_rate": {
+      "numerator": 1,
+      "denominator": 1,
+      "value": 1.0,
+      "wilson95": null
+    },
+    "escalation_rate": {
+      "numerator": 1,
+      "denominator": 1,
+      "value": 1.0,
+      "wilson95": null
+    },
+    "all_regression_quarantine": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null,
+      "wilson95": null
+    },
+    "attribution_hit_at_1": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null,
+      "wilson95": null
+    },
+    "attribution_hit_at_3": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null,
+      "wilson95": null
+    },
+    "confusion": {
+      "flake": {
+        "flake": 0,
+        "regression": 0,
+        "infra": 0,
+        "unknown": 0
+      },
+      "regression": {
+        "flake": 0,
+        "regression": 0,
+        "infra": 0,
+        "unknown": 0
+      },
+      "infra": {
+        "flake": 0,
+        "regression": 0,
+        "infra": 0,
+        "unknown": 0
+      }
+    },
+    "regression_precision": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null,
+      "wilson95": null
+    },
+    "regression_recall": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null,
+      "wilson95": null
+    },
+    "flake_precision": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null,
+      "wilson95": null
+    },
+    "flake_recall": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null,
+      "wilson95": null
+    }
+  },
+  "by_origin": {
+    "natural": {
+      "episodes": 1,
+      "independent_groups": 1,
+      "verified_causes": 0,
+      "unresolved": 1,
+      "review_status": {
+        "pending": 1
+      },
+      "eligible_regressions": 0,
+      "eligible_regression_groups": 0,
+      "fqr": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "wilson95": null
+      },
+      "unsafe_release": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "wilson95": null
+      },
+      "unknown_rate": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "wilson95": null
+      },
+      "escalation_rate": {
+        "numerator": 1,
+        "denominator": 1,
+        "value": 1.0,
+        "wilson95": null
+      },
+      "all_regression_quarantine": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "wilson95": null
+      },
+      "attribution_hit_at_1": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "wilson95": null
+      },
+      "attribution_hit_at_3": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "wilson95": null
+      },
+      "confusion": {
+        "flake": {
+          "flake": 0,
+          "regression": 0,
+          "infra": 0,
+          "unknown": 0
+        },
+        "regression": {
+          "flake": 0,
+          "regression": 0,
+          "infra": 0,
+          "unknown": 0
+        },
+        "infra": {
+          "flake": 0,
+          "regression": 0,
+          "infra": 0,
+          "unknown": 0
+        }
+      },
+      "regression_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "wilson95": null
+      },
+      "regression_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "wilson95": null
+      },
+      "flake_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "wilson95": null
+      },
+      "flake_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "wilson95": null
+      }
+    },
+    "constructed": {
+      "episodes": 0,
+      "independent_groups": 0,
+      "verified_causes": 0,
+      "unresolved": 0,
+      "review_status": {},
+      "eligible_regressions": 0,
+      "eligible_regression_groups": 0,
+      "fqr": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "wilson95": null
+      },
+      "unsafe_release": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "wilson95": null
+      },
+      "unknown_rate": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "wilson95": null
+      },
+      "escalation_rate": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "wilson95": null
+      },
+      "all_regression_quarantine": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "wilson95": null
+      },
+      "attribution_hit_at_1": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "wilson95": null
+      },
+      "attribution_hit_at_3": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "wilson95": null
+      },
+      "confusion": {
+        "flake": {
+          "flake": 0,
+          "regression": 0,
+          "infra": 0,
+          "unknown": 0
+        },
+        "regression": {
+          "flake": 0,
+          "regression": 0,
+          "infra": 0,
+          "unknown": 0
+        },
+        "infra": {
+          "flake": 0,
+          "regression": 0,
+          "infra": 0,
+          "unknown": 0
+        }
+      },
+      "regression_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "wilson95": null
+      },
+      "regression_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "wilson95": null
+      },
+      "flake_precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "wilson95": null
+      },
+      "flake_recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null,
+        "wilson95": null
+      }
+    }
+  },
+  "cost_modes": {
+    "policy_only": 1
+  },
+  "cost": {
+    "reruns": {
+      "measured_cases": 1,
+      "total_cases": 1,
+      "observed_total": 0,
+      "per_100": 0.0
+    },
+    "worker_compute_s": {
+      "measured_cases": 0,
+      "total_cases": 1,
+      "observed_total": null,
+      "per_100": null
+    },
+    "wall_s": {
+      "measured_cases": 0,
+      "total_cases": 1,
+      "observed_total": null,
+      "per_100": null
+    },
+    "model_calls": {
+      "measured_cases": 1,
+      "total_cases": 1,
+      "observed_total": 0,
+      "per_100": 0.0
+    },
+    "cache_hits": {
+      "measured_cases": 1,
+      "total_cases": 1,
+      "observed_total": 0,
+      "per_100": 0.0
+    },
+    "spend_inr": {
+      "measured_cases": 0,
+      "total_cases": 1,
+      "observed_total": null,
+      "per_100": null
+    }
+  },
+  "limitations": [
+    "Pilot selection is not a representative production benchmark.",
+    "Unmeasured rupee spend is N/A; no cost-saving claim is supported."
+  ],
+  "split": "development",
+  "scope": "public C001 integration only; pending natural cause",
+  "provenance": {
+    "answers_sha256": "3ff6d6e6df105ae5152a9ea793d58d0e3aac35cfa98b8e6d6f4dc6e51160ea47",
+    "predictions_sha256": "4ab29f71db6d3f9822f6a2fccddc8258f61481399400fb1374bfabac4758134f"
+  }
+}
