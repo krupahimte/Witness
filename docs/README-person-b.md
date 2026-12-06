@@ -44,9 +44,25 @@ uv sync --locked
 uv run python -m pytest -q -p no:randomly          # Windows: add --basetemp <empty folder you own>
 ```
 
+**Methods.** `--method` is required. Each method allows only some `--backend` values (default `none`); a wrong pair stops with an error before any file is written.
+
+| `--method` | `--backend` | What it does |
+|---|---|---|
+| `no_model_triage` | `none` | Infra rule shortcut (0 reruns if it fires). The triage models are skipped entirely (note `models skipped: no_model_triage`, `models_skipped: true`, no model error). Retrieval runs at stage `match` only: simple matching, no model (C's baseline). Then reruns in `rules.axis_order`. |
+| `sie_assisted` | `sie` or `recorded` | Infra rule shortcut, then SIE models may fill the triage fields (category, axis order, route, similar past). Any model problem leaves them empty and triage goes on. |
+| `rerun_all` | `none` | Baseline. No infra shortcut, no models, no retrieval: every failure is investigated with `rules.axis_order` and A's unchanged budget. The infra evidence is still recorded in `triage.json` but not acted on. A replayed run's saved axis order is not used (a note says so). |
+
+- `--backend sie` needs `SIE_API_KEY` set, `sie_sdk` installed, `--sie-max-credits N` (cap for the run) and `--sie-max-credits-per-request M` (the most one metered SIE request may cost; `decide` sends one request per text). No defaults: without any of them it stops before writing anything. The live backend is `SIEBackend` inside `CachedBackend` (`runs/sie-cache`) inside `BudgetedBackend` (`witness/sie/budget.py`). A call is refused unless `credits used + M × requests ≤ N`, and every call is refused once a charge comes back unknown. A cache hit costs nothing, but it is checked like any other call, because a hit can't be known in advance.
+- `--concurrent FILE`: other failures for the infra rule's corroboration. Line format in `docs/infra-rule.md`.
+- `--config-id` must not be empty. A missing `--episode`, `--rules`, `--replay`, `--history` or `--concurrent` path gives a one-line error. In each case nothing is written.
+- `--backend recorded` replays the RECORDED SIE responses in `fixtures/sie_recorded/` (PII extract only). It is not live; every other model call is unavailable.
+- With today's `rules.yaml` no classify or decide model is configured, so `sie_assisted` records model errors and takes the conservative route with either backend.
+- `--quarantined` (off by default) says there is evidence the test is already quarantined. It is passed to the triage models; without it they never route `existing_quarantine`. It is recorded in `triage.json` (`existing_quarantine_evidence`, `input.quarantined`). `--existing-quarantine investigate|no_reruns` is the separate, still pending policy for what that route does.
+- `triage.json` records `method`, `method_semantics` (the text of `METHOD_SEMANTICS` in `witness/recipe.py`), `rerun_all` and `input.backend`.
+
 **Triage one episode with real reruns** (the target repo must be checked out with its own venv):
 ```bash
-uv run python -m witness triage \
+uv run python -m witness triage --method no_model_triage \
   --episode fixtures/person_b/freezegun-C001-episode.jsonl \
   --runs <runs dir outside the repo> --config-id <id> \
   --repo-dir <path to target repo at the failing commit> --python <target repo's python>
@@ -54,7 +70,7 @@ uv run python -m witness triage \
 
 **Replay a saved run** (no reruns; same verdict; good for demos and for C):
 ```bash
-uv run python -m witness triage --episode <episode.jsonl> --runs <dir> --config-id <id> --replay <saved run dir>
+uv run python -m witness triage --method no_model_triage --episode <episode.jsonl> --runs <dir> --config-id <id> --replay <saved run dir>
 ```
 
 **C001 results so far** (Freezegun `b46da78`, `tests/test_class_import.py::test_import_after_start`):
@@ -73,7 +89,7 @@ This is the honest answer: C001 needs two runs in the same Python process, and n
 `prediction.json` (one per run dir) uses the same fields as C's `Prediction` (`eval/contracts.py` on `person-c`). Witness code does **not** import it, because the guard test forbids reading `eval/`.
 
 ```json
-{ "failure_id": "...", "method": "witness_triage", "config_id": "...",
+{ "failure_id": "...", "method": "no_model_triage", "config_id": "...",
   "verdict": "unknown", "action": "escalate", "evidence": [], "reason": "...",
   "cost": { "mode": "fresh|replay|policy_only", "reruns": 20, "worker_compute_s": 11.9,
             "wall_s": 12.5, "model_calls": 0, "cache_hits": 0, "spend_inr": 0.0 },
@@ -83,8 +99,15 @@ This is the honest answer: C001 needs two runs in the same Python process, and n
 **Cost meanings (C: please confirm or change):**
 - `null` means **not measured**. It never means zero.
 - `replay` mode: `worker_compute_s` is null, and `wall_s` is the replay time. Don't compare it with fresh runs.
+- `worker_compute_s` is also null whenever **any xdist run** is included: one pytest-xdist process runs several workers, so its elapsed time is not their compute time. Otherwise it is the sum of the reruns' subprocess elapsed seconds.
 - `policy_only` is the infra route, with 0 reruns.
 - `spend_inr` is `0.0` only when no model was called. It is null otherwise, because there is no agreed credits→INR rate.
+
+**Also in `triage.json` (not in `prediction.json`):**
+- `subprocess_elapsed_s`: the sum of every rerun's pytest subprocess elapsed seconds (`RunResult.duration_s`), xdist runs included. It is wall time per subprocess, not CPU time. `0` when no rerun ran.
+- `subprocess_elapsed_from`: `"this run"`, or `"saved runs"` in replay mode (those times were measured when the saved runs ran, not now).
+- `sie_ledger`: one entry per SIE call attempt (model, task, items, requests, request_id, credits charged if reported, cached, error, refused, over_ceiling, credits_used_after), including calls that failed validation and calls the credit cap refused. `null` when the backend keeps no ledger (`none`, `recorded`).
+- `provenance`: backend kind, `sie_sdk` version (null if not importable), configured model ids, the revision of each model seen in a call (null if not called), cache dir (absolute path; null without a cache), credit cap, per-request ceiling (`max_credits_per_request`), credits used and the redaction version. `credits_used` is `0` for `--backend none` and `recorded` (a known zero: they make no metered request), the running total for `sie`, and null only when a charge is genuinely unknown.
 
 **Action mapping, A's name → C's route** (pending team agreement; recorded in `triage.json`):
 
@@ -123,7 +146,7 @@ Nothing maps to `release` yet. `Verdict` already rejects `quarantine_pr` unless 
 
 1. **Score B's output.** Run the triage CLI per case (fresh or `--replay`), collect each run dir's `prediction.json`, and validate it with your `eval/contracts.py` **from your own checkout**, never from Witness code.
 2. **Confirm the cost meanings and the action mapping** (section 3), or send the changes you need.
-3. **Method / config IDs:** `method` is `witness_triage`, and `config_id` is whatever is passed to `--config-id`. Tell B which IDs you want per method (rerun-all, SIE-assisted, LLM-only).
+3. **Method / config IDs:** `method` is the CLI's `--method` (`no_model_triage`, `sie_assisted` or `rerun_all`, see section 2), and `config_id` is whatever is passed to `--config-id`. The CLI has no LLM-only method.
 4. **Comparing retrieval:** `docs/retrieval.md` explains how to compare simple matching with SIE retrieval on **the same eligible candidates** (`stage="match"` vs `auto`).
 5. **Keep private:** answer keys and adjudication stay outside the repo (`../witness-private`). Witness never reads them.
 

@@ -39,7 +39,8 @@ def model_guess(monkeypatch, **fields):
     call = ModelCall(model="MOCK-model", revision=None, task="decide", items=1,
                      cached=False)
     guess = triage_models.TriageGuess(calls=[call], **fields)
-    monkeypatch.setattr(triage_models, "guess", lambda record, backend, models: guess)
+    monkeypatch.setattr(triage_models, "guess",
+                        lambda record, backend, models, **options: guess)
 
 
 def test_infra_rule_gives_infra_with_zero_reruns(tmp_path, rules, monkeypatch):
@@ -186,6 +187,125 @@ def test_invalid_model_field_is_dropped(tmp_path, rules, monkeypatch):
     assert any("rejected" in e for e in done.triage["errors"])
 
 
+def test_rerun_all_ignores_the_infra_rule_and_the_models(tmp_path, rules, monkeypatch):
+    fire_infra(monkeypatch)
+
+    def no_models(*args, **kwargs):
+        raise AssertionError("rerun_all must not call the models or retrieval")
+
+    monkeypatch.setattr(triage_models, "guess", no_models)
+    monkeypatch.setattr(retrieval, "find_similar", no_models)
+    done = run(tmp_path, rules, fake_runner(flaky, failed_before_too),
+               method="rerun_all", rerun_all=True,
+               order_override=list(reversed(rules.axis_order)))
+    assert done.triage["route"] == "investigate" and not done.record.infra_signal
+    assert done.triage["axis_order"] == list(rules.axis_order)
+    assert done.triage["axis_order_source"] == "rules"
+    assert done.triage["method_semantics"] == recipe.METHOD_SEMANTICS["rerun_all"]
+    assert done.triage["infra"]["signal"] is True  # recorded, not acted on
+    assert any("not acted on" in note for note in done.triage["notes"])
+    assert any("was not used" in note for note in done.triage["notes"])
+    assert done.verdict.verdict == "flake" and done.prediction.cost.reruns > 0
+    assert done.prediction.cost.model_calls == 0
+
+
+@pytest.mark.parametrize("quarantined", [False, True])
+def test_existing_quarantine_evidence_reaches_the_models(
+        tmp_path, rules, monkeypatch, quarantined):
+    seen = {}
+
+    def spy(record, backend, models, **options):
+        seen.update(options)
+        return triage_models.TriageGuess()
+
+    monkeypatch.setattr(triage_models, "guess", spy)
+    done = run(tmp_path, rules, fake_runner(flaky, failed_before_too),
+               existing_quarantine=quarantined)
+    assert seen == {"existing_quarantine": quarantined}
+    assert done.triage["existing_quarantine_evidence"] is quarantined
+
+
+def test_ledger_and_provenance_are_saved_and_a_refusal_is_conservative(tmp_path, rules):
+    from sie_mocks import CountingBackend
+
+    from witness.sie.budget import BudgetedBackend
+
+    models = {"classify": "MOCK-classify", "decide": "MOCK-decide"}
+    budgeted = rules.model_copy(update={"models": models})
+    # MOCK: 2 credits a call, cap 3: classify runs, decide is refused.
+    backend = BudgetedBackend(CountingBackend(), max_credits=3, max_credits_per_request=2)
+    provenance = {"backend": "MOCK", "max_credits": 3.0}
+    done = recipe.triage(
+        mock_record(), rules=budgeted, runs_root=tmp_path / "runs",
+        runner=fake_runner(flaky, failed_before_too), config_id="MOCK", mode="fresh",
+        backend=backend, provenance=provenance,
+    )
+    ledger = done.triage["sie_ledger"]
+    assert [(e["task"], e["refused"]) for e in ledger] == [
+        ("classify", False), ("decide", True)]
+    assert any("credit cap" in error for error in done.triage["errors"])
+    assert done.record.decide is None and done.verdict.verdict == "flake"
+    saved = done.triage["provenance"]
+    assert saved["backend"] == "MOCK" and saved["credits_used"] == 2.0
+    assert saved["models"] == models
+    assert saved["model_revisions"] == {"MOCK-classify": "MOCK-rev-1", "MOCK-decide": None}
+
+
+def test_no_ledger_or_provenance_without_them(tmp_path, rules):
+    done = run(tmp_path, rules, fake_runner(flaky, failed_before_too))
+    assert done.triage["sie_ledger"] is None and done.triage["provenance"] is None
+
+
+def timed(runner, seconds):  # MOCK: give every run a fixed elapsed time
+    def run(setting, attempt, commit):
+        return runner(setting, attempt, commit).model_copy(update={"duration_s": seconds})
+    return run
+
+
+def saved_axes(done):
+    lines = (done.run_dir / "run_results.jsonl").read_text(encoding="utf-8").splitlines()
+    return [json.loads(line)["axis"] for line in lines]
+
+
+def test_xdist_run_makes_worker_compute_unknown(tmp_path, rules):
+    # MOCK: never reproduces, so every axis runs, xdist included.
+    done = run(tmp_path, rules, timed(fake_runner(lambda s, n: "passed"), 1.5))
+    assert "xdist" in saved_axes(done)
+    assert done.prediction.cost.worker_compute_s is None
+    assert done.triage["subprocess_elapsed_s"] == 1.5 * done.prediction.cost.reruns
+    assert done.triage["subprocess_elapsed_from"] == "this run"
+
+
+def test_without_xdist_worker_compute_is_the_elapsed_sum(tmp_path, rules):
+    done = run(tmp_path, rules, timed(fake_runner(flaky, failed_before_too), 1.5))
+    assert "xdist" not in saved_axes(done)
+    expected = 1.5 * done.prediction.cost.reruns
+    assert done.prediction.cost.worker_compute_s == expected
+    assert done.triage["subprocess_elapsed_s"] == expected
+
+
+def test_skip_models_calls_no_model_and_retrieval_only_matches(tmp_path, rules, monkeypatch):
+    def no_models(*args, **kwargs):
+        raise AssertionError("skip_models must not call the triage models")
+
+    stages = []
+    real = retrieval.find_similar
+
+    def spy(*args, **kwargs):
+        stages.append(kwargs.get("stage"))
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(triage_models, "guess", no_models)
+    monkeypatch.setattr(retrieval, "find_similar", spy)
+    done = run(tmp_path, rules, fake_runner(flaky, failed_before_too),
+               method="no_model_triage", skip_models=True)
+    assert stages == ["match"]
+    assert done.triage["errors"] == [] and done.triage["guess"] is None
+    assert "models skipped: no_model_triage" in done.triage["notes"]
+    assert done.triage["models_skipped"] is True
+    assert done.prediction.cost.model_calls == 0
+
+
 def test_input_with_infra_signal_is_refused(tmp_path, rules):
     with pytest.raises(ValueError):
         recipe.triage(
@@ -209,7 +329,7 @@ def test_cli_replays_a_saved_investigation(tmp_path, rules, capsys):
     rules_file = recipe.Path(__file__).parents[1] / "rules.yaml"
     code = main(["triage", "--episode", str(episode), "--runs", str(tmp_path / "cli"),
                  "--config-id", "MOCK-cli", "--replay", str(first.run_dir),
-                 "--rules", str(rules_file)])
+                 "--rules", str(rules_file), "--method", "no_model_triage"])
     out = capsys.readouterr().out
     assert code == 0 and "verdict: flake" in out and "action: quarantine" in out
     [run_dir] = (tmp_path / "cli").iterdir()

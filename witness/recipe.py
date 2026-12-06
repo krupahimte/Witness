@@ -43,6 +43,7 @@ from witness.repro import build_recipe
 from witness.rules import Rules
 from witness.schemas import Axis, Contract, FailureRecord, NonEmpty, Verdict
 from witness.sie.backend import Backend, ModelCall
+from witness.sie.factory import complete_provenance
 from witness.verdict import verdict as run_verdict
 
 VERSION = "witness-triage-v1"
@@ -62,6 +63,18 @@ ACTION_ROUTES: dict[str, str] = {
 #   no_reruns   - skip reruns; the engine then answers unknown / escalate
 QuarantinePolicy = Literal["investigate", "no_reruns"]
 DEFAULT_QUARANTINE_POLICY: QuarantinePolicy = "investigate"
+
+# The methods the CLI accepts, and what each one does. Recorded in triage.json.
+METHOD_SEMANTICS: dict[str, str] = {
+    "no_model_triage": "infra rule shortcut; the triage models are skipped; "
+                       "retrieval uses simple matching only (stage match, no "
+                       "model); then reruns in rules.axis_order (backend none)",
+    "sie_assisted": "infra rule shortcut, then SIE models may fill triage fields "
+                    "(category, axis order, route, similar past); any model "
+                    "problem leaves them empty",
+    "rerun_all": "baseline: no infra shortcut and no models; every failure is "
+                 "investigated with rules.axis_order and the unchanged budget",
+}
 
 Route = Literal["quarantine", "escalate", "release"]
 CostMode = Literal["fresh", "replay", "policy_only"]
@@ -209,14 +222,30 @@ def triage(
     history: Sequence[retrieval.HistoryItem] = (),
     concurrent: Sequence[infra.Concurrent] = (),
     method: str = "witness_triage",
+    rerun_all: bool = False,
+    skip_models: bool = False,
+    existing_quarantine: bool = False,
     quarantine_policy: QuarantinePolicy = DEFAULT_QUARANTINE_POLICY,
     order_override: Sequence[Axis] | None = None,
+    provenance: dict[str, Any] | None = None,
     extra: dict[str, Any] | None = None,
 ) -> TriageResult:
     """Triage one failure end to end and write triage.json and prediction.json.
 
     order_override fixes the axis order (used to replay a saved investigation
     exactly); otherwise the model's order or rules.axis_order is used.
+
+    rerun_all: skip the infra shortcut, the models and retrieval, and always
+    investigate with rules.axis_order (the baseline method). The infra
+    evidence is still computed and recorded, but not acted on.
+    skip_models: do not call the triage models at all (a note says so), and
+    run retrieval at stage "match" only (simple matching, no model).
+    existing_quarantine: evidence that the test is already quarantined, passed
+    to the triage models; without it they never route existing_quarantine.
+    provenance: the backend's record from witness.sie.factory.make_backend;
+    model ids, revisions seen and credits used are added before it is saved.
+    triage.json `sie_ledger` is the backend's attempt ledger (BudgetedBackend),
+    or null when the backend keeps none.
     """
     started = time.perf_counter()
     errors: list[str] = []
@@ -233,20 +262,37 @@ def triage(
     order: list[Axis] | None = None
     order_source = None
 
-    if evidence.signal:
+    if rerun_all:
+        route = "investigate"
+        order, order_source = check_order(rules.axis_order), "rules"
+        if order_override is not None and list(order_override) != order:
+            notes.append("rerun_all uses rules.axis_order; the given axis order "
+                         f"{list(order_override)} was not used")
+        if evidence.signal:
+            notes.append("rerun_all: the infra rule fired but was not acted on")
+        run_dir, done = record_investigation(runs_root, record, rules, runner, order)
+        results, stop_reason, control_note = (
+            done.results, done.stop_reason, done.control_note)
+        result = run_verdict(record, results, rules)
+    elif evidence.signal:
         route = "infra_rule"
         record = FailureRecord.model_validate(record.model_dump() | {"infra_signal": True})
         result = run_verdict(record, [], rules)
         run_dir = create_run_dir(runs_root)
     else:
+        if skip_models:
+            notes.append(f"models skipped: {method}")
+        else:
+            try:
+                guess = triage_models.guess(record, backend, rules.models,
+                                            existing_quarantine=existing_quarantine)
+                if guess.error:
+                    errors.append(f"triage models: {guess.error}")
+            except Exception as error:  # noqa: BLE001 - conservative route
+                errors.append(f"triage models: {_error(error)}")
         try:
-            guess = triage_models.guess(record, backend, rules.models)
-            if guess.error:
-                errors.append(f"triage models: {guess.error}")
-        except Exception as error:  # noqa: BLE001 - conservative route
-            errors.append(f"triage models: {_error(error)}")
-        try:
-            found = retrieval.find_similar(record, history, backend, rules.models)
+            found = retrieval.find_similar(record, history, backend, rules.models,
+                                           stage="match" if skip_models else "auto")
             if found.error:
                 errors.append(f"retrieval: {found.error}")
         except Exception as error:  # noqa: BLE001 - conservative route
@@ -279,8 +325,11 @@ def triage(
     cost_mode: CostMode = "policy_only" if not results else mode
     if mode == "replay" and results:
         compute = None  # no test ran now; saved durations are not fresh cost
+    elif any(r.axis == "xdist" or r.workers > 1 for r in results):
+        compute = None  # one elapsed time covers several workers: compute unknown
     else:
         compute = sum(r.duration_s for r in results)
+    elapsed = sum(r.duration_s for r in results)
     credits_known = all(call.credits is not None for call in calls)
     cost = Cost(
         mode=cost_mode, reruns=len(results), worker_compute_s=compute, wall_s=wall,
@@ -299,6 +348,10 @@ def triage(
         "failure_id": record.failure_id,
         "config_id": config_id,
         "method": method,
+        "method_semantics": METHOD_SEMANTICS.get(method),
+        "rerun_all": rerun_all,
+        "models_skipped": skip_models or rerun_all,
+        "existing_quarantine_evidence": existing_quarantine,
         "route": route,
         "notes": notes,
         "errors": errors,
@@ -310,6 +363,10 @@ def triage(
             "candidates": [dataclasses.asdict(c) for c in found.candidates],
             "excluded": found.excluded, "method": found.method, "error": found.error},
         "model_calls": _calls(calls),
+        "sie_ledger": (list(backend.ledger) if isinstance(
+            getattr(backend, "ledger", None), list) else None),
+        "provenance": (None if provenance is None else
+                       complete_provenance(provenance, backend, calls, rules.models)),
         "model_credits_known": credits_known,
         "axis_order": order, "axis_order_source": order_source,
         "stop_reason": stop_reason, "control_note": control_note,
@@ -325,8 +382,15 @@ def triage(
         "cost_notes": {
             "spend_inr": "0.0 only when no model call was made; otherwise null "
                          "because model credits have no agreed INR rate",
-            "worker_compute_s": "null in replay mode: saved runs are not fresh cost",
+            "worker_compute_s": "null in replay mode (saved runs are not fresh "
+                                "cost) and whenever an xdist run is included (one "
+                                "elapsed time covers several workers)",
+            "subprocess_elapsed_s": "sum of each rerun's pytest subprocess elapsed "
+                                    "seconds, xdist included; in replay mode these "
+                                    "are the saved runs' times",
         },
+        "subprocess_elapsed_s": elapsed,
+        "subprocess_elapsed_from": "saved runs" if mode == "replay" else "this run",
         "versions": {
             "triage": VERSION, "infra_rule": evidence.rule_version,
             "triage_models": triage_models.METHOD_VERSION,
