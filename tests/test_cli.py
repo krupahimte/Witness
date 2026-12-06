@@ -7,6 +7,7 @@ import pytest
 from conftest import fake_runner, mock_record
 
 from witness import recipe
+from witness.sie import factory
 from witness.cli import main
 from witness.sie.backend import NullBackend
 
@@ -85,10 +86,43 @@ def test_method_is_required_and_checked(tmp_path, saved, method):
     assert not (tmp_path / "cli").exists()
 
 
-def test_live_sie_without_a_key_stops_before_writing(tmp_path, saved, monkeypatch):
+SIE = ("--method", "sie_assisted", "--backend", "sie")
+
+
+@pytest.mark.parametrize("caps", [
+    (), ("--sie-max-credits", "5"), ("--sie-max-credits-per-call", "2"),
+])
+def test_live_sie_without_both_caps_is_refused(tmp_path, saved, monkeypatch, capsys, caps):
+    monkeypatch.setenv("SIE_API_KEY", "MOCK-not-a-key")
+    monkeypatch.setattr(factory, "sdk_available", lambda: True)
+    with pytest.raises(SystemExit) as stopped:
+        cli(tmp_path, saved, *SIE, *caps)
+    assert stopped.value.code == 2
+    assert "needs --sie-max-credits and --sie-max-credits-per-call" in capsys.readouterr().err
+    assert not (tmp_path / "cli").exists()
+
+
+def test_live_sie_without_a_key_stops_before_writing(tmp_path, saved, monkeypatch, capsys):
     monkeypatch.delenv("SIE_API_KEY", raising=False)
-    with pytest.raises(SystemExit, match="SIE_API_KEY"):
-        cli(tmp_path, saved, "--method", "sie_assisted", "--backend", "sie")
+    with pytest.raises(SystemExit):
+        cli(tmp_path, saved, *SIE, "--sie-max-credits", "5", "--sie-max-credits-per-call", "2")
+    assert "SIE_API_KEY" in capsys.readouterr().err
+    assert not (tmp_path / "cli").exists()
+
+
+@pytest.mark.parametrize("cap", ["0", "-1"])
+def test_live_sie_with_a_non_positive_cap_is_refused(tmp_path, saved, monkeypatch, cap):
+    monkeypatch.setenv("SIE_API_KEY", "MOCK-not-a-key")
+    monkeypatch.setattr(factory, "sdk_available", lambda: True)
+    with pytest.raises(SystemExit):
+        cli(tmp_path, saved, *SIE, "--sie-max-credits", cap, "--sie-max-credits-per-call", "2")
+    assert not (tmp_path / "cli").exists()
+
+
+def test_caps_without_live_sie_are_refused(tmp_path, saved, capsys):
+    with pytest.raises(SystemExit):
+        cli(tmp_path, saved, "--method", "no_model_triage", "--sie-max-credits", "5")
+    assert "only used with --backend sie" in capsys.readouterr().err
     assert not (tmp_path / "cli").exists()
 
 
@@ -106,12 +140,12 @@ def test_quarantined_flag_is_recorded(tmp_path, saved):
     details = only_triage(tmp_path)
     assert details["existing_quarantine_evidence"] is True
     assert details["input"]["quarantined"] is True
-    assert details["input"]["backend"].startswith("NullBackend")
+    assert details["input"]["backend"] == "none"
 
 
 def test_sie_assisted_with_recorded_backend_runs(tmp_path, saved):
     assert cli(tmp_path, saved, "--method", "sie_assisted", "--backend", "recorded") == 0
     details = only_triage(tmp_path)
-    assert details["input"]["backend"].startswith("RecordedBackend")
+    assert details["input"]["backend"] == "recorded"
     assert details["existing_quarantine_evidence"] is False
     assert details["method_semantics"] == recipe.METHOD_SEMANTICS["sie_assisted"]

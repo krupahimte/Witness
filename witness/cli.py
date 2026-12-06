@@ -2,10 +2,11 @@
 
 --method is required and fixes which --backend is allowed:
   no_model_triage  --backend none
-  sie_assisted     --backend sie (live, needs SIE_API_KEY and sie_sdk) or recorded
+  sie_assisted     --backend sie (live) or recorded
   rerun_all        --backend none; no infra shortcut, no models, rules.axis_order
-A wrong pair, or --backend sie without a live backend, stops before any file
-is written.
+--backend sie also needs SIE_API_KEY, sie_sdk, --sie-max-credits N and
+--sie-max-credits-per-call M. A wrong pair or a missing one stops before any
+file is written.
 """
 
 import argparse
@@ -23,9 +24,7 @@ from witness.recipe import (
 )
 from witness.retrieval import HistoryItem
 from witness.rules import load_rules
-from witness.sie.backend import Backend, NullBackend
-from witness.sie.factory import backend_from_env
-from witness.sie.recorded import RecordedBackend
+from witness.sie.factory import BackendError, make_backend
 
 # Which --backend each --method allows.
 METHOD_BACKENDS: dict[str, tuple[str, ...]] = {
@@ -61,18 +60,6 @@ def read_history(path: Path) -> list[HistoryItem]:
     return items
 
 
-def make_backend(name: str) -> tuple[Backend, str]:
-    """The backend for --backend, and how triage.json describes it."""
-    if name == "none":
-        return NullBackend(), "NullBackend (no models)"
-    if name == "recorded":
-        return RecordedBackend(), "RecordedBackend (RECORDED SIE responses, not live)"
-    backend = backend_from_env()
-    if isinstance(backend, NullBackend):
-        raise SystemExit("--backend sie needs SIE_API_KEY set and sie_sdk installed")
-    return backend, f"{type(backend).__name__} (live SIE)"
-
-
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m witness")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -85,6 +72,11 @@ def build_parser() -> argparse.ArgumentParser:
                      help="no_model_triage, sie_assisted or rerun_all")
     run.add_argument("--backend", choices=["none", "sie", "recorded"], default="none",
                      help="model backend; must match --method")
+    run.add_argument("--sie-max-credits", type=float,
+                     help="credit cap for this run; required with --backend sie")
+    run.add_argument("--sie-max-credits-per-call", type=float,
+                     help="most credits one metered SIE request may cost (decide "
+                          "sends one per text); required with --backend sie")
     run.add_argument("--quarantined", action="store_true",
                      help="evidence that the test is already quarantined")
     run.add_argument("--rules", type=Path, default=Path("rules.yaml"))
@@ -112,7 +104,18 @@ def main(argv: list[str] | None = None) -> int:
     if args.backend not in allowed:
         parser.error(f"--method {args.method} needs --backend "
                      f"{' or '.join(allowed)}, not {args.backend}")
-    backend, backend_note = make_backend(args.backend)
+    caps = (args.sie_max_credits, args.sie_max_credits_per_call)
+    if args.backend == "sie" and None in caps:
+        parser.error("--backend sie needs --sie-max-credits and --sie-max-credits-per-call")
+    if args.backend != "sie" and caps != (None, None):
+        parser.error("--sie-max-credits and --sie-max-credits-per-call are only "
+                     "used with --backend sie")
+    try:
+        backend, provenance = make_backend(
+            args.backend, max_credits=args.sie_max_credits,
+            max_credits_per_request=args.sie_max_credits_per_call)
+    except BackendError as error:
+        parser.error(str(error))
 
     episode = read_episode(args.episode, args.line)
     record = episode.record
@@ -141,7 +144,7 @@ def main(argv: list[str] | None = None) -> int:
             "episode_line": args.line, "execution_id": episode.execution_id,
             "extractor": episode.extractor, "redactor": episode.redactor,
             "replayed_from": args.replay.name if args.replay else None,
-            "backend": backend_note, "quarantined": args.quarantined,
+            "backend": args.backend, "quarantined": args.quarantined,
         }},
     )
     counts: dict[str, dict[str, int]] = {}
