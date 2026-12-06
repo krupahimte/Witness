@@ -317,8 +317,11 @@ def triage(
     cost_mode: CostMode = "policy_only" if not results else mode
     if mode == "replay" and results:
         compute = None  # no test ran now; saved durations are not fresh cost
+    elif any(r.axis == "xdist" or r.workers > 1 for r in results):
+        compute = None  # one elapsed time covers several workers: compute unknown
     else:
         compute = sum(r.duration_s for r in results)
+    elapsed = sum(r.duration_s for r in results)
     credits_known = all(call.credits is not None for call in calls)
     cost = Cost(
         mode=cost_mode, reruns=len(results), worker_compute_s=compute, wall_s=wall,
@@ -370,8 +373,15 @@ def triage(
         "cost_notes": {
             "spend_inr": "0.0 only when no model call was made; otherwise null "
                          "because model credits have no agreed INR rate",
-            "worker_compute_s": "null in replay mode: saved runs are not fresh cost",
+            "worker_compute_s": "null in replay mode (saved runs are not fresh "
+                                "cost) and whenever an xdist run is included (one "
+                                "elapsed time covers several workers)",
+            "subprocess_elapsed_s": "sum of each rerun's pytest subprocess elapsed "
+                                    "seconds, xdist included; in replay mode these "
+                                    "are the saved runs' times",
         },
+        "subprocess_elapsed_s": elapsed,
+        "subprocess_elapsed_from": "saved runs" if mode == "replay" else "this run",
         "versions": {
             "triage": VERSION, "infra_rule": evidence.rule_version,
             "triage_models": triage_models.METHOD_VERSION,

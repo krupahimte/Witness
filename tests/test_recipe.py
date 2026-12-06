@@ -256,6 +256,34 @@ def test_no_ledger_or_provenance_without_them(tmp_path, rules):
     assert done.triage["sie_ledger"] is None and done.triage["provenance"] is None
 
 
+def timed(runner, seconds):  # MOCK: give every run a fixed elapsed time
+    def run(setting, attempt, commit):
+        return runner(setting, attempt, commit).model_copy(update={"duration_s": seconds})
+    return run
+
+
+def saved_axes(done):
+    lines = (done.run_dir / "run_results.jsonl").read_text(encoding="utf-8").splitlines()
+    return [json.loads(line)["axis"] for line in lines]
+
+
+def test_xdist_run_makes_worker_compute_unknown(tmp_path, rules):
+    # MOCK: never reproduces, so every axis runs, xdist included.
+    done = run(tmp_path, rules, timed(fake_runner(lambda s, n: "passed"), 1.5))
+    assert "xdist" in saved_axes(done)
+    assert done.prediction.cost.worker_compute_s is None
+    assert done.triage["subprocess_elapsed_s"] == 1.5 * done.prediction.cost.reruns
+    assert done.triage["subprocess_elapsed_from"] == "this run"
+
+
+def test_without_xdist_worker_compute_is_the_elapsed_sum(tmp_path, rules):
+    done = run(tmp_path, rules, timed(fake_runner(flaky, failed_before_too), 1.5))
+    assert "xdist" not in saved_axes(done)
+    expected = 1.5 * done.prediction.cost.reruns
+    assert done.prediction.cost.worker_compute_s == expected
+    assert done.triage["subprocess_elapsed_s"] == expected
+
+
 def test_input_with_infra_signal_is_refused(tmp_path, rules):
     with pytest.raises(ValueError):
         recipe.triage(
