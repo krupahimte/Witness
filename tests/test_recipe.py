@@ -248,7 +248,7 @@ def test_cli_replays_a_saved_investigation(tmp_path, rules, capsys):
     rules_file = recipe.Path(__file__).parents[1] / "rules.yaml"
     code = main(["triage", "--episode", str(episode), "--runs", str(tmp_path / "cli"),
                  "--config-id", "MOCK-cli", "--replay", str(first.run_dir),
-                 "--rules", str(rules_file)])
+                 "--rules", str(rules_file), "--method", "no_model_triage"])
     out = capsys.readouterr().out
     assert code == 0 and "verdict: flake" in out and "action: quarantine" in out
     [run_dir] = (tmp_path / "cli").iterdir()

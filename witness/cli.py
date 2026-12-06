@@ -1,7 +1,11 @@
 """Command line: `python -m witness triage ...`.
 
-The SIE backend is not wired here yet, so every model call is unavailable and
-triage takes the conservative route (empty model fields, normal reruns).
+--method is required and fixes which --backend is allowed:
+  no_model_triage  --backend none
+  sie_assisted     --backend sie (live, needs SIE_API_KEY and sie_sdk) or recorded
+  rerun_all        --backend none; no infra shortcut, no models, rules.axis_order
+A wrong pair, or --backend sie without a live backend, stops before any file
+is written.
 """
 
 import argparse
@@ -12,13 +16,23 @@ from pathlib import Path
 from witness.extraction import Episode
 from witness.recipe import (
     DEFAULT_QUARANTINE_POLICY,
+    METHOD_SEMANTICS,
     real_runner,
     saved_runner,
     triage,
 )
 from witness.retrieval import HistoryItem
 from witness.rules import load_rules
-from witness.sie.backend import NullBackend
+from witness.sie.backend import Backend, NullBackend
+from witness.sie.factory import backend_from_env
+from witness.sie.recorded import RecordedBackend
+
+# Which --backend each --method allows.
+METHOD_BACKENDS: dict[str, tuple[str, ...]] = {
+    "no_model_triage": ("none",),
+    "sie_assisted": ("sie", "recorded"),
+    "rerun_all": ("none",),
+}
 
 
 def read_episode(path: Path, line: int) -> Episode:
@@ -47,6 +61,18 @@ def read_history(path: Path) -> list[HistoryItem]:
     return items
 
 
+def make_backend(name: str) -> tuple[Backend, str]:
+    """The backend for --backend, and how triage.json describes it."""
+    if name == "none":
+        return NullBackend(), "NullBackend (no models)"
+    if name == "recorded":
+        return RecordedBackend(), "RecordedBackend (RECORDED SIE responses, not live)"
+    backend = backend_from_env()
+    if isinstance(backend, NullBackend):
+        raise SystemExit("--backend sie needs SIE_API_KEY set and sie_sdk installed")
+    return backend, f"{type(backend).__name__} (live SIE)"
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m witness")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -55,7 +81,12 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--line", type=int, default=1)
     run.add_argument("--runs", type=Path, required=True, help="root folder for run dirs")
     run.add_argument("--config-id", required=True)
-    run.add_argument("--method", default="witness_triage")
+    run.add_argument("--method", required=True, choices=list(METHOD_SEMANTICS),
+                     help="no_model_triage, sie_assisted or rerun_all")
+    run.add_argument("--backend", choices=["none", "sie", "recorded"], default="none",
+                     help="model backend; must match --method")
+    run.add_argument("--quarantined", action="store_true",
+                     help="evidence that the test is already quarantined")
     run.add_argument("--rules", type=Path, default=Path("rules.yaml"))
     run.add_argument("--history", type=Path)
     run.add_argument("--timeout", type=float, default=60.0, help="seconds per rerun")
@@ -77,6 +108,11 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--repo-dir needs --python")
     if args.replay is not None and args.python is not None:
         parser.error("--python is only used with --repo-dir")
+    allowed = METHOD_BACKENDS[args.method]
+    if args.backend not in allowed:
+        parser.error(f"--method {args.method} needs --backend "
+                     f"{' or '.join(allowed)}, not {args.backend}")
+    backend, backend_note = make_backend(args.backend)
 
     episode = read_episode(args.episode, args.line)
     record = episode.record
@@ -97,14 +133,15 @@ def main(argv: list[str] | None = None) -> int:
     args.runs.mkdir(parents=True, exist_ok=True)
     done = triage(
         record, rules=rules, runs_root=args.runs, runner=runner,
-        config_id=args.config_id, mode=mode, backend=NullBackend(), history=history,
-        method=args.method, quarantine_policy=args.existing_quarantine,
+        config_id=args.config_id, mode=mode, backend=backend, history=history,
+        method=args.method, rerun_all=args.method == "rerun_all",
+        existing_quarantine=args.quarantined, quarantine_policy=args.existing_quarantine,
         order_override=order,
         extra={"input": {
             "episode_line": args.line, "execution_id": episode.execution_id,
             "extractor": episode.extractor, "redactor": episode.redactor,
             "replayed_from": args.replay.name if args.replay else None,
-            "backend": "NullBackend (no SIE backend configured)",
+            "backend": backend_note, "quarantined": args.quarantined,
         }},
     )
     counts: dict[str, dict[str, int]] = {}

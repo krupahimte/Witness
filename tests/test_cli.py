@@ -1,0 +1,117 @@
+"""The CLI's --method / --backend / --quarantined wiring, with MOCK runs."""
+
+import json
+from pathlib import Path
+
+import pytest
+from conftest import fake_runner, mock_record
+
+from witness import recipe
+from witness.cli import main
+from witness.sie.backend import NullBackend
+
+ROOT = Path(__file__).parents[1]
+
+
+def flaky(setting, n):  # MOCK: fails twice, then passes
+    return "failed" if n <= 2 else "passed"
+
+
+def failed_before_too(n):  # MOCK: same failure on the last good commit
+    return "failed"
+
+
+@pytest.fixture
+def saved(tmp_path, rules):
+    """A MOCK saved run dir to replay, and an episode file for the same record."""
+    first = recipe.triage(
+        mock_record(), rules=rules, runs_root=tmp_path / "saved",
+        runner=fake_runner(flaky, failed_before_too), config_id="MOCK",
+        mode="fresh", backend=NullBackend(),
+    )
+    episode = tmp_path / "episode.jsonl"
+    episode.write_text(json.dumps({
+        "record": mock_record().model_dump(mode="json"),
+        "execution_id": "0" * 64, "reported_identity": "MOCK",
+        "identity_source": "pytest_node_id", "failed_at_source": "testsuite_start",
+        "provenance": json.loads(
+            (ROOT / "fixtures/person_b/freezegun-C001-episode.jsonl")
+            .read_text(encoding="utf-8"))["provenance"],
+        "frames_omitted": 0, "log_truncated": False,
+    }) + "\n", encoding="utf-8")
+    return episode, first.run_dir
+
+
+def cli(tmp_path, saved, *extra):
+    episode, run_dir = saved
+    return main(["triage", "--episode", str(episode), "--runs", str(tmp_path / "cli"),
+                 "--config-id", "MOCK-cli", "--replay", str(run_dir),
+                 "--rules", str(ROOT / "rules.yaml"), *extra])
+
+
+def only_triage(tmp_path):
+    [run_dir] = (tmp_path / "cli").iterdir()
+    return json.loads((run_dir / "triage.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize(("method", "backend"), [
+    ("no_model_triage", "sie"),
+    ("no_model_triage", "recorded"),
+    ("sie_assisted", "none"),
+    ("rerun_all", "sie"),
+    ("rerun_all", "recorded"),
+])
+def test_invalid_method_backend_pair_stops_before_writing(
+        tmp_path, saved, capsys, method, backend):
+    with pytest.raises(SystemExit) as stopped:
+        cli(tmp_path, saved, "--method", method, "--backend", backend)
+    assert stopped.value.code == 2
+    assert f"--method {method} needs --backend" in capsys.readouterr().err
+    assert not (tmp_path / "cli").exists()
+
+
+def test_invalid_pair_with_default_backend(tmp_path, saved, capsys):
+    with pytest.raises(SystemExit):
+        cli(tmp_path, saved, "--method", "sie_assisted")
+    assert "needs --backend sie or recorded, not none" in capsys.readouterr().err
+    assert not (tmp_path / "cli").exists()
+
+
+@pytest.mark.parametrize("method", [None, "witness_triage"])
+def test_method_is_required_and_checked(tmp_path, saved, method):
+    with pytest.raises(SystemExit) as stopped:
+        cli(tmp_path, saved, *(["--method", method] if method else []))
+    assert stopped.value.code == 2
+    assert not (tmp_path / "cli").exists()
+
+
+def test_live_sie_without_a_key_stops_before_writing(tmp_path, saved, monkeypatch):
+    monkeypatch.delenv("SIE_API_KEY", raising=False)
+    with pytest.raises(SystemExit, match="SIE_API_KEY"):
+        cli(tmp_path, saved, "--method", "sie_assisted", "--backend", "sie")
+    assert not (tmp_path / "cli").exists()
+
+
+def test_rerun_all_records_its_semantics(tmp_path, saved, rules):
+    assert cli(tmp_path, saved, "--method", "rerun_all") == 0
+    details = only_triage(tmp_path)
+    assert details["method"] == "rerun_all" and details["rerun_all"] is True
+    assert details["method_semantics"] == recipe.METHOD_SEMANTICS["rerun_all"]
+    assert details["axis_order"] == list(rules.axis_order)
+    assert details["guess"] is None and details["retrieval"] is None
+
+
+def test_quarantined_flag_is_recorded(tmp_path, saved):
+    assert cli(tmp_path, saved, "--method", "no_model_triage", "--quarantined") == 0
+    details = only_triage(tmp_path)
+    assert details["existing_quarantine_evidence"] is True
+    assert details["input"]["quarantined"] is True
+    assert details["input"]["backend"].startswith("NullBackend")
+
+
+def test_sie_assisted_with_recorded_backend_runs(tmp_path, saved):
+    assert cli(tmp_path, saved, "--method", "sie_assisted", "--backend", "recorded") == 0
+    details = only_triage(tmp_path)
+    assert details["input"]["backend"].startswith("RecordedBackend")
+    assert details["existing_quarantine_evidence"] is False
+    assert details["method_semantics"] == recipe.METHOD_SEMANTICS["sie_assisted"]
