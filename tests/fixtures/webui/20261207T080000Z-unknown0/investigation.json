@@ -1,0 +1,47 @@
+{
+  "failure_id": "DEMO-case2-flake",
+  "order": [
+    "repeat",
+    "environment",
+    "isolation",
+    "shuffled_order",
+    "xdist"
+  ],
+  "rules": {
+    "rerun_budget": 20,
+    "stop_after_failures": 2,
+    "axis_order": [
+      "repeat",
+      "environment",
+      "isolation",
+      "shuffled_order",
+      "xdist"
+    ],
+    "axis_runs": {
+      "repeat": 6,
+      "environment": 3,
+      "isolation": 2,
+      "shuffled_order": 5,
+      "xdist": 4
+    },
+    "control_runs": 4,
+    "flake_control_runs": 6,
+    "quarantine_expiry_days": 14,
+    "attribution_max_commits": 50,
+    "allowlist": [],
+    "decide_threshold": null,
+    "models": {}
+  },
+  "run_ids": [
+    "ad06b43abbdc48018db711e3c43258e6",
+    "43594bcd5d7842498dbbfbb35a19f2f5",
+    "3517987a283342889edcdc4c3dc343a8",
+    "9d1073aabf3e428cb103c2d37716283b",
+    "0006e1c87e3b4e6babf5039a032ff303",
+    "adf4a0df632848518365ab256ffd5088",
+    "f59654eeca6f4c5dbaf96aec1cb0982a"
+  ],
+  "stop_reason": "enough_evidence",
+  "skipped_axes": [],
+  "control_note": null
+}

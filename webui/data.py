@@ -113,6 +113,14 @@ class Investigation:
     ended: str | None
     approvals: list[AuditEntry]
     prs: list[AuditEntry]
+    explanation_source: str | None = None   # "code" or "llm" (agent_report.json)
+    text_checks: list[AuditEntry] = field(default_factory=list)  # guard checks on model text
+    actions: list[AuditEntry] = field(default_factory=list)      # command checks (allowlist, guard)
+
+    @property
+    def command_check(self) -> bool:
+        """A `witness.agent propose` folder: one checked command, no investigation."""
+        return bool(self.actions) and all(x.kind == "action" for x in self.audit)
 
     @property
     def red(self) -> list[Run]:
@@ -158,8 +166,11 @@ def read_runs(path: Path) -> Ledger:
     return Ledger(rows, damaged, bool(rest.strip()))
 
 
+WEB_LOG = "web-actions"  # the web UI's own audit log folder, not an investigation
+
+
 def is_run_folder(path: Path) -> bool:
-    return path.is_dir() and (
+    return path.is_dir() and path.name != WEB_LOG and (
         (path / "audit.jsonl").exists() or (path / "run_results.jsonl").exists()
     )
 
@@ -294,7 +305,7 @@ def load(folder: Path) -> Investigation:
             r.evidence = r.run_id in evidence
         missing_runs = sorted(evidence - {r.run_id for r in runs})
 
-    if summary or end:
+    if summary or end or (audit and all(x.kind == "action" for x in audit)):
         status = "finished"
     elif audit and audit[-1].kind not in CLOSING:
         status = "running"
@@ -351,6 +362,9 @@ def load(folder: Path) -> Investigation:
         ended=end.time if end else None,
         approvals=[e for e in audit if e.kind == "human_approval"],
         prs=[e for e in audit if e.kind == "pr_created"],
+        explanation_source=(report or {}).get("explanation_source"),
+        text_checks=[e for e in audit if e.kind == "text"],
+        actions=[e for e in audit if e.kind == "action"],
     )
     if verdict:
         inv.rule = deciding_rule(verdict, inv)

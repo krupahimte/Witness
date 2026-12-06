@@ -273,6 +273,7 @@ def verdict_block(inv: Investigation) -> str:
   <ul class="conds">{conds}</ul>
   {ev_link}
   {models}
+  {explanation_line(inv)}
   {owner(inv)}
 </aside>"""
 
@@ -287,6 +288,21 @@ def model_line(inv: Investigation) -> str:
   <dt>Proposed by models</dt>
   <dd>Decide route: <b>{decide}</b>. Axis order from <b>{e(order)}</b>{reason}. Proposals change the order of the reruns, never the verdict.</dd>
 </dl>"""
+
+
+def explanation_line(inv: Investigation) -> str:
+    """Who wrote the words in the proposal or escalation. Never who decided the verdict."""
+    src = inv.explanation_source
+    if src == "code":
+        who = "Written by code from the evidence; no model wrote it."
+    elif src == "llm":
+        passed = [t for t in inv.text_checks if t.allowed]
+        guard = (f"It passed the guard check ({e(passed[-1].details.get('guard', {}).get('model') or 'guard model')})."
+                 if passed else "No passed guard check is in the audit log.")
+        who = f"Written by the agent model, then checked before use. {guard}"
+    else:
+        return ""
+    return f'<p class="expl"><b>Explanation</b> {who}</p>'
 
 
 def owner(inv: Investigation) -> str:
@@ -318,7 +334,7 @@ def owner(inv: Investigation) -> str:
 </div>"""
 
 
-def suspects_col(inv: Investigation) -> str:
+def suspects_col(inv: Investigation, repo_known: bool = False) -> str:
     s = inv.suspects
     if not s:
         if inv.verdict and inv.verdict["verdict"] == "regression":
@@ -331,12 +347,19 @@ def suspects_col(inv: Investigation) -> str:
         return f'<section class="col" aria-labelledby="sh"><h2 id="sh">Suspect commits</h2>{body}</section>'
     cands = {c["commit"]: c for c in s.get("candidates", [])}
     rows = []
+    top = max((x["score"] for x in s.get("suspects", [])), default=0) or 1
     for n, sus in enumerate(s.get("suspects", []), 1):
         c = cands.get(sus["commit"], {})
+        width = max(4, round(100 * sus["score"] / top))
+        bar = f'<span class="bar" aria-hidden="true"><i class="w{width // 4 * 4}"></i></span>'
+        if repo_known:
+            diff = f'<a class="diff" href="diff/{e(sus["commit"])}">Diff</a>'
+        else:
+            diff = f'<span class="diff off" title="The repo checkout is not known to this server">git show {e(short(sus["commit"]))}</span>'
         what = ", ".join(c.get("symbols") or []) or ", ".join(c.get("files") or []) or sus["symbol"]
         kind = "function" if c.get("symbols") else "file only"
-        rows.append(f"""<li><span class="n">{n}</span><code>{e(short(sus['commit']))}</code><span class="s">{sus['score']:.1f}</span>
-          <small>{f"“{e(c.get('subject'))}” · " if c.get('subject') else ""}changed <code>{e(what)}</code> ({kind})</small></li>""")
+        rows.append(f"""<li><span class="n">{n}</span><code>{e(short(sus['commit']))}</code><span class="s">{sus['score']:.1f}</span>{bar}
+          <small>{f"“{e(c.get('subject'))}” · " if c.get('subject') else ""}changed <code>{e(what)}</code> ({kind}) · {diff}</small></li>""")
     method = {"coverage": "by coverage", "stack_fallback": "by stack trace", "none": "not ranked"}.get(s.get("method"), s.get("method"))
     body = f'<ol class="sus">{"".join(rows)}</ol>' if rows else f'<p class="empty">{e(s.get("note"))}</p>'
     return f"""
@@ -374,6 +397,18 @@ def recipe_col(inv: Investigation) -> str:
 </section>"""
 
 
+def actor_name(x) -> str:
+    return "person (web)" if x.actor == "human" and x.details.get("via") == "web" else x.actor
+
+
+def audit_item(x) -> str:
+    denied = x.allowed is False
+    tag = '<span class="denied-tag">denied</span>' if denied else ""
+    return (f'<li class="a-{e(x.actor)}{" denied" if denied else ""}"><code>{x.seq}</code>'
+            f'<time datetime="{e(x.time)}">{e(clock(x.time))}</time>'
+            f'<span><b class="actor">{e(actor_name(x))}</b> {tag}{e(x.summary)}</span></li>')
+
+
 def audit_col(inv: Investigation) -> str:
     if inv.audit_problems:
         status = (f'<span class="chain bad">{icon("no")}chain broken</span>')
@@ -387,15 +422,13 @@ def audit_col(inv: Investigation) -> str:
         status = f'<span class="chain open">{icon("ok")}chain intact · still open</span>'
         extra = ('<p class="note">No closing entry yet. Lines cut from the very end would not show '
                  "in the chain, so this is only complete once it closes.</p>" if inv.status != "running" else "")
-    items = "".join(
-        f'<li class="a-{e(x.actor)}"><code>{x.seq}</code><time datetime="{e(x.time)}">{e(clock(x.time))}</time>'
-        f'<span><b class="actor">{e(x.actor)}</b> {e(x.summary)}</span></li>' for x in inv.audit)
+    items = "".join(audit_item(x) for x in inv.audit)
     return f"""
 <section class="col" aria-labelledby="ah" id="live-audit">
   <h2 id="ah">Audit log {status}</h2>
   {extra}
   <ol class="audit">{items}</ol>
-  <p class="note">{len(inv.audit)} entries, hash-chained. Who did what: <b>witness</b>, <b>agent</b> or <b>human</b>.</p>
+  <p class="note">{len(inv.audit)} entries, hash-chained. Who did what: <b>witness</b>, <b>agent</b> or a person (<b>human</b>, or <b>person (web)</b> from this UI). Denied actions are marked in red.</p>
 </section>"""
 
 
@@ -437,12 +470,24 @@ def ledger(inv: Investigation) -> str:
 </section>"""
 
 
+NAV = [("/", "Investigations"), ("/quarantines", "Quarantines"), ("/start", "Start an investigation"),
+       ("/demo", "Demo"), ("/allowlist", "Allowlist check")]
+
+
+def nav(current: str = "") -> str:
+    """The rail's page links. `current` is the path of the page being shown."""
+    on = ' class="on" aria-current="page"'
+    items = "".join(f'<li><a href="{href}"{on if href == current else ""}>{e(label)}</a></li>'
+                    for href, label in NAV)
+    return f'<ul class="pages">{items}</ul>'
+
+
 def rail(inv: Investigation, others: list[tuple[str, str, str | None]]) -> str:
     items = []
     for folder, test, verdict in others:
         cur = ' aria-current="page" class="on"' if folder == inv.folder else ""
         name = (test or folder).split("::")[-1]
-        tag = VERDICT_WORD.get(verdict, {"running": "Running"}.get(verdict, "No verdict"))
+        tag = VERDICT_WORD.get(verdict, {"running": "Running", "check": "Check"}.get(verdict, "No verdict"))
         items.append(f'<li><a href="/investigation/{quote(folder)}/"{cur}><span class="t">{e(name)}</span>'
                      f'<span class="vt vt-{e(verdict or "none")}">{e(tag)}</span></a></li>')
     syn = ('<p class="syn"><b>Synthetic demo data</b>Built by <code>demo/make_demo.py</code>. Not a real project.</p>'
@@ -450,6 +495,7 @@ def rail(inv: Investigation, others: list[tuple[str, str, str | None]]) -> str:
     return f"""
 <nav class="rail" aria-label="Investigations">
   <a class="mark" href="/">Witness</a>
+  {nav()}
   <h2 class="rh">Investigations <span>{len(others)}</span></h2>
   <ul>{''.join(items)}</ul>
   {syn}
@@ -464,14 +510,60 @@ def status_line(inv: Investigation) -> str:
     return '<span class="st warn"><b>Incomplete</b> · no closing entry</span>'
 
 
-def render(inv: Investigation, others: list[tuple[str, str, str | None]]) -> str:
+def repo_meta(inv: Investigation, orig: str) -> str:
+    if inv.command_check:
+        return "<span>No test was run: this folder records one checked command</span>"
+    return (f"<span>Repo <b>{e(inv.repo or 'not recorded')}</b></span>"
+            f"<span>Failing <code>{e(short(inv.commit))}</code></span>"
+            f"<span>Last good <code>{e(short(inv.last_green)) or 'none'}</code></span>{orig}")
+
+
+def check_panel(inv: Investigation) -> str:
+    """A `witness.agent propose` folder: one command, checked by both layers, never run."""
+    rows = []
+    for x in inv.actions:
+        d = x.details
+        allow = d.get("allowlist") or {}
+        guard = d.get("guard")
+        argv = d.get("argv") or []
+        layer = {"hard_deny": "Hard deny (written in code)", "allow_rule": f"Allow rule {allow.get('rule')}",
+                 "default_deny": "Denied by default: no allow rule matches"}.get(allow.get("layer"), allow.get("layer") or "")
+        if guard:
+            g = f"{e(guard.get('reason'))}"
+        elif allow.get("allowed") is False:
+            g = "Not asked: the allowlist refused the command first, so no model saw it."
+        else:
+            g = "Not recorded."
+        word = "Allowed" if x.allowed else "Denied"
+        after = ("It waits for a person's approval and was not run." if x.allowed
+                 else "Nothing ran.")
+        rows.append(f"""
+<div class="check {'ok' if x.allowed else 'no'}">
+  <p class="cw">{word}</p>
+  <pre class="argv">{e(' '.join(argv))}</pre>
+  <dl>
+    <dt>Purpose</dt><dd>{e(d.get('purpose'))}</dd>
+    <dt>Layer 1 · allowlist</dt><dd>{e(layer)}{': ' + e(allow.get('reason')) if allow.get('reason') else ''}</dd>
+    <dt>Layer 2 · guard model</dt><dd>{g}</dd>
+  </dl>
+  <p class="after">{after}</p>
+</div>""")
+    return f"""
+<section class="board" aria-labelledby="bh">
+  <h2 id="bh">Command check <small>an agent asked to run a command · <code>witness.agent propose</code></small></h2>
+  {''.join(rows)}
+  <p class="note">The allowlist runs first and needs no model. Only a command it allows is shown to the guard model, and even then a person must approve it.</p>
+</section>"""
+
+
+def render(inv: Investigation, others: list[tuple[str, str, str | None]], repo_known: bool = False) -> str:
     orig = ""
     if inv.original_type:
         loc = f' at <code>{e(inv.original_location)}</code>' if inv.original_location else ""
         orig = f'<span>Original failure <b>{e(inv.original_type)}</b>{loc}</span>'
     live = ' data-live="4000"' if inv.status == "running" else ""
     syn = '<span class="syntag">Synthetic</span>' if inv.synthetic else ""
-    title = inv.test_id or inv.folder
+    title = inv.test_id or ("Command check" if inv.command_check else inv.folder)
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -492,14 +584,21 @@ def render(inv: Investigation, others: list[tuple[str, str, str | None]]) -> str
     <h1><code>{e(title)}</code></h1>
     <div class="meta" id="live-meta">
       {syn}
-      <span>Repo <b>{e(inv.repo or 'not recorded')}</b></span>
-      <span>Failing <code>{e(short(inv.commit))}</code></span>
-      <span>Last good <code>{e(short(inv.last_green)) or 'none'}</code></span>
-      {orig}
+      {repo_meta(inv, orig)}
       {status_line(inv)}
     </div>
   </header>
 
+  {check_panel(inv) + '<div class="lower one">' + audit_col(inv) + '</div>' if inv.command_check else main_body(inv, repo_known)}
+  <footer class="foot">Run folder <code>{e(inv.folder)}</code>. Read-only: this page changes nothing.</footer>
+</main>
+</div>
+</body>
+</html>"""
+
+
+def main_body(inv: Investigation, repo_known: bool) -> str:
+    return f"""
   <div class="hero">
     <section class="board" aria-labelledby="bh" id="live-board">
       <h2 id="bh">Evidence by axis <small>{len(inv.runs)} run{'s' if len(inv.runs) != 1 else ''} saved · select a mark to open its run</small></h2>
@@ -514,14 +613,9 @@ def render(inv: Investigation, others: list[tuple[str, str, str | None]]) -> str
   </div>
 
   <div class="lower">
-    {suspects_col(inv)}
+    {suspects_col(inv, repo_known)}
     {recipe_col(inv)}
     {audit_col(inv)}
   </div>
 
-  {ledger(inv)}
-  <footer class="foot">Run folder <code>{e(inv.folder)}</code>. Read-only: this page changes nothing.</footer>
-</main>
-</div>
-</body>
-</html>"""
+  {ledger(inv)}"""

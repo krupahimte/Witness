@@ -1,0 +1,2 @@
+# Saved run folders: keep their bytes exactly as written (the audit log is hash-chained).
+* -text

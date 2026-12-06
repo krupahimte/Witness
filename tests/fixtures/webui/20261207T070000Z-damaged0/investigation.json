@@ -1,0 +1,52 @@
+{
+  "failure_id": "DEMO-case1-regression",
+  "order": [
+    "repeat",
+    "environment",
+    "isolation",
+    "shuffled_order",
+    "xdist"
+  ],
+  "rules": {
+    "rerun_budget": 20,
+    "stop_after_failures": 2,
+    "axis_order": [
+      "repeat",
+      "environment",
+      "isolation",
+      "shuffled_order",
+      "xdist"
+    ],
+    "axis_runs": {
+      "repeat": 6,
+      "environment": 3,
+      "isolation": 2,
+      "shuffled_order": 5,
+      "xdist": 4
+    },
+    "control_runs": 4,
+    "flake_control_runs": 6,
+    "quarantine_expiry_days": 14,
+    "attribution_max_commits": 50,
+    "allowlist": [],
+    "decide_threshold": null,
+    "models": {}
+  },
+  "run_ids": [
+    "06820e36f5754cfe9b4a03f2c0baed8d",
+    "e866cc815e3e4a0b9a07b04487274357",
+    "913f34387ddc4cd0b34bfdfdcfa7037c",
+    "6047f1783298412683b04108b1fabbd4",
+    "f8c392bd99a2477cb6ecb3299da9440a",
+    "ea9128eef35249b6aafadd959d9f0675",
+    "53df9c9fce16440d90ec2616ac71c4e4",
+    "5336c614518243689e14021c6cc896c6",
+    "c2b4efc88b9e4df980cdc0c5913269d5",
+    "f7c7c66c7dab4870bb4656135122eab3",
+    "f91e74bc12b14a78b02f3445096c50ba",
+    "f1be7298a0a8407b845a7fd5126aa2f4"
+  ],
+  "stop_reason": "enough_evidence",
+  "skipped_axes": [],
+  "control_note": null
+}

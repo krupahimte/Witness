@@ -1,0 +1,36 @@
+{
+  "failure_id": "DEMO-case2-flake",
+  "test_id": "tests/test_cache.py::test_cache_is_warm",
+  "route": "investigated",
+  "verdict": {
+    "failure_id": "DEMO-case2-flake",
+    "verdict": "flake",
+    "evidence": [
+      "ad06b43abbdc48018db711e3c43258e6",
+      "43594bcd5d7842498dbbfbb35a19f2f5",
+      "9d1073aabf3e428cb103c2d37716283b",
+      "3517987a283342889edcdc4c3dc343a8",
+      "0006e1c87e3b4e6babf5039a032ff303",
+      "f59654eeca6f4c5dbaf96aec1cb0982a"
+    ],
+    "pass_count": 3,
+    "fail_count": 2,
+    "missing_evidence": null,
+    "suspects": null,
+    "action": "quarantine_pr"
+  },
+  "order": [
+    "repeat",
+    "environment",
+    "isolation",
+    "shuffled_order",
+    "xdist"
+  ],
+  "order_source": "rules",
+  "explanation_source": "code",
+  "outcome": "quarantine_proposal",
+  "document": "proposal.md",
+  "expires": "2026-12-20",
+  "needs_approval": true,
+  "summary": "proposed quarantine of tests/test_cache.py::test_cache_is_warm until 2026-12-20 (waiting for a person's approval)"
+}

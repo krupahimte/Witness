@@ -1,0 +1,176 @@
+{
+  "failure_id": "DEMO-case1-regression",
+  "repo": "witness-demo/synthetic",
+  "test_id": "tests/test_shop.py::test_total",
+  "commit": "50cc3857792dc2cf5ce0603cdd36017f97e26cad",
+  "last_green_commit": "cf3d711f036b719aa2a0a56d13d8bb290412abf0",
+  "verdict": {
+    "failure_id": "DEMO-case1-regression",
+    "verdict": "regression",
+    "evidence": [
+      "06820e36f5754cfe9b4a03f2c0baed8d",
+      "e866cc815e3e4a0b9a07b04487274357",
+      "913f34387ddc4cd0b34bfdfdcfa7037c",
+      "6047f1783298412683b04108b1fabbd4",
+      "f8c392bd99a2477cb6ecb3299da9440a",
+      "ea9128eef35249b6aafadd959d9f0675",
+      "f91e74bc12b14a78b02f3445096c50ba",
+      "f1be7298a0a8407b845a7fd5126aa2f4",
+      "53df9c9fce16440d90ec2616ac71c4e4",
+      "5336c614518243689e14021c6cc896c6",
+      "c2b4efc88b9e4df980cdc0c5913269d5",
+      "f7c7c66c7dab4870bb4656135122eab3"
+    ],
+    "pass_count": 0,
+    "fail_count": 8,
+    "missing_evidence": null,
+    "suspects": null,
+    "action": "attribute"
+  },
+  "original_type": "AssertionError",
+  "original_location": "tests/test_shop.py:5",
+  "control_note": null,
+  "steps": [
+    {
+      "commit": "50cc3857792dc2cf5ce0603cdd36017f97e26cad",
+      "axis": "repeat",
+      "env": {
+        "PYTHONPATH": ".:src"
+      },
+      "argv": [
+        "-m",
+        "pytest",
+        "-o",
+        "addopts=",
+        "-p",
+        "no:rerunfailures",
+        "-p",
+        "no:flaky",
+        "-p",
+        "no:cacheprovider",
+        "--rootdir=.",
+        "-p",
+        "no:randomly",
+        "tests/test_shop.py::test_total"
+      ],
+      "command": "PYTHONPATH=.:src python -m pytest -o addopts= -p no:rerunfailures -p no:flaky -p no:cacheprovider --rootdir=. -p no:randomly tests/test_shop.py::test_total",
+      "exact": true,
+      "outcomes": {
+        "failed (matching)": 6
+      },
+      "run_ids": [
+        "06820e36f5754cfe9b4a03f2c0baed8d",
+        "e866cc815e3e4a0b9a07b04487274357",
+        "913f34387ddc4cd0b34bfdfdcfa7037c",
+        "6047f1783298412683b04108b1fabbd4",
+        "f8c392bd99a2477cb6ecb3299da9440a",
+        "ea9128eef35249b6aafadd959d9f0675"
+      ]
+    },
+    {
+      "commit": "cf3d711f036b719aa2a0a56d13d8bb290412abf0",
+      "axis": "repeat",
+      "env": {
+        "PYTHONPATH": ".:src"
+      },
+      "argv": [
+        "-m",
+        "pytest",
+        "-o",
+        "addopts=",
+        "-p",
+        "no:rerunfailures",
+        "-p",
+        "no:flaky",
+        "-p",
+        "no:cacheprovider",
+        "--rootdir=.",
+        "-p",
+        "no:randomly",
+        "tests/test_shop.py::test_total"
+      ],
+      "command": "PYTHONPATH=.:src python -m pytest -o addopts= -p no:rerunfailures -p no:flaky -p no:cacheprovider --rootdir=. -p no:randomly tests/test_shop.py::test_total",
+      "exact": true,
+      "outcomes": {
+        "passed": 4
+      },
+      "run_ids": [
+        "53df9c9fce16440d90ec2616ac71c4e4",
+        "5336c614518243689e14021c6cc896c6",
+        "c2b4efc88b9e4df980cdc0c5913269d5",
+        "f7c7c66c7dab4870bb4656135122eab3"
+      ]
+    },
+    {
+      "commit": "50cc3857792dc2cf5ce0603cdd36017f97e26cad",
+      "axis": "isolation",
+      "env": {
+        "PYTHONPATH": ".:src"
+      },
+      "argv": [
+        "-m",
+        "pytest",
+        "-o",
+        "addopts=",
+        "-p",
+        "no:rerunfailures",
+        "-p",
+        "no:flaky",
+        "-p",
+        "no:cacheprovider",
+        "--rootdir=.",
+        "-p",
+        "no:randomly",
+        "tests/test_shop.py::test_total"
+      ],
+      "command": "PYTHONPATH=.:src python -m pytest -o addopts= -p no:rerunfailures -p no:flaky -p no:cacheprovider --rootdir=. -p no:randomly tests/test_shop.py::test_total",
+      "exact": true,
+      "outcomes": {
+        "failed (matching)": 2
+      },
+      "run_ids": [
+        "f91e74bc12b14a78b02f3445096c50ba",
+        "f1be7298a0a8407b845a7fd5126aa2f4"
+      ]
+    }
+  ],
+  "counts": [
+    {
+      "commit": "50cc3857792dc2cf5ce0603cdd36017f97e26cad",
+      "axis": "repeat",
+      "passed": 0,
+      "matching": 6,
+      "different": 0,
+      "unclear": 0,
+      "skipped": 0,
+      "error": 0,
+      "timeout": 0
+    },
+    {
+      "commit": "cf3d711f036b719aa2a0a56d13d8bb290412abf0",
+      "axis": "repeat",
+      "passed": 4,
+      "matching": 0,
+      "different": 0,
+      "unclear": 0,
+      "skipped": 0,
+      "error": 0,
+      "timeout": 0
+    },
+    {
+      "commit": "50cc3857792dc2cf5ce0603cdd36017f97e26cad",
+      "axis": "isolation",
+      "passed": 0,
+      "matching": 2,
+      "different": 0,
+      "unclear": 0,
+      "skipped": 0,
+      "error": 0,
+      "timeout": 0
+    }
+  ],
+  "notes": [
+    "Run each command with the target repo's own Python environment.",
+    "Witness never runs this text; it is for people to check its claim."
+  ]
+}

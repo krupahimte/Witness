@@ -370,6 +370,25 @@ marker or renews it with fresh evidence.
 | **Tested live** | SIE `pii-redact` and `GLiNER2.5-Decide`; the agent LLM and Qwen3Guard on one triage; a real flaky Freezegun test; 2 constructed regressions |
 | **Next** | Live GLiClass/embedding/reranker runs, a real infra demo case, larger evaluation |
 
+## Web UI
+
+A local web UI shows the run folders and can start the same CLI commands:
+
+```
+uv run python -m webui --runs runs/ [--demo demo-out] [--records fixtures]
+```
+
+- **Read:** a list of investigations (filter by verdict), each investigation's
+  evidence grid, verdict and deciding rule, suspect commits with diffs, recipe and
+  audit log, and every proposed quarantine with its expiry.
+- **Act:** start an investigation (models off by default), build and run the demo
+  cases, and check a command against the allowlist (layer 1 only; nothing runs).
+- **Safety:** it listens on 127.0.0.1 only, refuses other host names, and every
+  action needs a token made when the server starts. Each action is written to
+  `runs/web-actions/audit.jsonl` as `person (web)` before it starts. The SIE key
+  stays on the server. Approving a quarantine and opening a pull request stay in
+  `python -m witness.pr`.
+
 ## Later
 
 Deliberately out of scope for now:
@@ -377,7 +396,6 @@ Deliberately out of scope for now:
 - Several repositories in one run
 - Autonomous fixing of the flaky test (Witness proves and proposes; it does not fix)
 - Running the reruns on Kubernetes
-- A web UI
 
 ## Known limits
 

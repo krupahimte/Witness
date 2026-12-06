@@ -1,0 +1,61 @@
+{
+  "method": "coverage",
+  "window": [
+    "50cc3857792dc2cf5ce0603cdd36017f97e26cad",
+    "e38881359d78201fe18c3d74ca12317973618cd2",
+    "cc00bc2ca5ba4db6aeeee14e922063506c487324",
+    "b5267bcf3cb01a98c6fa8c1a3cb531e6040c7341"
+  ],
+  "suspects": [
+    {
+      "commit": "e38881359d78201fe18c3d74ca12317973618cd2",
+      "symbol": "shop.py::total",
+      "score": 1.0
+    },
+    {
+      "commit": "50cc3857792dc2cf5ce0603cdd36017f97e26cad",
+      "symbol": "shop.py",
+      "score": 0.3
+    },
+    {
+      "commit": "cc00bc2ca5ba4db6aeeee14e922063506c487324",
+      "symbol": "shop.py",
+      "score": 0.3
+    }
+  ],
+  "candidates": [
+    {
+      "commit": "e38881359d78201fe18c3d74ca12317973618cd2",
+      "subject": "change total",
+      "score": 1.0,
+      "symbols": [
+        "shop.py::total"
+      ],
+      "files": [],
+      "in_stack": []
+    },
+    {
+      "commit": "50cc3857792dc2cf5ce0603cdd36017f97e26cad",
+      "subject": "add tax above total",
+      "score": 0.3,
+      "symbols": [],
+      "files": [
+        "shop.py"
+      ],
+      "in_stack": []
+    },
+    {
+      "commit": "cc00bc2ca5ba4db6aeeee14e922063506c487324",
+      "subject": "tweak unrelated",
+      "score": 0.3,
+      "symbols": [],
+      "files": [
+        "shop.py"
+      ],
+      "in_stack": []
+    }
+  ],
+  "note": "4 commit(s) in the window; ranked by what the test ran",
+  "reranked": false,
+  "extra_runs": 1
+}

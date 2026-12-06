@@ -3,17 +3,20 @@
 from urllib.parse import quote
 
 from webui.data import Investigation
-from webui.page import SYMBOLS, VERDICT_WORD, day, e, icon
+from webui.page import VERDICT_WORD, day, e, icon
+from webui.shell import shell
 
 # Filter keys, in the order the tabs show them. The four verdicts always show,
 # even at zero, so an empty "Flake" tab reads as "none yet", not as a missing feature.
 FILTERS = [("all", "All"), ("flake", "Flake"), ("regression", "Regression"),
            ("infra", "Infra"), ("unknown", "Unknown"), ("running", "Running"),
-           ("none", "No verdict")]
+           ("check", "Command checks"), ("none", "No verdict")]
 OUTCOME_TEXT = {"quarantine_proposal": "Quarantine proposal", "escalation": "Escalation"}
 
 
 def verdict_key(inv: Investigation) -> str:
+    if inv.command_check:
+        return "check"
     if inv.verdict:
         return inv.verdict["verdict"]
     return "running" if inv.status == "running" else "none"
@@ -25,6 +28,8 @@ def waiting(inv: Investigation) -> bool:
 
 def approval(inv: Investigation) -> str:
     """Who owns the next step, in words. Approval itself happens only in the CLI."""
+    if inv.command_check:
+        return '<span class="ap quiet">Nothing ran</span>'
     if inv.prs:
         return '<span class="ap done">Pull request opened after approval</span>'
     if inv.approvals:
@@ -39,6 +44,10 @@ def approval(inv: Investigation) -> str:
 
 
 def outcome(inv: Investigation) -> str:
+    if inv.command_check:
+        last = inv.actions[-1]
+        return e(("Allowed, not run: " if last.allowed else "Denied: ")
+                 + last.summary.split(" - ", 1)[-1])
     if inv.outcome:
         text = OUTCOME_TEXT.get(inv.outcome, inv.outcome)
         if inv.outcome == "quarantine_proposal" and not inv.prs:
@@ -68,6 +77,10 @@ def flags(inv: Investigation) -> str:
 
 def verdict_cell(inv: Investigation) -> str:
     key = verdict_key(inv)
+    if key == "check":
+        denied = not inv.actions[-1].allowed
+        return (f'<span class="lv lv-check">Command check</span>'
+                f'<small class="{"denied" if denied else ""}">{"denied" if denied else "allowed"}</small>')
     if key == "running":
         return '<span class="lv lv-running"><span class="pulse"></span>Running</span>'
     if key == "none":
@@ -78,7 +91,7 @@ def verdict_cell(inv: Investigation) -> str:
 
 def row(inv: Investigation) -> str:
     href = f"/investigation/{quote(inv.folder)}/"
-    test = inv.test_id or inv.folder
+    test = inv.test_id or (" ".join(inv.actions[-1].details.get("argv") or []) if inv.command_check else "") or inv.folder
     name = test.split("::")[-1]
     where = test[: -len(name)].rstrip(":") if name != test else ""
     syn = '<span class="syntag">Synthetic</span>' if inv.synthetic else ""
@@ -103,7 +116,7 @@ def tabs(counts: dict[str, int], active: str) -> str:
     items = []
     for key, label in FILTERS:
         n = counts.get(key, 0)
-        if key in ("running", "none") and not n and active != key:
+        if key in ("running", "check", "none") and not n and active != key:
             continue  # only shown when such folders exist
         cur = ' aria-current="page"' if key == active else ""
         href = "/" if key == "all" else f"/?verdict={key}"
@@ -136,27 +149,7 @@ def render_list(invs: list[Investigation], active: str, root: str) -> str:
 
     wait_note = (f'<span class="ap wait">{waiting_n} waiting for a person</span>' if waiting_n
                  else '<span>Nothing is waiting for a person</span>')
-    syn = ('<p class="syn"><b>Synthetic demo data</b>Rows marked Synthetic were built by '
-           '<code>demo/make_demo.py</code>. Not a real project.</p>' if any_syn else "")
-    return f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Investigations · Witness</title>
-<link rel="stylesheet" href="/static/app.css">
-<script src="/static/app.js" defer></script>
-</head>
-<body{live}>
-{SYMBOLS}
-<a class="skip" href="#main">Skip to the list</a>
-<div class="shell">
-<nav class="rail" aria-label="Witness">
-  <a class="mark" href="/">Witness</a>
-  <ul><li><a href="/" class="on" aria-current="page"><span class="t">All investigations</span><span class="vt">{len(invs)}</span></a></li></ul>
-  {syn}
-</nav>
-<main id="main">
+    return shell("Investigations", "/", f"""
   <header class="head">
     <h1>Investigations</h1>
     <div class="meta" id="live-meta">
@@ -170,8 +163,5 @@ def render_list(invs: list[Investigation], active: str, root: str) -> str:
     {body}
     <p class="note">Verdicts are issued by the harness's rules, never by a model. Approving happens in the CLI (<code>python -m witness.pr</code>), never on this page.</p>
   </section>
-  <footer class="foot">Read-only: this page changes nothing.</footer>
-</main>
-</div>
-</body>
-</html>"""
+  <footer class="foot">This page only reads the run folders. Actions are on their own pages and are logged.</footer>""",
+                 live=bool(live), synthetic=any_syn, skip="Skip to the list")

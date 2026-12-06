@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Delegated (2026-12-06): the user left the choice to Claude. Choice: a Python-served web UI in `webui/`, beside the existing `witness/` package, run with `uv run python -m webui --runs runs/`. It uses only the standard library (`http.server`, server-rendered HTML, a little client-side JS, self-hosted fonts), so it adds no dependency and needs no lock change; FastAPI was the first idea and was dropped for that reason (2026-12-07). Why Python: the whole product is Python 3.11+ with pydantic schemas, the evidence lives on disk under `runs/`, and a hackathon timeline favours one language and no Node toolchain. The CLI remains the source of truth; the web UI only reads run folders.
+Delegated (2026-12-06): the user left the choice to Claude. Choice: a Python-served web UI in `webui/`, beside the existing `witness/` package, run with `uv run python -m webui --runs runs/`. It uses only the standard library (`http.server`, server-rendered HTML, a little client-side JS, self-hosted fonts), so it adds no dependency and needs no lock change; FastAPI was the first idea and was dropped for that reason (2026-12-07). Why Python: the whole product is Python 3.11+ with pydantic schemas, the evidence lives on disk under `runs/`, and a hackathon timeline favours one language and no Node toolchain. The CLI remains the source of truth. The web UI reads run folders and, since 2026-12-07, can start the same CLI commands (an investigation, the demo build and cases) behind a per-start token, logging each as `person (web)`; approving and publishing stay CLI-only (D95).
 
 ## Users
 
