@@ -5,7 +5,7 @@
   sie_assisted     --backend sie (live) or recorded
   rerun_all        --backend none; no infra shortcut, no models, rules.axis_order
 --backend sie also needs SIE_API_KEY, sie_sdk, --sie-max-credits N and
---sie-max-credits-per-call M. A wrong pair or a missing one stops before any
+--sie-max-credits-per-request M. A wrong pair or a missing one stops before any
 file is written.
 """
 
@@ -76,7 +76,7 @@ def build_parser() -> argparse.ArgumentParser:
                      help="model backend; must match --method")
     run.add_argument("--sie-max-credits", type=float,
                      help="credit cap for this run; required with --backend sie")
-    run.add_argument("--sie-max-credits-per-call", type=float,
+    run.add_argument("--sie-max-credits-per-request", type=float,
                      help="most credits one metered SIE request may cost (decide "
                           "sends one per text); required with --backend sie")
     run.add_argument("--quarantined", action="store_true",
@@ -123,16 +123,16 @@ def main(argv: list[str] | None = None) -> int:
     if args.backend not in allowed:
         parser.error(f"--method {args.method} needs --backend "
                      f"{' or '.join(allowed)}, not {args.backend}")
-    caps = (args.sie_max_credits, args.sie_max_credits_per_call)
+    caps = (args.sie_max_credits, args.sie_max_credits_per_request)
     if args.backend == "sie" and None in caps:
-        parser.error("--backend sie needs --sie-max-credits and --sie-max-credits-per-call")
+        parser.error("--backend sie needs --sie-max-credits and --sie-max-credits-per-request")
     if args.backend != "sie" and caps != (None, None):
-        parser.error("--sie-max-credits and --sie-max-credits-per-call are only "
+        parser.error("--sie-max-credits and --sie-max-credits-per-request are only "
                      "used with --backend sie")
     try:
         backend, provenance = make_backend(
             args.backend, max_credits=args.sie_max_credits,
-            max_credits_per_request=args.sie_max_credits_per_call)
+            max_credits_per_request=args.sie_max_credits_per_request)
     except BackendError as error:
         parser.error(str(error))
 

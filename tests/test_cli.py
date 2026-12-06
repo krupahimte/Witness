@@ -90,7 +90,7 @@ SIE = ("--method", "sie_assisted", "--backend", "sie")
 
 
 @pytest.mark.parametrize("caps", [
-    (), ("--sie-max-credits", "5"), ("--sie-max-credits-per-call", "2"),
+    (), ("--sie-max-credits", "5"), ("--sie-max-credits-per-request", "2"),
 ])
 def test_live_sie_without_both_caps_is_refused(tmp_path, saved, monkeypatch, capsys, caps):
     monkeypatch.setenv("SIE_API_KEY", "MOCK-not-a-key")
@@ -98,14 +98,14 @@ def test_live_sie_without_both_caps_is_refused(tmp_path, saved, monkeypatch, cap
     with pytest.raises(SystemExit) as stopped:
         cli(tmp_path, saved, *SIE, *caps)
     assert stopped.value.code == 2
-    assert "needs --sie-max-credits and --sie-max-credits-per-call" in capsys.readouterr().err
+    assert "needs --sie-max-credits and --sie-max-credits-per-request" in capsys.readouterr().err
     assert not (tmp_path / "cli").exists()
 
 
 def test_live_sie_without_a_key_stops_before_writing(tmp_path, saved, monkeypatch, capsys):
     monkeypatch.delenv("SIE_API_KEY", raising=False)
     with pytest.raises(SystemExit):
-        cli(tmp_path, saved, *SIE, "--sie-max-credits", "5", "--sie-max-credits-per-call", "2")
+        cli(tmp_path, saved, *SIE, "--sie-max-credits", "5", "--sie-max-credits-per-request", "2")
     assert "SIE_API_KEY" in capsys.readouterr().err
     assert not (tmp_path / "cli").exists()
 
@@ -115,7 +115,7 @@ def test_live_sie_with_a_non_positive_cap_is_refused(tmp_path, saved, monkeypatc
     monkeypatch.setenv("SIE_API_KEY", "MOCK-not-a-key")
     monkeypatch.setattr(factory, "sdk_available", lambda: True)
     with pytest.raises(SystemExit):
-        cli(tmp_path, saved, *SIE, "--sie-max-credits", cap, "--sie-max-credits-per-call", "2")
+        cli(tmp_path, saved, *SIE, "--sie-max-credits", cap, "--sie-max-credits-per-request", "2")
     assert not (tmp_path / "cli").exists()
 
 
