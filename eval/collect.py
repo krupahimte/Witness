@@ -18,10 +18,19 @@ ACTION_ROUTES = {"quarantine_pr": "quarantine", "escalate": "escalate", "attribu
 
 
 def load_run(folder: Path) -> tuple[Prediction, dict]:
+    if (folder/"agent_report.json").exists() and not (folder/"triage.json").exists():
+        raise ValueError("Person A agent format: use eval.collect_person_a, not the Person B collector")
     prediction = Prediction.model_validate_json((folder/"prediction.json").read_text(encoding="utf-8"))
     triage = json.loads((folder/"triage.json").read_text(encoding="utf-8"))
     record = FailureRecord.model_validate_json(json.dumps(triage["record"]))
     verdict = Verdict.model_validate_json(json.dumps(triage["verdict"]))
+    # A's act() integration intentionally writes an agent report in B's run
+    # folder. Its presence is valid; both native verdicts must agree.
+    if (folder/"agent_report.json").exists():
+        agent = json.loads((folder/"agent_report.json").read_text(encoding="utf-8"))
+        agent_verdict = Verdict.model_validate(agent["verdict"])
+        if agent["failure_id"] != record.failure_id or agent_verdict != verdict:
+            raise ValueError("combined A/B native reports disagree")
     if {prediction.failure_id, triage["failure_id"], record.failure_id, verdict.failure_id} != {record.failure_id}:
         raise ValueError("failure identity differs across native artifacts")
     if (prediction.method, prediction.config_id) != (triage["method"], triage["config_id"]):

@@ -1,0 +1,135 @@
+{
+  "case_id": "M101",
+  "origin": "constructed",
+  "repo": "spulec/freezegun",
+  "test_id": "tests/test_class_import.py::test_import_after_start",
+  "green": "b46da782a7a051081fd51577749cfc0074db0cc6",
+  "red": "8bb8d974fc890dca1ceabea5c2f053cba9eb7ea6",
+  "test_unchanged": true,
+  "causal_check_passed": true,
+  "parent": [
+    {
+      "artifact": "parent-1.xml",
+      "started_at": "2026-12-06T17:41:18.696680+00:00",
+      "exit_status": 0,
+      "duration_s": 10.147992099999101,
+      "outcome": "passed",
+      "artifact_sha256": "7b1c44ccf711561a2b47d00cc89ccc641724663d69ac1d55e279888c80bb4a1d"
+    },
+    {
+      "artifact": "parent-2.xml",
+      "started_at": "2026-12-06T17:41:28.905144+00:00",
+      "exit_status": 0,
+      "duration_s": 6.818877400000929,
+      "outcome": "passed",
+      "artifact_sha256": "e099d77930fd9c0bc54ed063f1568ed96e069363b48638745d998c1fb26af389"
+    }
+  ],
+  "red_runs": [
+    {
+      "artifact": "red-1.xml",
+      "started_at": "2026-12-06T17:42:27.260627+00:00",
+      "exit_status": 1,
+      "duration_s": 4.241065599999274,
+      "outcome": "failed",
+      "artifact_sha256": "d3b733dfedaf14b41bbec5d81311793e48eeebdf0b561ae5fbf9bc83a8cd0018"
+    },
+    {
+      "artifact": "red-2.xml",
+      "started_at": "2026-12-06T17:42:31.533153+00:00",
+      "exit_status": 1,
+      "duration_s": 3.6511788999996497,
+      "outcome": "failed",
+      "artifact_sha256": "490a27d648222950b004a0feceb6750bdf236fae1bacbbbef941a05f1a2e81b1"
+    }
+  ],
+  "restored": [
+    {
+      "artifact": "restored-1.xml",
+      "started_at": "2026-12-06T17:42:35.438075+00:00",
+      "exit_status": 0,
+      "duration_s": 4.745507200001157,
+      "outcome": "passed",
+      "artifact_sha256": "71b5147f460e296312a66c16b60cd8ed9446fdba1a7a8d67ff07c34ee85c7f22"
+    },
+    {
+      "artifact": "restored-2.xml",
+      "started_at": "2026-12-06T17:42:40.233252+00:00",
+      "exit_status": 0,
+      "duration_s": 4.276403800002299,
+      "outcome": "passed",
+      "artifact_sha256": "b593b58334fe5388a58bbef786bcc7567230e05dd52b00fbba20549e7a49dab6"
+    }
+  ],
+  "restored_red": {
+    "artifact": "red-restored.xml",
+    "started_at": "2026-12-06T17:42:44.650374+00:00",
+    "exit_status": 1,
+    "duration_s": 2.606719499999599,
+    "outcome": "failed",
+    "artifact_sha256": "402074d07f97c53d5165ae62a6921dcabdff46bf99808e899824a5b847e233a6"
+  },
+  "per_revision_observations": [
+    {
+      "commit": "4900947a14efee9dd1571ff1d86d6224413ab262",
+      "index": 1,
+      "observation": {
+        "artifact": "step-1.xml",
+        "started_at": "2026-12-06T17:41:37.358660+00:00",
+        "exit_status": 0,
+        "duration_s": 7.893263600002683,
+        "outcome": "passed",
+        "artifact_sha256": "9df22f28ffdc7f34c8c655343b59585f30c7cfa301c9462d3dbeda5c70ebc869"
+      }
+    },
+    {
+      "commit": "f95edcaa358ab92c27bc00136cec079a66bb0e44",
+      "index": 2,
+      "observation": {
+        "artifact": "step-2.xml",
+        "started_at": "2026-12-06T17:41:46.539241+00:00",
+        "exit_status": 1,
+        "duration_s": 8.765888800000539,
+        "outcome": "failed",
+        "artifact_sha256": "87872bb98cc28f424e7216f2145f43b67f4f226cf178ad04397b78078b332466"
+      }
+    },
+    {
+      "commit": "b0a679ce26dc205981acbd472a487825fe8d6806",
+      "index": 3,
+      "observation": {
+        "artifact": "step-3.xml",
+        "started_at": "2026-12-06T17:41:56.609843+00:00",
+        "exit_status": 1,
+        "duration_s": 9.127775400003884,
+        "outcome": "failed",
+        "artifact_sha256": "8242c695f4b1eef4965e3a800b665cd4ee4fe9c263f7031146c031b7ddd24603"
+      }
+    },
+    {
+      "commit": "22deef0b47d62ed410bdf906a7e01f20a7c33989",
+      "index": 4,
+      "observation": {
+        "artifact": "step-4.xml",
+        "started_at": "2026-12-06T17:42:07.614460+00:00",
+        "exit_status": 1,
+        "duration_s": 11.593297899999015,
+        "outcome": "failed",
+        "artifact_sha256": "9f66b7395ee7cd6507ece3c29dea1000f8440fcbe4a03de85f65335c2764c246"
+      }
+    },
+    {
+      "commit": "8bb8d974fc890dca1ceabea5c2f053cba9eb7ea6",
+      "index": 5,
+      "observation": {
+        "artifact": "step-5.xml",
+        "started_at": "2026-12-06T17:42:20.685241+00:00",
+        "exit_status": 1,
+        "duration_s": 6.537589799998386,
+        "outcome": "failed",
+        "artifact_sha256": "d720097cd82c5901de2c9d4760b66e7e4c77c3ce806c33038423b390b0846a88"
+      }
+    }
+  ],
+  "review": "Automated matched controls; independent human review pending."
+}

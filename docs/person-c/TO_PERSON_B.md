@@ -1,5 +1,11 @@
 # Person B handoff: ingestion, SIE and prediction contract
 
+Historical snapshot notice: this review tested B at `fe3132a`. B has since
+published redaction-v2 in `6da7edf` (current observed head `1dc59e6`); that newer
+B snapshot was not re-tested in this A follow-up. A's E102, signature and Windows
+fixes were independently rechecked at `f20bd3d`; see the [current A follow-up](TO_PERSON_A_FOLLOWUP.md).
+Treat the older failures below as historical evidence, not new failures on those newer snapshots.
+
 Reviewed and executed snapshot: `fe3132a00ddc6a485d9eef6e10f13619a24ef936`.
 Your branch was not edited or merged. C used a separate checkout and an external adapter.
 

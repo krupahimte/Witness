@@ -67,6 +67,18 @@ def audit(root: Path, manifest: Path, answer_files: list[Path] = ()) -> dict:
                 update={"worker_compute_s": None})}) if row["parallel_runs"] else prediction
             if predictions[index-1] != expected:
                 raise ValueError("scorer transport changed the native prediction")
+            if collection.get("native_format") == "person-a-agent":
+                report_file = original.with_name("agent_report.json")
+                if digest(report_file) != row["native_report_sha256"]:
+                    raise ValueError("native A agent report changed")
+                report = json.loads(report_file.read_text(encoding="utf-8"))
+                verdict = report["verdict"]
+                ranked = [s["commit"] for s in verdict.get("suspects") or []]
+                route = "quarantine" if report["outcome"] == "quarantine_proposal" else "escalate"
+                if ((report["failure_id"], verdict["verdict"], route, verdict["evidence"], ranked)
+                        != (prediction.failure_id, prediction.verdict, prediction.action,
+                            prediction.evidence, prediction.ranked_commits)):
+                    raise ValueError("A's native report disagrees with the evaluation prediction")
             native += 1
     answers_by_hash = {}
     for file in answer_files:
@@ -98,8 +110,45 @@ def audit(root: Path, manifest: Path, answer_files: list[Path] = ()) -> dict:
             if any(report.get(key) != value for key, value in actual.items()):
                 raise ValueError("score cannot be reproduced from the frozen answers")
             reproduced += 1
+    attribution_methods = attribution_recomputed = 0
+    for path in paths:
+        if not path.endswith("/attribution-metrics.json"):
+            continue
+        file = safe_path(root, path)
+        report = json.loads(file.read_text(encoding="utf-8"))
+        rows_by_method = {}
+        for method in report["methods"]:
+            predictions_file = jsonl.get(method["predictions_sha256"])
+            if predictions_file is None:
+                raise ValueError("attribution metrics refer to missing rankings")
+            predictions = read_jsonl(predictions_file, Prediction)
+            if any(p.method != method["method"] for p in predictions):
+                raise ValueError("attribution ranking method mismatch")
+            rows_by_method[method["method"]] = {p.failure_id: p for p in predictions}
+            attribution_methods += 1
+            if answer_files:
+                answers = answers_by_hash.get(report["answers_sha256"])
+                if answers is None:
+                    raise ValueError("private attribution answers missing")
+                actual = score(answers, predictions)["metrics"]
+                if (method["hit_at_1"] != actual["attribution_hit_at_1"]
+                        or method["hit_at_3"] != actual["attribution_hit_at_3"]
+                        or method["independent_groups"] != actual["independent_groups"]):
+                    raise ValueError("attribution metrics cannot be reproduced")
+                attribution_recomputed += 1
+        for row in report["native"]:
+            raw_file = file.parent/row["case_id"]/"attribution.json"
+            if digest(raw_file) != row["original_attribution_sha256"]:
+                raise ValueError("native attribution changed")
+            raw = json.loads(raw_file.read_text(encoding="utf-8"))
+            prediction = rows_by_method["person_a_attribution_only"][row["case_id"]]
+            if ([s["commit"] for s in raw["suspects"]] != prediction.ranked_commits
+                    or len(raw["window"]) != row["window"]
+                    or len(raw["candidates"]) != row["positive_candidates"]):
+                raise ValueError("native attribution disagrees with ranked predictions")
     return dict(status="passed", artifact_hashes=len(paths), native_predictions=native,
                 score_provenance=reports, scores_recomputed=reproduced,
+                attribution_rankings=attribution_methods, attribution_scores_recomputed=attribution_recomputed,
                 inference_requests=0, limitation="Integrity is not independent human adjudication.")
 
 

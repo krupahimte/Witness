@@ -213,8 +213,13 @@ unknown charges remain reserved and cache-only replay forbids new inference.
 The [independent completion guide](../docs/person-c/INDEPENDENT_COMPLETION.md)
 adds an offline publication audit, private evidence-only review drafts, repaired
 parameter collection, current readiness inventory and PDF export. Run
-`python -m eval.publication --manifest eval/release/artifacts-v1.json` without
+`python -m eval.publication --manifest eval/release/artifacts-v2.json` without
 credentials; use separate private frozen answers to reproduce score metrics.
+
+The [A follow-up](../docs/person-c/A_FOLLOWUP_RESULTS.md) records verified fixes,
+the exact chat endpoint under the unchanged strict credit cap, a separate native
+A collector, and two portable five-commit attribution cases. Version 1's artifact
+manifest belongs to historical checkout `3ae4148`; version 2 audits current data.
 
 - Independent review of C001 and additional natural/constructed episodes.
 - Matched buggy/fixed product comparisons and prior flake evidence for eligible

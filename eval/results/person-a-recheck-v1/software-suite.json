@@ -1,0 +1,11 @@
+{
+  "source_commit": "f20bd3dfc69ccb465f8253bc77ff0942fb90f295",
+  "tests": 456,
+  "passed": 455,
+  "skipped": 1,
+  "failures": 0,
+  "errors": 0,
+  "junit_sha256": "dd686f8f125ba9e516a4e385db64489c078c3ed42d51d9b4d8d3e783432c34f8",
+  "command": "python -m pytest -q -p no:randomly",
+  "scope": "A software suite; not a benchmark cohort"
+}

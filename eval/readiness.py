@@ -21,12 +21,16 @@ def build(root: Path, output: Path) -> dict:
                 "reproduced_pending_review" if row["status"] == "reproduced_pending_review" else "unresolved",
             evidence="eval/results/parameter-retry-v1/observations.json" if retry else "eval/tripwire.csv",
             scope="public development convenience sample; not a verified-cause label"))
-    for name in ("E101", "E102"):
+    constructed = ["E101", "E102"]
+    if (root/"eval/results/attribution-v1/attribution-metrics.json").exists():
+        constructed += ["M101", "M102"]
+    for name in constructed:
         rows.append(dict(case_id=name, origin="constructed", independent_human_review=False,
             current_status="automated_matched_controls_passed_human_review_pending",
-            evidence=f"eval/results/controlled-development-v1/{name}/evidence-summary.json",
+            evidence=(f"eval/results/attribution-v1/{name}/causal-controls.json" if name.startswith("M") else
+                      f"eval/results/controlled-development-v1/{name}/evidence-summary.json"),
             scope="one correlated fault-injection group; not held-out"))
-    result = dict(natural_candidates=len(old), constructed_cases=2,
+    result = dict(natural_candidates=len(old), constructed_cases=len(constructed),
         natural_reproduced_pending_review=sum(r["current_status"] == "reproduced_pending_review" for r in rows),
         natural_unresolved=sum(r["origin"] == "natural" and r["current_status"] == "unresolved" for r in rows),
         natural_collection_blocked=sum(r["current_status"] == "collection_blocked" for r in rows),
@@ -35,7 +39,7 @@ def build(root: Path, output: Path) -> dict:
         ready_for_development_demo=True, ready_for_held_out_claim=False,
         additional_sie_inference_requests=0, additional_sie_credits=0,
         remaining=["Independent human cause/pair adjudication and new independent natural cases.",
-                   "A/B safety, redaction and production-integration fixes, then updated predictions.",
+                   "Integrate the rechecked A behavior with B's current pipeline, then run the combined path; live guard/PR publication remains unmeasured.",
                    "Frozen unseen cohort and separately funded full-model comparisons; LLM-only remains optional and unexecuted."])
     output.mkdir(parents=True, exist_ok=False)
     with (output/"cases.csv").open("x", encoding="utf-8", newline="") as file:

@@ -1,0 +1,20 @@
+{
+  "natural_candidates": 15,
+  "constructed_cases": 4,
+  "natural_reproduced_pending_review": 1,
+  "natural_unresolved": 14,
+  "natural_collection_blocked": 0,
+  "independent_human_reviewed_labels": 0,
+  "verified_natural_causes": 0,
+  "constructed_independent_groups": 1,
+  "natural_fqr": null,
+  "ready_for_development_demo": true,
+  "ready_for_held_out_claim": false,
+  "additional_sie_inference_requests": 0,
+  "additional_sie_credits": 0,
+  "remaining": [
+    "Independent human cause/pair adjudication and new independent natural cases.",
+    "Integrate the rechecked A behavior with B's current pipeline, then run the combined path; live guard/PR publication remains unmeasured.",
+    "Frozen unseen cohort and separately funded full-model comparisons; LLM-only remains optional and unexecuted."
+  ]
+}

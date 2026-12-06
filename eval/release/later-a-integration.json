@@ -1,0 +1,30 @@
+{
+  "measured_case_and_full_suite_snapshot": "f20bd3dfc69ccb465f8253bc77ff0942fb90f295",
+  "later_integration_snapshot": "319b82a527d328241c146d783ca3bf437c306a64",
+  "later_a_focused_suite": {
+    "passed": 48,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "junit_sha256": "62cfb8df7dcba1529af84a4a7eace98ab50e089778dfc24717ddec0e3cfa8cec"
+  },
+  "final_c_evaluation_suite": {
+    "passed": 54,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "junit_sha256": "01be6c7de240aa5ef3c74c3b67098c5946dbaf86ab0199d3a7a2e6e58b403e0d"
+  },
+  "unchanged_pinned_core_files": [
+    "witness/verdict.py",
+    "witness/signature.py",
+    "witness/harness/process.py",
+    "witness/attribution.py"
+  ],
+  "later_change": "A added act() for B integration and a local synthetic demo; focused agent/demo tests passed.",
+  "collector_update": "B folders may contain a matching agent_report.json; A-only folders are rejected. Conflicting native verdicts fail.",
+  "primary_case_reports": "Remain pinned to f20bd3d; latest-head focused checks are separate, not a claim of rerunning every case at 319b82a.",
+  "artifact_audit": "artifacts-v2.json freezes the 135 primary inputs, results and handoff artifacts. This later integration receipt is versioned by Git.",
+  "additional_sie_credits": 0,
+  "merges_performed": 0
+}

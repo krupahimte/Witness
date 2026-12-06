@@ -1,0 +1,14 @@
+[
+  {
+    "case_id": "M101",
+    "bundle_verified": true,
+    "reconstructed_commits": 5,
+    "red_matches": true
+  },
+  {
+    "case_id": "M102",
+    "bundle_verified": true,
+    "reconstructed_commits": 5,
+    "red_matches": true
+  }
+]

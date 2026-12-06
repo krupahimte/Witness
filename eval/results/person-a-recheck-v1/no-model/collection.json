@@ -1,0 +1,67 @@
+{
+  "source_commit": "f20bd3dfc69ccb465f8253bc77ff0942fb90f295",
+  "native_format": "person-a-agent",
+  "count": 2,
+  "runs": [
+    {
+      "failure_id": "E101",
+      "method": "person_a_no_model",
+      "config_id": "person-a-f20bd3d-no-model-e101-e102-v1",
+      "native_report_sha256": "a4fe0091abc825f0977992797e7d6b56a66a07476a61fd23f9094d4a47935365",
+      "record_sha256": "907b72798585819f354d82662b52271c1a23534e8da6b64186d085870250594a",
+      "run_results_sha256": "77f3bf35c5dfb60ab786ada88d586a2f877b16ebc42e00ad06d8bf1785114777",
+      "run_count": 12,
+      "attribution_extra_runs": 0,
+      "last_green_commit": "b46da782a7a051081fd51577749cfc0074db0cc6",
+      "parallel_runs": false,
+      "outcomes": {
+        "passed": 4,
+        "failed": 8,
+        "error": 0,
+        "skipped": 0,
+        "timeout": 0
+      },
+      "last_green_outcomes": [
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "attribution_method": null,
+      "attribution_window": [],
+      "note": "Model-free A agent. Coverage attribution adds one execution beyond the harness budget; wall and worker compute are unmeasured.",
+      "prediction_sha256": "986db2eb9ce8e0e6a2f4abf035ee9531fbb6912dc0bbf81aa8273db4c29d2d1e"
+    },
+    {
+      "failure_id": "E102",
+      "method": "person_a_no_model",
+      "config_id": "person-a-f20bd3d-no-model-e101-e102-v1",
+      "native_report_sha256": "eb877b0e41c869caea2ec5ccadf3d0e7f2a4b68f072fe237293d7ff344f5d455",
+      "record_sha256": "7e042986106375be89e8f221293e4ea1ea00db9d04c8320d17ae97bd73e248b1",
+      "run_results_sha256": "2677e879f7eaa76d1c9630c03bf4da0d51f1bcc83e9374e59f9c6a37a3a27cee",
+      "run_count": 9,
+      "attribution_extra_runs": 0,
+      "last_green_commit": "b46da782a7a051081fd51577749cfc0074db0cc6",
+      "parallel_runs": false,
+      "outcomes": {
+        "passed": 7,
+        "failed": 2,
+        "error": 0,
+        "skipped": 0,
+        "timeout": 0
+      },
+      "last_green_outcomes": [
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "attribution_method": null,
+      "attribution_window": [],
+      "note": "Model-free A agent. Coverage attribution adds one execution beyond the harness budget; wall and worker compute are unmeasured.",
+      "prediction_sha256": "4925b421825f4e043b872323d0567de24d53c1b59af01976e421b944821bc574"
+    }
+  ]
+}

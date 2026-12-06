@@ -1,5 +1,9 @@
 # Independent Person C completion
 
+Follow-up: A's fixes and five-commit attribution cases are now checked; see
+[current results](A_FOLLOWUP_RESULTS.md). These commands use the current v2
+publication manifest. The v1 manifest belongs to historical checkout `3ae4148`.
+
 This follow-up uses zero additional SIE calls or credits. The earlier measured trial remains 3 credits. Person A/B source, branches and runtime policies are not edited.
 
 ## Delivered without waiting for teammates
@@ -19,14 +23,14 @@ executed and all four final pages were rendered with Poppler and visually checke
 
 ```text
 uv sync --locked
-uv run python -m eval.publication --manifest eval/release/artifacts-v1.json
+uv run python -m eval.publication --manifest eval/release/artifacts-v2.json
 uv run python -m eval.review_packet --output <new-private-directory-outside-checkout>
 ```
 
 To re-score every published comparison, supply the original frozen PRIVATE answer files (from C's evidence archive):
 
 ```text
-python -m eval.publication --manifest eval/release/artifacts-v1.json --answers <private-C001-answers.jsonl> --answers <private-constructed-answers.jsonl>
+python -m eval.publication --manifest eval/release/artifacts-v2.json --answers <private-C001-answers.jsonl> --answers <private-constructed-answers.jsonl> --answers <private-attribution-answers.jsonl>
 ```
 
 There are 12 scored method/cohort reports, 7 original B prediction files, and a separate fresh rerun-all prediction. Replay outputs are not independent episodes. Re-running the integrity audit uses the published bytes; re-running a constructed experiment creates a new dataset and can yield different E102 outcomes.

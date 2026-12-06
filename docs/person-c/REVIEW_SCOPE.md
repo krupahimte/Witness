@@ -1,5 +1,12 @@
 # Review scope and validation, 6 December 2026
 
+Latest A follow-up at `f20bd3dfc69ccb465f8253bc77ff0942fb90f295`: 455 passed /
+1 Windows TZ skip; independent child cleanup and signature probes pass. E102 is
+now unknown/escalate. C's focused evaluation suite passes 52 checks. Five-commit
+attribution controls are reported separately from end-to-end classification.
+Observed B head is `1dc59e6` (redaction-v2 published); that newer B snapshot was
+not re-tested in this follow-up. See [current handoff](TO_PERSON_A_FOLLOWUP.md).
+
 Follow-up validation: 220 passed / 1 Windows TZ skip in the full suite; 46 final
 evaluation checks passed. All 12 published score dictionaries were reproduced
 offline from private frozen answers. See [independent completion](INDEPENDENT_COMPLETION.md)

@@ -1,5 +1,9 @@
 # Person A handoff: decision safety and execution
 
+Historical review. The E102, signature and Windows cleanup findings below have
+since been fixed and rechecked on A at `f20bd3d`. Read the
+[current follow-up](TO_PERSON_A_FOLLOWUP.md) for results and attribution cases.
+
 Reviewed snapshot: `51132d2239298b08b32ce6e7eeb7f4bf5d597863`.
 The matching/verdict/runner implementation inherited by B at `fe3132a` has the same relevant core code. These are review findings, not edits to your branch.
 

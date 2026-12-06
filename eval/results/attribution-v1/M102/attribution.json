@@ -1,0 +1,47 @@
+{
+  "method": "coverage",
+  "window": [
+    "a9e2ec3fddd637ec39369c5d01e77c9b5c17ff7a",
+    "bf1c208cd6de0bf88ffff7b3c8d5ad1a6db12519",
+    "d515e5fe7864a0f1e516ef9c59bdfa1f916a608f",
+    "92336ee7f3d5f6415f6158643311b998de04119a",
+    "08070aa45cae3b6205ecc6069834ab9a6e77801f"
+  ],
+  "suspects": [
+    {
+      "commit": "bf1c208cd6de0bf88ffff7b3c8d5ad1a6db12519",
+      "symbol": "freezegun/api.py::_freeze_time.start",
+      "score": 1.0
+    },
+    {
+      "commit": "92336ee7f3d5f6415f6158643311b998de04119a",
+      "symbol": "freezegun/api.py::_freeze_time.start",
+      "score": 1.0
+    }
+  ],
+  "candidates": [
+    {
+      "commit": "bf1c208cd6de0bf88ffff7b3c8d5ad1a6db12519",
+      "subject": "Constructed development sequence step 4",
+      "score": 1.0,
+      "symbols": [
+        "freezegun/api.py::_freeze_time.start"
+      ],
+      "files": [],
+      "in_stack": []
+    },
+    {
+      "commit": "92336ee7f3d5f6415f6158643311b998de04119a",
+      "subject": "Constructed development sequence step 2",
+      "score": 1.0,
+      "symbols": [
+        "freezegun/api.py::_freeze_time.start"
+      ],
+      "files": [],
+      "in_stack": []
+    }
+  ],
+  "note": "5 commit(s) in the window; ranked by what the test ran",
+  "reranked": false,
+  "extra_runs": 1
+}

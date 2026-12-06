@@ -1,0 +1,94 @@
+{
+  "source_commit": "f20bd3dfc69ccb465f8253bc77ff0942fb90f295",
+  "scope": "Attribution component only; two correlated constructed development cases",
+  "answers_sha256": "fc8c120208f2b62f14b1e7edb5d5fb03310aed4e91f26e06930bc179917aaf9c",
+  "native": [
+    {
+      "case_id": "M101",
+      "source_commit": "f20bd3dfc69ccb465f8253bc77ff0942fb90f295",
+      "method": "coverage",
+      "original_attribution_sha256": "cc1dc81045b97e4798a245aa934d38d35a50d3ee086ec6c533f81231284f2029",
+      "window": 5,
+      "positive_candidates": 2,
+      "coverage_runs": 1,
+      "last_green_commit": "b46da782a7a051081fd51577749cfc0074db0cc6"
+    },
+    {
+      "case_id": "M102",
+      "source_commit": "f20bd3dfc69ccb465f8253bc77ff0942fb90f295",
+      "method": "coverage",
+      "original_attribution_sha256": "d6e057763786a697a7f555e1665b543ca76a6401e7670c9ecfbcd0469bca2c3e",
+      "window": 5,
+      "positive_candidates": 2,
+      "coverage_runs": 1,
+      "last_green_commit": "b46da782a7a051081fd51577749cfc0074db0cc6"
+    }
+  ],
+  "methods": [
+    {
+      "method": "person_a_attribution_only",
+      "cases": 2,
+      "independent_groups": 1,
+      "origin": "constructed",
+      "hit_at_1": {
+        "numerator": 1,
+        "denominator": 2,
+        "value": 0.5,
+        "wilson95": null
+      },
+      "hit_at_3": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0,
+        "wilson95": null
+      },
+      "predictions_sha256": "1a91aa9cafe145d76f09113a9b1d9dfaddafda240010513d97886003c30211dc"
+    },
+    {
+      "method": "newest_commit",
+      "cases": 2,
+      "independent_groups": 1,
+      "origin": "constructed",
+      "hit_at_1": {
+        "numerator": 0,
+        "denominator": 2,
+        "value": 0.0,
+        "wilson95": null
+      },
+      "hit_at_3": {
+        "numerator": 1,
+        "denominator": 2,
+        "value": 0.5,
+        "wilson95": null
+      },
+      "predictions_sha256": "bec91ab211a2790f8b4b49c3e978953d8122a6b458216c8774679bec244744bb"
+    },
+    {
+      "method": "oldest_commit",
+      "cases": 2,
+      "independent_groups": 1,
+      "origin": "constructed",
+      "hit_at_1": {
+        "numerator": 0,
+        "denominator": 2,
+        "value": 0.0,
+        "wilson95": null
+      },
+      "hit_at_3": {
+        "numerator": 1,
+        "denominator": 2,
+        "value": 0.5,
+        "wilson95": null
+      },
+      "predictions_sha256": "3303cf01807e87ce78616956faacc0da20ed635a592e044d23e9c3d9f10f6e44"
+    }
+  ],
+  "natural_cases": 0,
+  "additional_sie_credits": 0,
+  "classification_metrics": "Not applicable to this component run",
+  "limits": [
+    "Five window commits include a harmless same-function distractor; positive candidate count is also reported.",
+    "One related fault family, automated matched-control verification; human adjudication pending.",
+    "No end-to-end agent decision, live reranker, natural attribution accuracy or population claim."
+  ]
+}

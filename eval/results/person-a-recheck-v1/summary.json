@@ -1,0 +1,27 @@
+{
+  "source_commit": "f20bd3dfc69ccb465f8253bc77ff0942fb90f295",
+  "requested_snapshot": "b2f4aef",
+  "cases": {
+    "E101": {
+      "verdict": "regression",
+      "action": "escalate",
+      "reruns": 12
+    },
+    "E102": {
+      "verdict": "unknown",
+      "action": "escalate",
+      "reruns": 9
+    }
+  },
+  "eligible_constructed_regressions": 2,
+  "independent_groups": 1,
+  "old_unsafe_quarantines": 1,
+  "new_unsafe_quarantines": 0,
+  "models": "none",
+  "additional_sie_credits": 0,
+  "limits": [
+    "Fresh E102 outcomes are stochastic; compare causal case identity, not equal random draws.",
+    "Automated causal controls; independent human review remains pending.",
+    "Two correlated development episodes do not establish population safety."
+  ]
+}

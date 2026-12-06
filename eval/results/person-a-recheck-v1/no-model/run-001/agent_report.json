@@ -1,0 +1,42 @@
+{
+  "failure_id": "E101",
+  "test_id": "tests/test_class_import.py::test_import_after_start",
+  "route": "investigated",
+  "verdict": {
+    "failure_id": "E101",
+    "verdict": "regression",
+    "evidence": [
+      "5552287c3db64bc4982b80dbe0112943",
+      "15f6e343ca604344afa0e621f5ad6447",
+      "83a50629c69f4687a81b46e2d2f54263",
+      "320edce7388e423cab58fae180c12839",
+      "879a40ec150a44a08b79244f7caf51e5",
+      "e0f9f0772e7c4084b48a40de7c01553c",
+      "cdc288b2438840fcbb188b9b970443b6",
+      "87d9b77b28b3488cbce1827457fc7e01",
+      "18e6adbfc8bd468eba55a30a3ce711fa",
+      "3fe0a15025a14620935c1bd7e57608e2",
+      "18b442b04d7a411dbb8deea1c4779627",
+      "f1c8a02f746a470dac1adf785289e8ae"
+    ],
+    "pass_count": 0,
+    "fail_count": 8,
+    "missing_evidence": null,
+    "suspects": null,
+    "action": "attribute"
+  },
+  "order": [
+    "repeat",
+    "environment",
+    "isolation",
+    "shuffled_order",
+    "xdist"
+  ],
+  "order_source": "rules",
+  "explanation_source": "code",
+  "outcome": "escalation",
+  "document": "escalation.md",
+  "expires": null,
+  "needs_approval": true,
+  "summary": "escalated tests/test_class_import.py::test_import_after_start: verdict regression"
+}

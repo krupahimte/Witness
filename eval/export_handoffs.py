@@ -48,6 +48,8 @@ def markup(text: str, source: Path, root: Path) -> str:
 
 def export(root: Path, output: Path, owner: str) -> Path:
     source = root/f"docs/person-c/TO_PERSON_{owner}.md"
+    if owner == "A" and (root/"docs/person-c/TO_PERSON_A_FOLLOWUP.md").exists():
+        source = root/"docs/person-c/TO_PERSON_A_FOLLOWUP.md"
     target = output/f"Witness-Person-{owner}-Handoff.pdf"
     accent = colors.HexColor("#176474" if owner == "A" else "#59407C")
     body = ParagraphStyle("Body", fontName="Helvetica", fontSize=10, leading=14,

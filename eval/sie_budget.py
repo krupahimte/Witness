@@ -101,7 +101,8 @@ class TrialBudget:
                 return  # avoid recursively estimating the estimate itself
             if cache_only:
                 raise BudgetExceeded("cache-only verification forbids new inference")
-            if not endpoint.startswith(("/v1/extract/", "/v1/encode/", "/v1/score/")):
+            if not (endpoint.startswith(("/v1/extract/", "/v1/encode/", "/v1/score/"))
+                    or endpoint == "/v1/chat/completions"):
                 self.data.setdefault("blocked", []).append({"endpoint": endpoint,
                                                             "reason": "unapproved endpoint"})
                 self._persist()

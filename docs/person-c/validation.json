@@ -1,5 +1,13 @@
 {
   "date": "2026-12-06",
+  "person_a_followup_commit": "f20bd3dfc69ccb465f8253bc77ff0942fb90f295",
+  "person_a_followup_suite": {"passed": 455, "skipped": 1, "failed": 0},
+  "person_c_a_followup_eval_suite": {"passed": 52, "failed": 0},
+  "a_windows_independent_normal_and_timeout_cleanup": "passed",
+  "a_numeric_signature_and_memory_address_probes": "passed",
+  "a_e101": "regression/escalate",
+  "a_e102": "unknown/escalate",
+  "attribution_component_constructed": {"cases": 2, "window_commits_each": 5, "positive_candidates_each": 2, "independent_groups": 1, "hit_at_1": "1/2", "hit_at_3": "2/2"},
   "platform": "Windows",
   "person_a_commit": "51132d2239298b08b32ce6e7eeb7f4bf5d597863",
   "person_b_commit": "fe3132a00ddc6a485d9eef6e10f13619a24ef936",
