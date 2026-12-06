@@ -208,6 +208,45 @@ and answers outside both checkouts. The trial gate is single-process/sequential,
 not a distributed credit controller. Quotes reserve the exact encoded request;
 unknown charges remain reserved and cache-only replay forbids new inference.
 
+### Explicit B methods and backends
+
+C's external adapter now uses B's explicit method/backend contract:
+
+| Method | Backend | Adapter behavior |
+| --- | --- | --- |
+| `no_model_triage` | `none` | No SDK/key/cache/ledger setup; no history supplied |
+| `sie_assisted` | `sie` | Existing capped, cached SIE backend; explicit key/ledger/cache required |
+| `sie_assisted` | `recorded` | B's offline `RecordedBackend`; no SDK or credentials |
+| `rerun_all` | `none` | No SDK or history; replay order fixed to `rules.axis_order` |
+
+For example, using B's interpreter and an updated, clean B checkout:
+
+```text
+python /path/to/person-c/eval/person_b_entry.py --source /path/to/person-b triage --episode /private/episode.jsonl --runs /private/new-runs --config-id no-model-v2 --method no_model_triage --backend none --replay /private/saved-run
+```
+
+For a fresh investigation, replace `--replay` with `--repo-dir` and `--python`.
+For live SIE, use `--method sie_assisted --backend sie` and supply `--key-file`,
+`--ledger`, and `--cache`; the existing 20-credit/5-request defaults and
+`--cache-only` protection are unchanged. Recorded responses are offline demo
+evidence, not a fresh live-model accuracy measurement. Saved test execution
+replay (`--replay`) and recorded model responses (`--backend recorded`) are
+different choices.
+
+Every Python `triage()` call passes `method=` explicitly. Invalid pairs and
+missing methods fail before credentials or the SDK are used. B owns the method
+execution semantics: `rerun_all` must skip the infrastructure shortcut, models
+and retrieval, execute in rules order, and preserve A's budget. C does not
+reimplement that workflow or relabel old predictions. The constructed-control
+CLI invocation also explicitly passes `--backend none`.
+
+At this update, published `person-b` was `626af4e`; its CLI still lacked the
+announced backend/method update. The adapter deliberately refuses that older
+interface instead of scoring old behavior under new method names. Offline
+adapter contract tests cover fresh/replay dispatch, pairs, rules order, budget
+hooks, provenance and cleanup; a real updated-B end-to-end run remains pending
+until B pushes the announced implementation. Historical results stay unchanged.
+
 ## Remaining team inputs
 
 The [independent completion guide](../docs/person-c/INDEPENDENT_COMPLETION.md)

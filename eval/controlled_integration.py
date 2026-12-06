@@ -62,6 +62,7 @@ def run(source: Path, source_python: Path, evidence: Path, private: Path, output
         runs_root = private/f"{case_id}-runs"
         command = [str(source_python), "-m", "witness", "triage", "--episode", str(episode),
             "--runs", str(runs_root), "--config-id", "no-model-v1-constructed", "--method", "no_model_triage",
+            "--backend", "none",
             "--repo-dir", str(folder/"candidate"), "--python", str(evidence.parent.parent/"candidate-freezegun/.venv/Scripts/python.exe")]
         # Explicit target path is captured by the independent experiment, not
         # inferred from a truth label or model prediction.
