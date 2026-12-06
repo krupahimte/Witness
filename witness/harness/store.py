@@ -9,6 +9,7 @@ from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 
+from witness.audit import AuditLog
 from witness.harness.axes import AxisRun
 from witness.harness.budget import Investigation, Runner, StopReason, investigate
 from witness.repro import Recipe, render_markdown
@@ -92,6 +93,12 @@ def record_investigation(
     """Investigate in a new folder, saving every result before the next run."""
     run_dir = create_run_dir(root)
     failure_id = record.failure_id
+    audit = AuditLog(run_dir)  # D59: logged before the first run starts
+    audit.record("investigation_start", "witness",
+                 f"investigating {record.test_id} at {record.commit}",
+                 {"failure_id": failure_id, "repo": record.repo, "commit": record.commit,
+                  "last_green_commit": record.last_green_commit,
+                  "test_id": record.test_id, "rerun_budget": rules.rerun_budget})
 
     def run_and_save(setting: AxisRun, attempt: int, commit: str) -> RunResult:
         result = run(setting, attempt, commit)
@@ -111,6 +118,11 @@ def record_investigation(
         control_note=done.control_note,
     )
     _write_synced(run_dir / SUMMARY_FILE, "x", record.model_dump_json(indent=2) + "\n")
+    audit.record("investigation_end", "witness",
+                 f"stopped after {len(done.results)} run(s): {done.stop_reason}",
+                 {"failure_id": failure_id, "runs": len(done.results),
+                  "stop_reason": done.stop_reason, "skipped_axes": list(done.skipped_axes),
+                  "control_note": done.control_note})
     return run_dir, done
 
 
