@@ -128,7 +128,7 @@ def _checked_run(run_dir: Path, today: date) -> tuple[TriageReport, Recipe]:
         raise PRError(f"the proposal's expiry {report.expires} has passed; triage again")
     recipe = Recipe.model_validate_json((run_dir / RECIPE_JSON).read_text("utf-8"))
     if recipe.test_id != report.test_id or recipe.verdict != v:
-        raise PRError("recipe.json does not match triage.json")
+        raise PRError(f"recipe.json does not match {TRIAGE_FILE}")
     return report, recipe
 
 

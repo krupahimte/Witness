@@ -114,9 +114,9 @@ def test_regression_run_is_never_quarantined(tmp_path, rules, repo):
 
 
 def test_a_hand_edited_verdict_is_caught(tmp_path, rules, repo):
-    """A flake run whose triage.json was changed afterwards to name a regression."""
+    """A flake run whose agent_report.json was changed afterwards to name a regression."""
     run_dir = triaged(tmp_path, rules)
-    report = run_dir / "triage.json"
+    report = run_dir / "agent_report.json"
     report.write_text(report.read_text(encoding="utf-8").replace('"flake"', '"regression"'),
                       encoding="utf-8")
     with pytest.raises((PRError, ValueError)):

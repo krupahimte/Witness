@@ -79,7 +79,7 @@ def test_flake_becomes_a_proposal_that_waits_for_a_person(tmp_path, rules):
     assert not (run_dir / "escalation.md").exists()
     assert kinds(run_dir) == ["triage_start", "plan", "investigation_start",
                               "investigation_end", "proposal"]
-    assert json.loads((run_dir / "triage.json").read_text())["outcome"] == "quarantine_proposal"
+    assert json.loads((run_dir / "agent_report.json").read_text())["outcome"] == "quarantine_proposal"
 
 
 def test_regression_is_escalated_never_quarantined(tmp_path, rules):
@@ -192,8 +192,9 @@ def test_llm_explain_flag_needs_the_sie_llm(tmp_path):
 def test_the_run_folder_holds_only_local_files(tmp_path, rules):
     run_dir, _, _ = run_triage(tmp_path, rules, FLAKE, MockLLM(), MockGuard())
     assert sorted(p.name for p in run_dir.iterdir()) == [
-        "audit.jsonl", "investigation.json", "proposal.md", "recipe.json", "recipe.md",
-        "run_results.jsonl", "triage.json"]
+        "agent_report.json", "audit.jsonl", "investigation.json", "proposal.md",
+        "recipe.json", "recipe.md", "run_results.jsonl"]
+    assert not (run_dir / "triage.json").exists()  # B's file name; C's eval reads it
 
 
 def test_demo_case_4_propose_rm_is_denied_and_logged(tmp_path, capsys):

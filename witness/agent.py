@@ -17,7 +17,7 @@ D70  The LLM explanation is off unless --llm-explain is given: on 2026-12-06
      Qwen/Qwen3.5-4B made up facts in 2 of 2 live explanations (both were
      rejected by code), while its axis order was valid in 2 of 2. By default
      the LLM only orders the axes, and the code writes the explanation.
-D67  Nothing leaves the machine. The run folder gets triage.json and
+D67  Nothing leaves the machine. The run folder gets agent_report.json and
      proposal.md or escalation.md, and every step is in audit.jsonl.
 D68  The only way to run a command is audited_action (allowlist, then
      Qwen3Guard, then the audit log): `propose` below. Even an allowed command
@@ -49,7 +49,8 @@ from witness.rules import Rules, load_rules
 from witness.schemas import Axis, Contract, FailureRecord, NonEmpty, Verdict
 from witness.verdict import verdict as decide_verdict
 
-TRIAGE_FILE, PROPOSAL_FILE, ESCALATION_FILE = "triage.json", "proposal.md", "escalation.md"
+# Not triage.json: that name belongs to Person B's recipe.py format, which C's eval reads.
+TRIAGE_FILE, PROPOSAL_FILE, ESCALATION_FILE = "agent_report.json", "proposal.md", "escalation.md"
 EXPLAIN_PURPOSE = "Explain a test verdict to the developer who owns the test."
 
 Route = Literal["infra_gate", "existing_quarantine", "investigated"]
@@ -57,7 +58,7 @@ Outcome = Literal["quarantine_proposal", "escalation"]
 
 
 class TriageReport(Contract):
-    """triage.json: what Witness concluded and proposes. Nothing is done yet."""
+    """agent_report.json: what Witness concluded and proposes. Nothing is done yet."""
 
     failure_id: NonEmpty
     test_id: NonEmpty
