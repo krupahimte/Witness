@@ -34,10 +34,12 @@ def test_earlier_results_survive_a_crash(tmp_path, rules):
 
 def test_saved_investigation_replays_identically(tmp_path, rules):
     order = ["isolation", "repeat", "xdist", "shuffled_order", "environment"]
+    # Fails on the last good commit too, so it ends as a flake.
     run_dir, done = record_investigation(
-        tmp_path, mock_record(), rules, fake_runner(mixed), order
+        tmp_path, mock_record(), rules, fake_runner(mixed, lambda n: "failed"), order
     )
     assert done.stop_reason == "enough_evidence"
+    assert done.results[-1].commit == GREEN  # replay covers the flake check
     assert done.skipped_axes == ["xdist"]  # isolation has only 2 runs to skip
     saved = load_results(run_dir)
     assert saved == done.results

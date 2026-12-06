@@ -50,17 +50,26 @@ def order_problem(setting, n):
     return "failed" if setting.axis == "shuffled_order" and setting.seed == 2 else "passed"
 
 
+ALWAYS_FAILS = lambda n: "failed"  # noqa: E731
+
+
 @pytest.mark.parametrize("outcome_for,green,runs,reason,answer", [
-    # Random flake: a pass and two matching failures alone.
-    (outcomes("passed", "failed", "passed", "failed"), None, 4, "enough_evidence", "flake"),
+    # Random flake that also fails on the last good commit: 4 runs + 1 there.
+    (outcomes("passed", "failed", "passed", "failed"), ALWAYS_FAILS, 5,
+     "enough_evidence", "flake"),
+    # Person C's E102: the same pattern, but the last good commit passes 6
+    # times, so it may be a new intermittent bug.
+    (outcomes("passed", "failed", "passed", "failed"), None, 10, "answer_certain",
+     "unknown"),
     # Real bug: 6 alone + 4 on the good commit + 2 whole-file.
     (lambda s, n: "failed", None, 12, "enough_evidence", "regression"),
     # Missing file on this computer: also fails on the good commit.
     (lambda s, n: "failed", lambda n: "failed", 7, "answer_certain", "unknown"),
     # Person B's case: a different error stops it at once.
     (outcomes("passed", "passed", "different"), None, 3, "answer_certain", "unknown"),
-    # Order problem: seed 2 fails, is repeated, fails again (proof B).
-    (order_problem, None, 14, "enough_evidence", "flake"),
+    # Order problem: seed 2 fails, is repeated, fails again (proof B), then
+    # fails under seed 2 on the last good commit as well.
+    (order_problem, ALWAYS_FAILS, 15, "enough_evidence", "flake"),
     # Never reproduced.
     (lambda s, n: "passed", None, 20, "budget_used", "unknown"),
     # Skips, errors and timeouts never count as passes.
@@ -75,7 +84,8 @@ def test_when_to_stop_and_the_answer(rules, outcome_for, green, runs, reason, an
 def test_a_failing_seed_is_repeated_once(rules):
     done, _ = run_case(rules, order_problem)
     seeds = [r.seed for r in done.results if r.axis == "shuffled_order"]
-    assert seeds == [1, 2, 2]
+    assert seeds == [1, 2, 2] + [2] * rules.flake_control_runs  # then the good commit
+    assert {r.commit for r in done.results[-rules.flake_control_runs:]} == {GREEN}
 
 
 def test_timezone_failures_are_not_repeated_and_stay_unknown(rules):
@@ -89,8 +99,9 @@ def test_timezone_failures_are_not_repeated_and_stay_unknown(rules):
 
 
 def test_good_commit_checked_only_after_every_run_alone_fails(rules):
+    # One pass: no regression check (4 passes expected), only the flake check.
     done, _ = run_case(rules, outcomes(*["failed"] * 5, "passed"))
-    assert not any(r.commit == GREEN for r in done.results)
+    assert [r.commit for r in done.results] == [RED] * 6 + [GREEN] * 6
     done, _ = run_case(rules, lambda s, n: "failed")
     commits = [r.commit for r in done.results]
     assert commits == [RED] * 6 + [GREEN] * 4 + [RED] * 2
@@ -177,16 +188,55 @@ def test_real_runs_find_an_order_problem(rules, git_repo):
         "def test_victim(): assert not STATE\n"
         "def test_polluter(): STATE.append(1)\n"
     )
-    commit = commit_all(git_repo)
+    good = commit_all(git_repo)  # the order problem is already here
+    (git_repo / "notes.txt").write_text("unrelated change\n")
+    bad = commit_all(git_repo)
     record = mock_record(
-        commit=commit, last_green_commit=None, test_id="test_t.py::test_victim",
+        commit=bad, last_green_commit=good, test_id="test_t.py::test_victim",
+        error_signature="AssertionError: assert not [1]",
         stack_frames=[{"file": "test_t.py", "symbol": "test_victim", "line": 2}],
     )
     done = investigate(rules, real_runner(git_repo, record.test_id), record)
     result = verdict(record, done.results, rules)
     assert result.verdict == "flake", [(r.axis, r.outcome) for r in done.results]
     # Passes alone; fails twice after its file, where the target now runs last.
-    assert [r.outcome for r in done.results if r.axis == "isolation"] == ["failed"] * 2
+    on_bad = [r for r in done.results if r.commit == bad]
+    assert [r.outcome for r in on_bad if r.axis == "isolation"] == ["failed"] * 2
+    # And fails the same way on the last good commit, so it was there before.
+    assert (done.results[-1].commit, done.results[-1].outcome) == (good, "failed")
+
+
+def test_real_new_intermittent_bug_is_never_quarantined(rules, git_repo, tmp_path):
+    """Person C's E102: the product change makes the test fail every other run."""
+    counter = tmp_path / "calls.txt"  # outside the repo, so it survives each run
+    (git_repo / "shop.py").write_text("def charges():\n    return 1\n")
+    (git_repo / "test_shop.py").write_text(
+        "from shop import charges\n"
+        "def test_single_charge(): assert charges() == 1\n"
+    )
+    good = commit_all(git_repo)
+    (git_repo / "shop.py").write_text(
+        "import pathlib\n"
+        f"COUNTER = pathlib.Path({str(counter)!r})\n"
+        "def charges():\n"
+        "    n = int(COUNTER.read_text()) if COUNTER.exists() else 0\n"
+        "    COUNTER.write_text(str(n + 1))\n"
+        "    return 2 if n % 2 else 1  # the bug: charges twice, sometimes\n"
+    )
+    bad = commit_all(git_repo)
+    record = mock_record(
+        commit=bad, last_green_commit=good, test_id="test_shop.py::test_single_charge",
+        error_signature="AssertionError: assert 2 == 1",
+        stack_frames=[{"file": "test_shop.py", "symbol": "test_single_charge", "line": 2}],
+    )
+    done = investigate(rules, real_runner(git_repo, record.test_id), record)
+    result = verdict(record, done.results, rules)
+    outcomes_seen = [(r.commit[:6], r.outcome) for r in done.results]
+    assert (result.verdict, result.action) == ("unknown", "escalate"), outcomes_seen
+    assert result.fail_count == 2 and result.pass_count >= 1  # it did look flaky
+    assert "new intermittent bug" in result.missing_evidence
+    on_good = [r.outcome for r in done.results if r.commit == good]
+    assert on_good == ["passed"] * rules.flake_control_runs
 
 
 def test_real_runs_prove_a_regression(rules, git_repo):

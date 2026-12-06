@@ -15,6 +15,9 @@ class Rules(Contract):
     axis_order: list[Axis]
     axis_runs: dict[Axis, Annotated[int, Field(ge=0)]]
     control_runs: int = Field(ge=0, le=20)  # runs on the last good commit
+    # Most runs on the last good commit looking for the same failure, which a
+    # flake needs (D47, D48). 0 means no test is ever called a flake.
+    flake_control_runs: int = Field(ge=0, le=20)
     quarantine_expiry_days: int = Field(ge=1)
     allowlist: list[NonEmpty]
     decide_threshold: Probability | None
