@@ -52,6 +52,27 @@ def _items(texts: Sequence[str]) -> list[dict[str, str]]:
     return [{"id": str(i), "text": t} for i, t in enumerate(texts)]
 
 
+def _checked(results: Sequence[Any], check: Callable[[], Any]) -> Any:
+    """Run a response check; if it fails, keep the request's (id, credits).
+
+    The request was sent and may have been charged even though its answer is
+    unusable, so the error carries `request_meta` for the credit ledger.
+    """
+    try:
+        return check()
+    except ModelUnavailable as error:
+        error.request_meta = _meta(results)  # type: ignore[attr-defined]
+        raise
+
+
+def _meta(results: Sequence[Any]) -> tuple[str | None, float | None]:
+    """validate.request_meta, or (None, None) when the metadata is unreadable."""
+    try:
+        return validate.request_meta(results)
+    except ModelUnavailable:
+        return None, None
+
+
 class SIEBackend:
     """Backend over `sie_sdk.SIEClient`. `client` may be injected (tests use a MOCK)."""
 
@@ -118,7 +139,7 @@ class SIEBackend:
         started = time.monotonic()
         extra = {_TYPES_KEYWORD: list(entity_types)} if entity_types else {}
         results = self._extract(model, _items(texts), **extra)
-        out = validate.entities(texts, results, entity_types)
+        out = _checked(results, lambda: validate.entities(texts, results, entity_types))
         return out, self._record(model, "extract", len(texts), started,
                                  validate.request_meta(results))
 
@@ -130,7 +151,7 @@ class SIEBackend:
         self.revision(model)
         started = time.monotonic()
         results = self._extract(model, _items(texts), **{_TYPES_KEYWORD: list(classes)})
-        out = validate.class_scores(len(texts), results, classes)
+        out = _checked(results, lambda: validate.class_scores(len(texts), results, classes))
         return out, self._record(model, "classify", len(texts), started,
                                  validate.request_meta(results))
 
@@ -153,13 +174,31 @@ class SIEBackend:
         questions = {"route": {"type": "choice", "instructions": "", "criteria": list(choices)}}
         self.revision(model)
         started = time.monotonic()
-        out, ids, credits = [], [], 0.0
+        out, ids = [], []
+        credits: float | None = 0.0
         for index, text in enumerate(texts):
-            item, schema = self._call(lambda t=text: system_one_request(t, questions))
-            raw = self._extract(model, item, output_schema=schema, options=dict(SYSTEM_ONE_OPTIONS))
-            answer = self._call(lambda r=raw, s=schema: system_one_result(model, r, s))
-            out.append(validate.choice(answer["answers"].get("route"), choices, index))
-            request_id, spent = validate.request_meta([raw])
+            sent, raw = False, None
+            try:
+                item, schema = self._call(lambda t=text: system_one_request(t, questions))
+                sent = True
+                raw = self._extract(model, item, output_schema=schema,
+                                    options=dict(SYSTEM_ONE_OPTIONS))
+                answer = self._call(lambda r=raw, s=schema: system_one_result(model, r, s))
+                out.append(validate.choice(answer["answers"].get("route"), choices, index))
+                request_id, spent = validate.request_meta([raw])
+            except ModelUnavailable as error:
+                # Earlier requests of this call were charged; keep their spend too.
+                if not sent:
+                    request_id, spent = None, 0.0
+                elif raw is None:
+                    request_id, spent = None, None  # sent, no answer: charge unknown
+                else:
+                    request_id, spent = _meta([raw])
+                if request_id is not None:
+                    ids.append(request_id)
+                total = credits + spent if credits is not None and spent is not None else None
+                error.request_meta = (",".join(ids) or None, total)  # type: ignore[attr-defined]
+                raise
             ids.append(request_id or "?")
             credits = credits + spent if spent is not None and credits is not None else None
         call = self._record(model, "decide", len(out), started, (",".join(ids) or None, credits))
@@ -172,9 +211,12 @@ class SIEBackend:
         results = self._call(lambda: self._sdk().encode(
             model, _items(texts), output_types=["dense"],
             provision_timeout_s=PROVISION_TIMEOUT_S, max_oom_retries=MAX_OOM_RETRIES))
-        validate.check_count(results, len(texts), "embed")
-        rows = [r.get("dense") if isinstance(r, dict) else None for r in results]
-        out = validate.vectors(len(texts), rows, dims if isinstance(dims, int) else None)
+        def check() -> list[list[float]]:
+            validate.check_count(results, len(texts), "embed")
+            rows = [r.get("dense") if isinstance(r, dict) else None for r in results]
+            return validate.vectors(len(texts), rows, dims if isinstance(dims, int) else None)
+
+        out = _checked(results, check)
         return out, self._record(model, "embed", len(texts), started,
                                  validate.request_meta(results))
 
@@ -188,6 +230,6 @@ class SIEBackend:
             provision_timeout_s=PROVISION_TIMEOUT_S, max_oom_retries=MAX_OOM_RETRIES))
         if not isinstance(result, dict):
             raise ModelUnavailable("invalid model response: rerank result is not an object")
-        out = validate.rerank_scores(len(documents), result.get("scores"))
+        out = _checked([result], lambda: validate.rerank_scores(len(documents), result.get("scores")))
         return out, self._record(model, "rerank", len(documents), started,
                                  validate.request_meta([result]))
