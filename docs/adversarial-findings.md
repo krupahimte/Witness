@@ -6,7 +6,7 @@ the marker. Data is MOCK; `fixtures/adversarial/MOCK-pytest92-junit.xml` is real
 pytest 9.2.0 output for a synthetic test file (`MOCK-test_real.py.txt`).
 
 Run: `uv run python -m pytest -q -p no:randomly tests/test_b_adversarial_*.py`
-(54 passed, 11 xfailed). Full suite: 407 passed, 1 skipped, 11 xfailed.
+(57 passed, 8 xfailed). Full suite: 474 passed, 1 skipped, 8 xfailed.
 
 Files: `M` = `tests/test_b_adversarial_matching.py`, `E` = `..._extraction.py`,
 `R` = `..._redaction.py`.
