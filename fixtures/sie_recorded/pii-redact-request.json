@@ -1,0 +1,9 @@
+{
+ "model": "superlinked/pii-redact",
+ "response": "pii-redact-response.json",
+ "note": "Inputs of the recorded call, transcribed from README.md. Item i was sent with id str(i).",
+ "texts": [
+  "AssertionError: assert 'tests.another_module' not in dict_keys(['sys', 'builtins'])",
+  "Login failed for jane.doe@example.com from 10.0.0.12, token=abc123"
+ ]
+}

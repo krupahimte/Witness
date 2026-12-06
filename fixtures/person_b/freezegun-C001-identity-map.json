@@ -1,0 +1,7 @@
+[
+    {
+        "node_id":  "tests/test_class_import.py::test_import_after_start",
+        "evidence":  "pytest-repeat --repeat-scope=session --count=2 appends [\u003cordinal\u003e-\u003ccount\u003e] to the collected node; [2-2] is the second same-process execution of this unparameterized test (see C001 README). Reviewed against the trigger command.",
+        "identity":  "[null, \"tests.test_class_import\", \"test_import_after_start[2-2]\"]"
+    }
+]

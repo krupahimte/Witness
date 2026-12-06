@@ -1,0 +1,30 @@
+# MOCK: source of the synthetic tests behind MOCK-pytest92-junit.xml (.txt so pytest never collects it; XML line numbers count from the line after this header).
+import pytest
+
+@pytest.fixture
+def bad_teardown():
+    yield
+    raise RuntimeError("teardown broke")
+
+@pytest.fixture
+def bad_setup():
+    raise RuntimeError("setup broke")
+
+def test_fail_then_teardown_error(bad_teardown):
+    assert 3 == 2
+
+def test_setup_error(bad_setup):
+    pass
+
+def load():
+    raise FileNotFoundError("missing.cfg")
+
+def test_chained():
+    try:
+        load()
+    except FileNotFoundError as e:
+        raise RuntimeError("config failed") from e
+
+@pytest.mark.parametrize("v", ["a b", "é☃", "a::b"])
+def test_param(v):
+    assert v == "x"
