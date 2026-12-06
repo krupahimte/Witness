@@ -189,9 +189,9 @@ def parse_exception(
 def junit_error_phase(observation: TestExecutionRecord) -> str | None:
     """Blocked reason for a JUnit <error> row, or None for any other row.
 
-    pytest writes 'failed on setup with ...' or 'failed on teardown with ...'
-    in the message; anything else (collection failure, internal error, other
-    producers) keeps the error visible without guessing its phase.
+    pytest writes 'failed on setup with ...', 'failed on teardown with ...',
+    'collection failure' or 'internal error' in the message; anything else
+    (other producers) keeps the error visible without guessing its phase.
     """
     if observation.source_metadata.get("xml_status") != "error":
         return None
@@ -202,6 +202,10 @@ def junit_error_phase(observation: TestExecutionRecord) -> str | None:
             return "setup_error"
         if message.startswith("failed on teardown with "):
             return "teardown_error"
+        if message == "collection failure":
+            return "collection_error"
+        if message == "internal error":
+            return "internal_error"
     return "error_phase_unknown"
 
 

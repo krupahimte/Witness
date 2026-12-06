@@ -140,8 +140,9 @@ def test_cli_records_setup_errors_as_blocked(tmp_path, capsys):
 @pytest.mark.parametrize(("message", "reason"), [
     ('failed on setup with "RuntimeError: x"', "setup_error"),
     ('failed on teardown with "RuntimeError: x"', "teardown_error"),
-    ("collection failure", "error_phase_unknown"),
-    ("internal error", "error_phase_unknown"),
+    ("collection failure", "collection_error"),
+    ("internal error", "internal_error"),
+    ("MOCK error from another JUnit producer", "error_phase_unknown"),
     (None, "error_phase_unknown"),
 ])
 def test_junit_error_is_blocked_with_its_phase(message, reason):
@@ -160,7 +161,7 @@ def test_cli_never_drops_a_junit_error_and_still_skips_passes(tmp_path):
             '<testcase classname="tests.t" name="test_s" nodeid="tests/t.py::test_s">'
             '<skipped message="no"/></testcase>'
             '<testcase classname="tests.t" name="test_c" nodeid="tests/t.py::test_c">'
-            '<error message="collection failure">ImportError</error></testcase>'
+            '<error message="MOCK error from another producer">boom</error></testcase>'
             "</testsuite>").encode()
     source = tmp_path / "o.jsonl"
     source.write_text("".join(r.model_dump_json() + "\n" for r in read(data)),

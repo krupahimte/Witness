@@ -33,9 +33,9 @@ A JUnit `error` element is ingested as `UNKNOWN` and is never promoted. It is
 never dropped either: the CLI writes it to `blocked.jsonl` (and its count)
 with `outcome is UNKNOWN, not FAIL` and a phase reason. pytest's
 `failed on setup with ...` message gives `setup_error`, `failed on teardown
-with ...` gives `teardown_error`, and any other message (`collection failure`,
-`internal error`, other producers) gives `error_phase_unknown`. Passes and
-skips are still not written. A suite start time precedes the failure, so using it as
+with ...` gives `teardown_error`, `collection failure` gives `collection_error`,
+`internal error` gives `internal_error`, and any other message (other
+producers) gives `error_phase_unknown`. Passes and skips are still not written. A suite start time precedes the failure, so using it as
 `failed_at` keeps prior-only history conservative. `failure_id` is
 `wx-` plus a hash of the execution ID, so reimporting gives the same episode.
 
