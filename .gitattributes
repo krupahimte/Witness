@@ -1,0 +1,3 @@
+# Evidence hashes refer to the captured bytes, including original line endings.
+eval/results/** -text
+eval/inputs/** -text

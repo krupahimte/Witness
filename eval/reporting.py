@@ -59,7 +59,14 @@ def write_report(reports: list[dict], output: Path, *, toy: bool = False) -> Non
         writer = csv.DictWriter(file, fieldnames=list(strata[0]))
         writer.writeheader()
         writer.writerows(strata)
-    title = "TOY / arithmetic check — not benchmark results" if toy else "Witness pilot evaluation"
+    if toy:
+        title = "TOY / arithmetic check — not benchmark results"
+    elif all(r["by_origin"]["natural"]["episodes"] == 0 for r in reports):
+        title = "Constructed development pilot\nCorrelated controls; not a held-out benchmark"
+    elif all(r["metrics"]["verified_causes"] == 0 for r in reports):
+        title = "Pipeline integration check\nNo independently verified cause denominator"
+    else:
+        title = "Witness pilot evaluation"
     lines = [title, "", "Counts and rates: comparison.csv. Empty fields mean N/A.",
              "Natural and constructed strata and uncertainty: score JSON files.",
              "No raw logs, labels or private evidence are copied into this report.", ""]

@@ -8,7 +8,7 @@ def test_pilot_retains_duplicate_target_executions_and_matches_documented_assert
     path.write_text('''<testsuites><testsuite>
       <testcase classname="tests.test_class_import" name="test_import_after_start[1-2]"/>
       <testcase classname="tests.test_class_import" name="test_import_after_start[2-2]">
-        <failure>assert 'tests.another_module' not in sys.modules.keys()</failure>
+        <failure>&gt; assert 'tests.another_module' not in sys.modules.keys()</failure>
       </testcase>
       <testcase classname="other" name="test_import_after_start"/>
     </testsuite></testsuites>''')
@@ -22,3 +22,15 @@ def test_pilot_skips_and_setup_errors_are_not_passes(tmp_path):
     path.write_text('''<testsuite><testcase classname="tests.test_class_import"
       name="test_import_after_start"><error>missing import</error></testcase></testsuite>''')
     assert target_outcomes(path)[0]["outcome"] == "error"
+
+
+def test_context_line_is_not_the_assertion_that_failed(tmp_path):
+    path = tmp_path/"other-assertion.xml"
+    path.write_text('''<testsuite><testcase classname="tests.test_class_import"
+      name="test_import_after_start[2-2]"><failure>
+        assert 'tests.another_module' not in sys.modules.keys()
+&gt;      assert another_module.get_datetime() is datetime.datetime
+E       AssertionError: wrong datetime class
+      </failure></testcase></testsuite>''')
+    result = target_outcomes(path)[0]
+    assert result["outcome"] == "failed" and not result["documented_assertion_seen"]

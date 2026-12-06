@@ -42,10 +42,13 @@ def target_outcomes(xml: Path, node: str = NODE) -> list[dict]:
         detail = failure if failure is not None else error
         text = (detail.text or "") if detail is not None else ""
         # This is a factual symptom check, NOT a diagnosis or an answer label.
-        documented_assertion = "assert 'tests.another_module' not in sys.modules.keys()"
+        # The assertion may also occur in a harmless source-context line when
+        # a LATER assertion failed. Only pytest's pointed '>' line is evidence.
+        documented_assertion = re.compile(
+            r"(?m)^>\s+assert ['\"]tests\.another_module['\"] not in sys\.modules\.keys\(\)")
         outcomes.append({"ordinal": len(outcomes)+1, "reported_name": test.get("name"),
                          "outcome": outcome,
-                         "documented_assertion_seen": documented_assertion in text})
+                         "documented_assertion_seen": bool(documented_assertion.search(text))})
     return outcomes
 
 
