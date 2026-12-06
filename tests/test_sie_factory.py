@@ -94,3 +94,27 @@ def test_make_backend_none_and_recorded():
     assert isinstance(backend, NullBackend) and provenance["backend"] == "none"
     backend, provenance = factory.make_backend("recorded")
     assert isinstance(backend, RecordedBackend) and provenance["backend"] == "recorded"
+
+
+def test_make_backend_sie_records_an_absolute_cache_dir(monkeypatch, tmp_path):
+    monkeypatch.setenv("SIE_API_KEY", "MOCK-not-a-key")
+    monkeypatch.setattr(factory, "sdk_available", lambda: True)
+    monkeypatch.chdir(tmp_path)
+    backend, provenance = factory.make_backend("sie", 5, Path("relative-cache"), 2)
+    assert provenance["cache_dir"] == str(tmp_path.resolve() / "relative-cache")
+    assert Path(provenance["cache_dir"]).is_absolute()
+    assert backend.inner.cache_dir.is_absolute()
+
+
+def test_credits_used_is_a_known_zero_only_where_nothing_can_spend():
+    from witness.sie.budget import BudgetedBackend
+    for kind in ("none", "recorded"):
+        backend, provenance = factory.make_backend(kind)
+        assert factory.complete_provenance(provenance, backend, [], {})["credits_used"] == 0.0
+    budget = BudgetedBackend(NullBackend(), 5, 1)
+    budget.credits_unknown = True  # MOCK: a charge came back unknown
+    assert factory.complete_provenance({"backend": "sie"}, budget, [], {})["credits_used"] is None
+    budget.credits_unknown = False
+    assert factory.complete_provenance({"backend": "sie"}, budget, [], {})["credits_used"] == 0.0
+    assert factory.complete_provenance({"backend": "MOCK"}, NullBackend(), [], {})[
+        "credits_used"] is None

@@ -145,7 +145,7 @@ def test_quarantined_flag_is_recorded(tmp_path, saved):
     assert details["input"]["backend"] == "none"
     assert details["sie_ledger"] is None
     assert details["provenance"]["backend"] == "none"
-    assert details["provenance"]["credits_used"] is None
+    assert details["provenance"]["credits_used"] == 0.0
     assert details["provenance"]["redaction_version"]
 
 

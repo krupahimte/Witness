@@ -78,10 +78,10 @@ def make_backend(
         raise BackendError("the credit cap and the per-request ceiling must be above 0")
     if not os.environ.get("SIE_API_KEY") or not sdk_available():
         raise BackendError("the sie backend needs SIE_API_KEY set and sie_sdk installed")
-    folder = Path(cache_dir if cache_dir is not None else DEFAULT_DIR)
+    folder = Path(cache_dir if cache_dir is not None else DEFAULT_DIR).resolve()
     backend = BudgetedBackend(CachedBackend(SIEBackend(), folder), max_credits,
                               max_credits_per_request)
-    provenance |= {"cache_dir": str(folder.resolve()), "max_credits": float(max_credits),
+    provenance |= {"cache_dir": str(folder), "max_credits": float(max_credits),
                    "max_credits_per_request": float(max_credits_per_request)}
     return backend, provenance
 
@@ -93,18 +93,25 @@ def complete_provenance(
     """Add the model ids, the revisions seen in calls and the credits used.
 
     Revisions come only from calls actually made (no extra network call); a
-    configured model that was not called has revision None. credits_used is
-    None when the backend keeps no budget or the spend became unknown.
+    configured model that was not called has revision None.
+    credits_used: 0.0 for the none and recorded backends (they cannot spend);
+    the budget's running total for a budgeted backend; None only when a charge
+    is genuinely unknown (the spend became unknown, or an unbudgeted backend).
     """
     seen: dict[str, str | None] = {}
     for call in calls:
         if call.revision is not None or call.model not in seen:
             seen[call.model] = call.revision
     ids = list(dict.fromkeys([*models.values(), *seen]))
-    unknown = getattr(backend, "credits_unknown", True)
-    used = getattr(backend, "credits_used", None)
+    used: float | None
+    if hasattr(backend, "credits_used"):
+        used = None if getattr(backend, "credits_unknown", True) else backend.credits_used
+    elif provenance.get("backend") in ("none", "recorded"):
+        used = 0.0  # known zero: these backends make no metered request
+    else:
+        used = None
     return dict(provenance) | {
         "models": {slot: model for slot, model in models.items()},
         "model_revisions": {model: seen.get(model) for model in ids},
-        "credits_used": None if unknown else used,
+        "credits_used": used,
     }

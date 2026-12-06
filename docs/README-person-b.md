@@ -107,7 +107,7 @@ This is the honest answer: C001 needs two runs in the same Python process, and n
 - `subprocess_elapsed_s`: the sum of every rerun's pytest subprocess elapsed seconds (`RunResult.duration_s`), xdist runs included. It is wall time per subprocess, not CPU time. `0` when no rerun ran.
 - `subprocess_elapsed_from`: `"this run"`, or `"saved runs"` in replay mode (those times were measured when the saved runs ran, not now).
 - `sie_ledger`: one entry per SIE call attempt (model, task, items, requests, request_id, credits charged if reported, cached, error, refused, over_ceiling, credits_used_after), including calls that failed validation and calls the credit cap refused. `null` when the backend keeps no ledger (`none`, `recorded`).
-- `provenance`: backend kind, `sie_sdk` version (null if not importable), configured model ids, the revision of each model seen in a call (null if not called), cache dir, credit cap, per-request ceiling, credits used (null when not budgeted or unknown) and the redaction version.
+- `provenance`: backend kind, `sie_sdk` version (null if not importable), configured model ids, the revision of each model seen in a call (null if not called), cache dir (absolute path; null without a cache), credit cap, per-request ceiling (`max_credits_per_request`), credits used and the redaction version. `credits_used` is `0` for `--backend none` and `recorded` (a known zero: they make no metered request), the running total for `sie`, and null only when a charge is genuinely unknown.
 
 **Action mapping, A's name → C's route** (pending team agreement; recorded in `triage.json`):
 
