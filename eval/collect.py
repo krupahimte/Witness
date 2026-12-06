@@ -74,7 +74,8 @@ def load_run(folder: Path) -> tuple[Prediction, dict]:
     return prediction, metadata
 
 
-def collect(folders: list[Path], output: Path, source_commit: str, expected_ids: set[str] | None = None) -> dict:
+def collect(folders: list[Path], output: Path, source_commit: str, expected_ids: set[str] | None = None,
+            observations: Path | None = None) -> dict:
     if not re.fullmatch(r"[0-9a-f]{40}", source_commit):
         raise ValueError("record the full Person B source commit")
     loaded = [load_run(folder) for folder in folders]
@@ -87,6 +88,14 @@ def collect(folders: list[Path], output: Path, source_commit: str, expected_ids:
     execution_ids = [m["execution_id"] for _, m in loaded if m["execution_id"]]
     if len(execution_ids) != len(set(execution_ids)):
         raise ValueError("the same original execution appears in multiple episodes")
+    if observations is not None:
+        from eval.junit_cohort import selected_provenance
+        source_rows = [json.loads(line) for line in observations.read_text(encoding="utf-8").splitlines() if line.strip()]
+        if len(execution_ids) != len(loaded):
+            raise ValueError("source-provenance validation requires execution_id for every selected episode")
+        provenance = selected_provenance(source_rows, execution_ids)
+        for _, metadata in loaded:
+            metadata["original_observation_provenance"] = provenance[metadata["execution_id"]]
     output.mkdir(parents=True, exist_ok=False)
     # Preserve native JSON verbatim below. For scoring, do not call the sum of
     # parallel pytest-process wall times aggregate worker compute.
@@ -119,6 +128,7 @@ if __name__ == "__main__":
     parser.add_argument("folders", nargs="+", type=Path)
     parser.add_argument("--source-commit", required=True)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--observations", type=Path, help="original B observations; reject copied JUnit executions before scoring")
     args = parser.parse_args()
-    result = collect(args.folders, args.output, args.source_commit)
+    result = collect(args.folders, args.output, args.source_commit, observations=args.observations)
     print(f"Validated and collected {result['count']} native prediction(s).")
