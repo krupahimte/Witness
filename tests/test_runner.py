@@ -28,6 +28,10 @@ def test_hang():
     code = "import time; time.sleep(4); open(MARKER, 'w').close()".replace("MARKER", repr(MARKER))
     subprocess.Popen([sys.executable, "-c", code])
     time.sleep(60)
+
+def test_leaves_a_child():
+    code = "import time; time.sleep(2); open(MARKER, 'w').close()".replace("MARKER", repr(MARKER))
+    subprocess.Popen([sys.executable, "-c", code])
 '''
 TARGET_LINES = TARGET.splitlines()
 
@@ -84,13 +88,20 @@ def test_timeout_stops_child_processes(repo):
     assert not (repo.parent / "child_survived").exists()
 
 
+def test_child_is_stopped_after_a_normal_exit(repo):
+    """Person C's finding: on Windows a child outlived a parent that exited 0."""
+    assert run(repo, "test_leaves_a_child").outcome == "passed"  # exited normally
+    time.sleep(4)
+    assert not (repo.parent / "child_survived").exists()
+
+
 def test_secrets_are_not_passed_to_the_test(repo, monkeypatch):
     monkeypatch.setenv("WITNESS_TEST_SECRET", "x")
     assert run(repo, "test_no_secret").outcome == "passed"
 
 
 def test_python_that_cannot_start_still_gives_a_result(repo):
-    result = run(repo, "test_ok", python=repo / "no-python")
+    result = run(repo, "test_ok", python=repo / "missing" / "python")
     assert result.outcome == "error"
     assert "could not start" in result.output_tail
 

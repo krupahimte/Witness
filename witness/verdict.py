@@ -6,10 +6,14 @@ the same answer. History is not an input. Rules are checked top to bottom:
   0. results that belong to another failure, test or commit -> ValueError
   1. infra_signal (Person B's deterministic rule)            -> infra
   2. any rerun on the failing commit failed differently       -> unknown
-  3. 2+ matching failures, plus proof A or proof B            -> flake
+  3. 2+ matching failures, plus proof A or proof B, and the
+     same failure also seen on the last good commit (D47)     -> flake
   4. 6 alone + 2 whole-file matching failures, no passes,
      and every run on the last good commit passed             -> regression
   5. anything else                                            -> unknown
+
+Passes and failures on the failing commit alone cannot tell "flaky all along"
+from "a new bug that fails sometimes", so rule 3 needs the last good commit.
 """
 
 from collections.abc import Iterable
@@ -45,6 +49,7 @@ class Sorted:
     green: list[RunResult]      # last good commit
     matching: list[RunResult]   # red failures that match the original
     different: list[RunResult]  # red failures that match something else
+    green_matching: list[RunResult]  # green failures that match the original
 
 
 def _check_inputs(record: FailureRecord, results: list[RunResult]) -> None:
@@ -66,17 +71,18 @@ def sort_runs(record: FailureRecord, results: list[RunResult]) -> Sorted:
     original = from_record(record)
     red = [r for r in results if r.commit.startswith(record.commit)]
     green = [r for r in results if r not in red]
-    matching, different = [], []
-    for r in red:
+
+    def same_as_original(r: RunResult) -> str | None:
         if r.outcome != "failed":
-            continue
-        found = compare(original, from_run(r) or Signature(None))
-        if found in ("match", "message_match"):
-            matching.append(r)
-        elif found == "different":
-            different.append(r)
-        # "cant_tell" counts for nothing
-    return Sorted(red, green, matching, different)
+            return None
+        return compare(original, from_run(r) or Signature(None))
+
+    # "cant_tell" counts for nothing
+    matching = [r for r in red if same_as_original(r) in ("match", "message_match")]
+    different = [r for r in red if same_as_original(r) == "different"]
+    green_matching = [r for r in green
+                      if same_as_original(r) in ("match", "message_match")]
+    return Sorted(red, green, matching, different, green_matching)
 
 
 def _ids(runs: Iterable[RunResult]) -> list[str]:
@@ -115,6 +121,21 @@ def flake_proof(runs: Sorted) -> list[RunResult] | None:
     return None
 
 
+def failing_commit_proof(runs: Sorted, rules: Rules) -> list[RunResult] | None:
+    """Proof A or B on the failing commit, with enough matching failures.
+
+    Not enough for a flake on its own: see rule 3 and before_change_proof.
+    """
+    proof = flake_proof(runs)
+    return proof if proof and len(runs.matching) >= rules.stop_after_failures else None
+
+
+def before_change_proof(runs: Sorted) -> list[RunResult]:
+    """Decision D47: the same failure on the last good commit, so the test was
+    already flaky before this change."""
+    return runs.green_matching
+
+
 def regression_proof(record: FailureRecord, runs: Sorted, rules: Rules) -> bool:
     """Decision D25: fails alone and with its file, passes on the last good commit."""
     original_type = from_record(record).error_type or ""
@@ -145,6 +166,16 @@ def missing_evidence(record: FailureRecord, runs: Sorted, rules: Rules) -> str:
         return "the original failure was not reproduced"
     if count < rules.stop_after_failures:
         return f"only {count} matching failure(s); {rules.stop_after_failures} needed"
+    if failing_commit_proof(runs, rules):
+        if record.last_green_commit is None:
+            return ("fails intermittently, but there is no last good commit to show "
+                    "it failed before this change")
+        if not runs.green:
+            return ("fails intermittently, but it was not run on the last good "
+                    "commit to show it failed before this change")
+        return (f"fails intermittently, but never failed this way in "
+                f"{len(runs.green)} run(s) on the last good commit; "
+                f"it may be a new intermittent bug")
     if not any(r.outcome == "passed" for r in runs.red):
         if record.last_green_commit is None:
             return "fails every time, but there is no last good commit to compare"
@@ -175,9 +206,9 @@ def verdict(record: FailureRecord, results: list[RunResult], rules: Rules) -> Ve
             ),
             **counts,
         )
-    if (proof := flake_proof(runs)) and len(runs.matching) >= rules.stop_after_failures:
-        return Verdict(verdict="flake", action="quarantine_pr", evidence=_ids(proof),
-                       **counts)
+    if (proof := failing_commit_proof(runs, rules)) and (before := before_change_proof(runs)):
+        return Verdict(verdict="flake", action="quarantine_pr",
+                       evidence=_ids(proof + before), **counts)
     if regression_proof(record, runs, rules):
         return Verdict(verdict="regression", action="attribute",
                        evidence=_ids(runs.matching + runs.green), **counts)

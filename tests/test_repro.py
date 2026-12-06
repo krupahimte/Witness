@@ -39,9 +39,12 @@ def test_real_recipe_reproduces_an_order_problem(rules, git_repo, tmp_path):
         "def test_polluter(): STATE.append(1)\n"
         "def test_victim(): assert not STATE\n"
     )
+    good = commit_all(git_repo)  # the order problem is already here
+    (git_repo / "notes.txt").write_text("unrelated change\n")
     commit = commit_all(git_repo)
     record = mock_record(
-        commit=commit, last_green_commit=None, test_id="test_t.py::test_victim",
+        commit=commit, last_green_commit=good, test_id="test_t.py::test_victim",
+        error_signature="AssertionError: assert not [1]",
         stack_frames=[{"file": "test_t.py", "symbol": "test_victim", "line": 3}],
     )
     run_dir, done = record_investigation(
@@ -51,7 +54,8 @@ def test_real_recipe_reproduces_an_order_problem(rules, git_repo, tmp_path):
     write_recipe(run_dir, build_recipe(record, done.results, found, done.control_note))
 
     recipe = Recipe.model_validate_json((run_dir / "recipe.json").read_bytes())
-    by_axis = {step.axis: step for step in recipe.steps}
+    by_axis = {step.axis: step for step in recipe.steps if step.commit == commit}
+    assert [s.commit for s in recipe.steps][-1] == good  # it failed before, too
     tree = tmp_path / "repro"
     git(git_repo, "worktree", "add", "--detach", str(tree), commit)
     try:
@@ -66,11 +70,15 @@ def test_real_recipe_reproduces_an_order_problem(rules, git_repo, tmp_path):
 
 def test_flake_proof_a_recipe(rules):
     recipe = recipe_for(rules, runs(("passed", ALONE), ("failed", ALONE),
-                                    ("skipped", ALONE), ("failed", ALONE)))
-    [step] = recipe.steps
+                                    ("skipped", ALONE), ("failed", ALONE),
+                                    ("failed", ALONE, GREEN)))
+    step, before = recipe.steps
     assert (step.commit, step.exact, step.run_ids) == (RED, True, ["r1", "r2", "r4"])
     assert step.outcomes == {"passed": 1, "failed (matching)": 2}
     assert step.argv[-1] == "t.py::test_x"
+    # The step that shows it failed before this change too.
+    assert (before.commit, before.run_ids) == (GREEN, ["r5"])
+    assert before.outcomes == {"failed (matching)": 1}
     assert recipe.counts[0].skipped == 1  # shown in the counts, not as evidence
 
 

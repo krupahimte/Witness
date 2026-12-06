@@ -5,6 +5,8 @@ Order of work (decisions D30-D34):
     count is repeated once under exactly the same setting
   - when every run alone failed the same way, the test runs on the last good
     commit, then the whole-file runs come next
+  - once the failing commit shows a flake, the proving setting runs on the
+    last good commit until the same failure appears there (D47, D48)
   - it stops as soon as more runs cannot change the answer
 """
 
@@ -18,7 +20,9 @@ from witness.harness.axes import (
 from witness.harness.worktree import WorktreeError
 from witness.rules import Rules
 from witness.schemas import Axis, FailureRecord, RunResult
-from witness.verdict import answer_is_final, setting_key, sort_runs, verdict
+from witness.verdict import (
+    answer_is_final, failing_commit_proof, setting_key, sort_runs, verdict,
+)
 
 BROKEN_LIMIT = 2  # errors or timeouts in a row before an axis is skipped
 CONFIRMED_AXES = frozenset({"shuffled_order", "xdist"})
@@ -115,6 +119,11 @@ def investigate(
             results.append(result)
             on_axis.append(result)
             broken = broken + 1 if result.outcome in ("error", "timeout") else 0
+            if proof := failing_commit_proof(sort_runs(record, results), rules):
+                # More runs on the failing commit cannot make it a flake;
+                # only the last good commit can (D47).
+                note = _check_before_change(rules, run, record, results, proof)
+                return stop(check_now() or "answer_certain")
 
         if axis == "repeat" and not checked_green:
             checked_green = True
@@ -125,6 +134,33 @@ def investigate(
                 remaining.remove("isolation")
                 remaining.insert(0, "isolation")
     return stop(check_now() or "plan_finished")
+
+
+def _check_before_change(
+    rules: Rules, run: Runner, record: FailureRecord,
+    results: list[RunResult], proof: list[RunResult],
+) -> str | None:
+    """Decision D48: run the setting that proved the flake on the last good
+    commit until the same failure appears there.
+
+    Returns why the check could not be done, or None.
+    """
+    if record.last_green_commit is None:
+        return "no last good commit is known"
+    setting = _setting_of([r for r in proof if r.outcome == "failed"][-1])
+    for _ in range(rules.flake_control_runs):
+        if len(results) >= rules.rerun_budget:
+            return "the run budget ran out during the check"
+        attempt = 1 + sum(1 for r in results if r.axis == setting.axis
+                          and not r.commit.startswith(record.commit))
+        try:
+            result = run(setting, attempt, record.last_green_commit)
+        except WorktreeError as error:  # decision D34
+            return f"the last good commit could not be used: {error}"
+        results.append(result)
+        if result.outcome != "passed":
+            return None  # the answer is now final: flake, or unknown
+    return None
 
 
 def _check_last_good_commit(

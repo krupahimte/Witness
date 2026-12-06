@@ -14,7 +14,6 @@ Match = Literal["match", "message_match", "different", "cant_tell"]
 
 _TYPE = re.compile(r"^[A-Za-z_][\w.]*$")
 _HEX = re.compile(r"0x[0-9a-fA-F]+")
-_NUMBER = re.compile(r"\d+(\.\d+)?")
 
 
 @dataclass(frozen=True)
@@ -53,9 +52,10 @@ def from_run(result: RunResult) -> Signature | None:
 
 
 def normalize_message(message: str) -> str:
-    """Hide values that change from run to run, such as numbers and addresses."""
+    """First line, with memory addresses hidden. Numbers stay (decision D46):
+    'assert 7 == 2' is a different symptom from 'assert 3 == 2'."""
     message = _HEX.sub("<addr>", message.splitlines()[0] if message else "")
-    return " ".join(_NUMBER.sub("<n>", message).split())
+    return " ".join(message.split())
 
 
 def _same_type(a: str, b: str) -> bool:
@@ -84,11 +84,14 @@ def compare(original: Signature, rerun: Signature) -> Match:
         return "cant_tell"
     if not _same_type(original.error_type, rerun.error_type):
         return "different"
+    first, second = normalize_message(original.message), normalize_message(rerun.message)
     if original.frames:
         if not rerun.frames:
             return "cant_tell"
-        return "match" if _appears_in_order(original.frames, rerun.frames) else "different"
-    first, second = normalize_message(original.message), normalize_message(rerun.message)
+        if not _appears_in_order(original.frames, rerun.frames):
+            return "different"
+        # Same place, but a changed value is a changed symptom (D46).
+        return "different" if first and second and first != second else "match"
     if not first or not second:
         return "cant_tell"
     return "message_match" if first == second else "different"

@@ -21,8 +21,13 @@ def sig(error_type="AssertionError", message="", *frames):
 @pytest.mark.parametrize("original,rerun,expected", [
     # Same type and path: a real reproduction.
     (sig("AssertionError", "", TEST), sig("AssertionError", "", TEST, HELPER), "match"),
-    # Values in the message may change when the path matches.
-    (sig("AssertionError", "got 2", TEST), sig("AssertionError", "got 5", TEST), "match"),
+    # Same path, changed value: a different symptom (Person B's FINDING-1).
+    (sig("AssertionError", "assert 3 == 2", TEST),
+     sig("AssertionError", "assert 7 == 2", TEST), "different"),
+    (sig("AssertionError", "assert 3 == 2", TEST),
+     sig("AssertionError", "assert  3 == 2", TEST), "match"),
+    # A message missing on one side can't contradict the path.
+    (sig("AssertionError", "", TEST), sig("AssertionError", "assert 3 == 2", TEST), "match"),
     # Person B's case: the rerun hit a network error instead.
     (sig("AssertionError", "", TEST), sig("ConnectionError", "", CLIENT), "different"),
     # Same type, but a different place in the code.
@@ -39,9 +44,12 @@ def sig(error_type="AssertionError", message="", *frames):
     # The probe may give the qualified name where Person B gave the short one.
     (sig("ValueError", "", Frame("src/client.py", "send", 40)),
      sig("ValueError", "", CLIENT), "match"),
-    # No path: the message decides, ignoring numbers and addresses.
-    (sig("KeyError", "missing 3 at 0xAB"), sig("KeyError", "missing 7 at 0xCD"),
+    # No path: the message decides. Addresses are ignored, numbers are not
+    # (Person B's FINDING-2).
+    (sig("KeyError", "missing 3 at 0xAB"), sig("KeyError", "missing 3 at 0xCD"),
      "message_match"),
+    (sig("AssertionError", "assert 3 == 2"), sig("AssertionError", "assert 7 == 2"),
+     "different"),
     (sig("KeyError", "missing name"), sig("KeyError", "missing email"), "different"),
     # Not enough to compare: never counts as a match.
     (sig("AssertionError", ""), sig("AssertionError", ""), "cant_tell"),

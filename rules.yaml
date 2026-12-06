@@ -4,9 +4,10 @@ stop_after_failures: 2  # matching failures needed for a flake
 axis_order: [repeat, environment, isolation, shuffled_order, xdist]  # cheap first
 axis_runs: {repeat: 6, environment: 3, isolation: 2, shuffled_order: 5, xdist: 4}
 control_runs: 4         # last good commit; only if every run alone failed the same way
+flake_control_runs: 6   # last good commit; a flake must fail there too (D47, D48)
 quarantine_expiry_days: 14
-allowlist: []           # empty = deny every command; filled in at Step 9
-decide_threshold: null  # unset until calibrated with Person B
+allowlist: []           # extra agent commands: {name, argv: [regex, ...], rest: regex}; empty = none
+decide_threshold: null  # not chosen yet; agree the value with Person B
 
-# Person B: empty for fixture-based integration. Set model IDs when SIE is wired.
+# Person B: one model per line, as "name: model"
 models: {}

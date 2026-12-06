@@ -92,7 +92,7 @@ def _safe_type(name: str | None) -> str:
 def _failure_kind(result: RunResult, runs: Sorted) -> str:
     if result.outcome != "failed":
         return result.outcome
-    if result in runs.matching:
+    if result in runs.matching or result in runs.green_matching:
         return "failed (matching)"
     if result in runs.different:
         return "failed (different)"
