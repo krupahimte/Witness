@@ -29,8 +29,15 @@ python -m witness.extraction runs/ingestion/normalized/junit.jsonl --output OUT 
 | `last_green_commit` | `null` until there is prior passing evidence for the same target | — |
 | Model fields | `null` until backed by inference | — |
 
-A JUnit `error` element (setup or teardown failure) is ingested as `UNKNOWN`
-and is not promoted. A suite start time precedes the failure, so using it as
+A JUnit `error` element is ingested as `UNKNOWN` and is never promoted. It is
+never dropped either: the CLI writes it to `blocked.jsonl` (and its count)
+with `outcome is UNKNOWN, not FAIL` and a phase reason. pytest's
+`failed on setup with ...` message gives `setup_error`, `failed on teardown
+with ...` gives `teardown_error`, `collection failure` gives `collection_error`,
+`internal error` gives `internal_error`, and any other message (other
+producers) gives `error_phase_unknown`. A testcase with an unrecognized result
+marker (also `UNKNOWN`) is blocked the same way with `unrecognized_status`.
+Passes and skips are still not written. A suite start time precedes the failure, so using it as
 `failed_at` keeps prior-only history conservative. `failure_id` is
 `wx-` plus a hash of the execution ID, so reimporting gives the same episode.
 
@@ -39,6 +46,18 @@ removes tokens, key-value secrets, URL credentials, authorization headers,
 private keys, e-mail addresses, home directories and other absolute Windows
 paths. The checkout given by `--repo-root` becomes `<repo>/`. Numbers and
 assertion operands are kept. Model-based PII redaction is a later stage.
+
+## Known duplicate risk
+
+The same report bytes imported from two different paths give two separate
+observations, and so two episodes, because the artifact URI is part of the
+execution ID (FINDING-4, kept as a strict xfail; behaviour unchanged for now,
+and `test_cli_keeps_multiple_reports_with_identical_bytes` still expects
+separate observations). Consumers can detect such
+copies with `provenance.artifact_sha256` plus
+`source_metadata.testsuite_timestamp`: the same digest and the same timestamp
+mean the same run. The suite `hostname` and the CI job are not captured, so
+they cannot be used to tell copies apart.
 
 ## Reference case: fresh Freezegun capture (C001 target)
 

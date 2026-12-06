@@ -186,6 +186,32 @@ def parse_exception(
     return error_type, first.strip()[:MESSAGE_LIMIT]
 
 
+def junit_error_phase(observation: TestExecutionRecord) -> str | None:
+    """Blocked reason for a JUnit <error> or unrecognized-status row, else None.
+
+    pytest writes 'failed on setup with ...', 'failed on teardown with ...',
+    'collection failure' or 'internal error' in the message; anything else
+    (other producers) keeps the error visible without guessing its phase.
+    """
+    status = observation.source_metadata.get("xml_status")
+    if status == "unrecognized-status":
+        return "unrecognized_status"
+    if status != "error":
+        return None
+    attributes = observation.source_metadata.get("xml_status_attributes")
+    message = attributes.get("message") if isinstance(attributes, dict) else None
+    if isinstance(message, str):
+        if message.startswith("failed on setup with "):
+            return "setup_error"
+        if message.startswith("failed on teardown with "):
+            return "teardown_error"
+        if message == "collection failure":
+            return "collection_error"
+        if message == "internal error":
+            return "internal_error"
+    return "error_phase_unknown"
+
+
 def _event_time(observation: TestExecutionRecord) -> tuple[datetime | None, str | None, str | None]:
     if observation.timestamp is not None:
         return observation.timestamp, "observation_timestamp", None
@@ -211,6 +237,8 @@ def extract(
     reasons: list[str] = []
     if observation.outcome != "FAIL":
         reasons.append(f"outcome is {observation.outcome}, not FAIL")
+    if (phase := junit_error_phase(observation)) is not None:
+        reasons.append(phase)
 
     mapping = (identity_map or {}).get(observation.test_id)
     if observation.identity_kind == "pytest_node_id":
@@ -307,8 +335,10 @@ def main(argv: list[str] | None = None) -> int:
     episodes, blocked = [], []
     for line in args.observations.read_text(encoding="utf-8").splitlines():
         observation = TestExecutionRecord.model_validate_json(line)
-        if observation.outcome != "FAIL":
+        if observation.outcome != "FAIL" and junit_error_phase(observation) is None:
             continue  # passes and skips are history, not episodes
+        # JUnit <error> and unrecognized-status rows are UNKNOWN, so extract always
+        # blocks them: they are counted in blocked.jsonl instead of vanishing.
         result = extract(observation, identity_map=identity_map, repo_root=args.repo_root)
         (episodes if isinstance(result, Episode) else blocked).append(result)
 
