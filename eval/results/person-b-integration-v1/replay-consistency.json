@@ -1,0 +1,20 @@
+{
+  "original_no_model": {
+    "identical_decision": true,
+    "mismatched_fields": [],
+    "fresh_reruns": 19,
+    "replayed_evidence": 19,
+    "fresh_wall_s": 71.93063469999993,
+    "replay_wall_s": 0.054259600000023056,
+    "note": "Replay wall time is not an inference speedup or new CI cost."
+  },
+  "live_sie_cache_only": {
+    "identical_decision": true,
+    "mismatched_fields": [],
+    "fresh_reruns": 19,
+    "replayed_evidence": 19,
+    "fresh_wall_s": 100.26667660000021,
+    "replay_wall_s": 1.1792850000001636,
+    "note": "Replay wall time is not an inference speedup or new CI cost."
+  }
+}

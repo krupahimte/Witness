@@ -1,0 +1,17 @@
+{
+  "case_id": "M101",
+  "origin": "constructed",
+  "repo": "spulec/freezegun",
+  "test_id": "tests/test_class_import.py::test_import_after_start",
+  "last_green_commit": "b46da782a7a051081fd51577749cfc0074db0cc6",
+  "red_commit": "8bb8d974fc890dca1ceabea5c2f053cba9eb7ea6",
+  "commits": [
+    "4900947a14efee9dd1571ff1d86d6224413ab262",
+    "f95edcaa358ab92c27bc00136cec079a66bb0e44",
+    "b0a679ce26dc205981acbd472a487825fe8d6806",
+    "22deef0b47d62ed410bdf906a7e01f20a7c33989",
+    "8bb8d974fc890dca1ceabea5c2f053cba9eb7ea6"
+  ],
+  "bundle_sha256": "1cd887ff5292716a6787639a7b7d1f192e4af55b4a4d4416d3bada9eca535dc2",
+  "scope": "Five-commit constructed development history; not held-out."
+}

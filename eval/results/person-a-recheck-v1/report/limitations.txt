@@ -1,0 +1,9 @@
+Constructed development pilot
+Correlated controls; not a held-out benchmark
+
+Counts and rates: comparison.csv. Empty fields mean N/A.
+Natural and constructed strata and uncertainty: score JSON files.
+No raw logs, labels or private evidence are copied into this report.
+
+no_model_triage: Pilot selection is not a representative production benchmark. Related episode variants are correlated; episode-level intervals are omitted.
+person_a_no_model: Pilot selection is not a representative production benchmark. Related episode variants are correlated; episode-level intervals are omitted.

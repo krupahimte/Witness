@@ -1,0 +1,25 @@
+{
+  "failure_id": "M102",
+  "repo": "spulec/freezegun",
+  "commit": "a9e2ec3fddd637ec39369c5d01e77c9b5c17ff7a",
+  "last_green_commit": "b46da782a7a051081fd51577749cfc0074db0cc6",
+  "failed_at": "2026-12-06T17:43:40.182337Z",
+  "test_id": "tests/test_class_import.py::test_import_after_start",
+  "error_signature": "AssertionError: assert <class 'datetime.datetime'> is FakeDatetime",
+  "error_type": "AssertionError",
+  "stack_frames": [
+    {
+      "file": "tests/test_class_import.py",
+      "symbol": "test_import_after_start",
+      "line": 140
+    }
+  ],
+  "log_redacted": "def test_import_after_start():\n        with freeze_time('2012-01-14'):\n            assert 'tests.another_module' not in sys.modules.keys()\n            from tests import another_module\n    \n            # Reals\n            assert another_module.get_datetime() is datetime.datetime\n>           assert another_module.get_datetime() is FakeDatetime\nE           AssertionError: assert <class 'datetime.datetime'> is FakeDatetime\nE            +  where <class 'datetime.datetime'> = <function get_datetime at 0x000002031C6BB920>()\nE            +    where <function get_datetime at 0x000002031C6BB920> = <module 'tests.another_module' from '<repo>/tests\\\\another_module.py'>.get_datetime\n\ntests\\test_class_import.py:140: AssertionError",
+  "cluster_id": null,
+  "similar_past": [],
+  "category_guess": null,
+  "category_conf": null,
+  "decide": null,
+  "decide_conf": null,
+  "infra_signal": false
+}

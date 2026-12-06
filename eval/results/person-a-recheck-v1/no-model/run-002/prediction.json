@@ -1,0 +1,22 @@
+{
+  "failure_id": "E102",
+  "method": "person_a_no_model",
+  "config_id": "person-a-f20bd3d-no-model-e101-e102-v1",
+  "verdict": "unknown",
+  "action": "escalate",
+  "evidence": [
+    "ab3e336f4d594012bfc60147fae38866",
+    "4d54f7044f8e4330a1f50fcdf734fab7"
+  ],
+  "reason": "fails intermittently, but never failed this way in 6 run(s) on the last good commit; it may be a new intermittent bug",
+  "cost": {
+    "mode": "fresh",
+    "reruns": 9,
+    "worker_compute_s": null,
+    "wall_s": null,
+    "model_calls": 0,
+    "cache_hits": 0,
+    "spend_inr": 0.0
+  },
+  "ranked_commits": []
+}

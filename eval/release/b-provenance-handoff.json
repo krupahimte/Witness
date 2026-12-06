@@ -1,0 +1,21 @@
+{
+  "source_commit": "1dc59e61cf7a1beb32a4c67a8945514d5a702344",
+  "scope": "Synthetic adapter fixture only; not benchmark episodes or cause labels.",
+  "source_observations": 12,
+  "retained_observations": 6,
+  "duplicate_copies_removed": 6,
+  "retained_ids_unchanged": true,
+  "extracted_failures": 1,
+  "errors_blocked_with_reasons": 3,
+  "history_records": 2,
+  "native_b_cli_blocked_errors": 0,
+  "finding_3_published_cli_status": "still drops error rows at checked commit",
+  "c_adapter_status": "retains UNKNOWN/error records through B extraction API",
+  "raw_suite_key": [
+    "provenance.artifact_sha256",
+    "source_metadata.testsuite_timestamp"
+  ],
+  "per_execution_slot": "provenance.record_locator",
+  "old_scores_or_ids_modified": false,
+  "additional_sie_credits": 0
+}

@@ -1,0 +1,15 @@
+method,origin,episodes,eligible_regressions,false_quarantines,fqr,independent_groups
+no_model_triage,natural,1,0,0,,1
+no_model_triage,constructed,0,0,0,,0
+sie_assisted,natural,1,0,0,,1
+sie_assisted,constructed,0,0,0,,0
+rerun_all,natural,1,0,0,,1
+rerun_all,constructed,0,0,0,,0
+blanket_quarantine,natural,1,0,0,,1
+blanket_quarantine,constructed,0,0,0,,0
+always_escalate,natural,1,0,0,,1
+always_escalate,constructed,0,0,0,,0
+retry,natural,1,0,0,,1
+retry,constructed,0,0,0,,0
+exact_match,natural,1,0,0,,1
+exact_match,constructed,0,0,0,,0

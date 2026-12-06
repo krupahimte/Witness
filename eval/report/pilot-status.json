@@ -1,0 +1,52 @@
+{
+  "status": "pilot_evidence_pending_independent_review",
+  "witness_base_commit": "51132d2239298b08b32ce6e7eeb7f4bf5d597863",
+  "catalogue_commit": "3d68ced17a0ae63e48b3a1383662b178d7201d63",
+  "catalogue_url": "https://github.com/TestingResearchIllinois/idoft/blob/3d68ced17a0ae63e48b3a1383662b178d7201d63/py-data.csv",
+  "selection": "15 unique test/parameter cases from one small repository, at one detection SHA",
+  "candidate_entries": 15,
+  "attempted_entries": 15,
+  "reproduced_pending_review": 1,
+  "unresolved_hypothesis_probes": 12,
+  "collection_blocked_triggers": 2,
+  "independently_verified_labels": 0,
+  "verified_eligible_regressions": 0,
+  "false_quarantine_rate": null,
+  "c001_control_target_outcomes": [
+    [
+      "passed"
+    ],
+    [
+      "passed"
+    ],
+    [
+      "passed"
+    ]
+  ],
+  "c001_trigger_target_outcomes": [
+    [
+      "passed",
+      "failed"
+    ],
+    [
+      "passed",
+      "failed"
+    ],
+    [
+      "passed",
+      "failed"
+    ]
+  ],
+  "raw_evidence_location": "external private store; not committed",
+  "c001_capture_sha256": "0149d035a880952631ed28ee03c93210c543701383818ae1b942fdf287823d88",
+  "limitations": [
+    "One-repository convenience sample; not representative of IDoFT or production.",
+    "Only C001 has the source-documented same-process trigger. Other repeat probes do not establish their catalogue causes.",
+    "C011/C012 control nodes ran, but repeat parametrization changed their trigger IDs: pytest exit 4, zero collected targets.",
+    "The earlier --keep-duplicates C001 attempt collected only one execution. All initial blocked attempts are retained privately.",
+    "A's actual fresh-worktree repeat probe passed 3/3 and correctly returned unknown/escalate; this does not reproduce same-process state.",
+    "Public demonstration case; never claim it as a blind held-out case.",
+    "No independently reviewed answer key or eligible regression cohort yet. Real FQR is N/A.",
+    "No full SIE inference, ablation, product-fix comparison or production cost claim."
+  ]
+}

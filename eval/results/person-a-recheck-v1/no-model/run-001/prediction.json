@@ -1,0 +1,32 @@
+{
+  "failure_id": "E101",
+  "method": "person_a_no_model",
+  "config_id": "person-a-f20bd3d-no-model-e101-e102-v1",
+  "verdict": "regression",
+  "action": "escalate",
+  "evidence": [
+    "5552287c3db64bc4982b80dbe0112943",
+    "15f6e343ca604344afa0e621f5ad6447",
+    "83a50629c69f4687a81b46e2d2f54263",
+    "320edce7388e423cab58fae180c12839",
+    "879a40ec150a44a08b79244f7caf51e5",
+    "e0f9f0772e7c4084b48a40de7c01553c",
+    "cdc288b2438840fcbb188b9b970443b6",
+    "87d9b77b28b3488cbce1827457fc7e01",
+    "18e6adbfc8bd468eba55a30a3ce711fa",
+    "3fe0a15025a14620935c1bd7e57608e2",
+    "18b442b04d7a411dbb8deea1c4779627",
+    "f1c8a02f746a470dac1adf785289e8ae"
+  ],
+  "reason": "escalated tests/test_class_import.py::test_import_after_start: verdict regression",
+  "cost": {
+    "mode": "fresh",
+    "reruns": 12,
+    "worker_compute_s": null,
+    "wall_s": null,
+    "model_calls": 0,
+    "cache_hits": 0,
+    "spend_inr": 0.0
+  },
+  "ranked_commits": []
+}

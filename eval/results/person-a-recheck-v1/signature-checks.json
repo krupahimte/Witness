@@ -1,0 +1,10 @@
+{
+  "source_commit": "f20bd3dfc69ccb465f8253bc77ff0942fb90f295",
+  "scope": "Direct software probes, not benchmark episodes",
+  "checks": {
+    "same_frames_changed_values": "different",
+    "message_only_changed_values": "different",
+    "same_value_changed_address": "match"
+  },
+  "all_checks_passed": true
+}

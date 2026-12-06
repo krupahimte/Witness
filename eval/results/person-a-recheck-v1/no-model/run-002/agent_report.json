@@ -1,0 +1,32 @@
+{
+  "failure_id": "E102",
+  "test_id": "tests/test_class_import.py::test_import_after_start",
+  "route": "investigated",
+  "verdict": {
+    "failure_id": "E102",
+    "verdict": "unknown",
+    "evidence": [
+      "ab3e336f4d594012bfc60147fae38866",
+      "4d54f7044f8e4330a1f50fcdf734fab7"
+    ],
+    "pass_count": 1,
+    "fail_count": 2,
+    "missing_evidence": "fails intermittently, but never failed this way in 6 run(s) on the last good commit; it may be a new intermittent bug",
+    "suspects": null,
+    "action": "escalate"
+  },
+  "order": [
+    "repeat",
+    "environment",
+    "isolation",
+    "shuffled_order",
+    "xdist"
+  ],
+  "order_source": "rules",
+  "explanation_source": "code",
+  "outcome": "escalation",
+  "document": "escalation.md",
+  "expires": null,
+  "needs_approval": true,
+  "summary": "escalated tests/test_class_import.py::test_import_after_start: verdict unknown"
+}

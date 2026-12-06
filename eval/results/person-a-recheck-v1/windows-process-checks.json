@@ -1,0 +1,25 @@
+{
+  "source_commit": "f20bd3dfc69ccb465f8253bc77ff0942fb90f295",
+  "platform": "win32",
+  "checks": [
+    {
+      "scenario": "normal",
+      "parent_outcome": "passed",
+      "child_spawn_confirmed": true,
+      "child_survived": false,
+      "check_passed": true,
+      "child_marker_delay_s": 3,
+      "parent_timeout_s": 20
+    },
+    {
+      "scenario": "timeout",
+      "parent_outcome": "timeout",
+      "child_spawn_confirmed": true,
+      "child_survived": false,
+      "check_passed": true,
+      "child_marker_delay_s": 12,
+      "parent_timeout_s": 8
+    }
+  ],
+  "all_checks_passed": true
+}

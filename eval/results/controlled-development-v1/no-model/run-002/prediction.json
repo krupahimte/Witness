@@ -1,0 +1,23 @@
+{
+  "failure_id": "E102",
+  "method": "no_model_triage",
+  "config_id": "no-model-v1-constructed",
+  "verdict": "flake",
+  "action": "quarantine",
+  "evidence": [
+    "f49d3e6a0c2d4ad8b3c179b42f29decc",
+    "9eb25c8f2d1c4d2aaa54961e5ff9b17b",
+    "e555afbd72be4cd2bd6c091b8b9dac06"
+  ],
+  "reason": "flake: 2 matching failure(s), 1 pass(es) on the failing commit",
+  "cost": {
+    "mode": "fresh",
+    "reruns": 3,
+    "worker_compute_s": 7.0470000000000255,
+    "wall_s": 8.78138349999972,
+    "model_calls": 0,
+    "cache_hits": 0,
+    "spend_inr": 0.0
+  },
+  "ranked_commits": []
+}

@@ -1,0 +1,42 @@
+{
+  "cap_credits": "20.0",
+  "request_cap": 5,
+  "inference_requests_dispatched": 2,
+  "settled_credits": "3.000000",
+  "unknown_charge_requests": 0,
+  "rejected_quotes": [
+    {
+      "endpoint": "/v1/extract/superlinked/pii-redact",
+      "quoted_credits": "31",
+      "reason": "trial ceiling would be exceeded"
+    },
+    {
+      "endpoint": "/v1/extract/knowledgator/gliclass-instruct-large-v1.0",
+      "quoted_credits": "20",
+      "reason": "trial ceiling would be exceeded"
+    },
+    {
+      "endpoint": "/v1/extract/fastino/GLiNER2.5-Decide",
+      "quoted_credits": "15",
+      "reason": "trial ceiling would be exceeded"
+    },
+    {
+      "endpoint": "/v1/extract/knowledgator/gliclass-instruct-large-v1.0",
+      "quoted_credits": "20",
+      "reason": "trial ceiling would be exceeded"
+    },
+    {
+      "endpoint": "/v1/encode/Qwen/Qwen3-Embedding-4B",
+      "quoted_credits": "394",
+      "reason": "trial ceiling would be exceeded"
+    },
+    {
+      "endpoint": "/v1/score/Qwen/Qwen3-Reranker-0.6B",
+      "quoted_credits": "112",
+      "reason": "trial ceiling would be exceeded"
+    }
+  ],
+  "pii_cache_verified": true,
+  "pipeline_cache_hits_on_replay": 1,
+  "scope": "PII smoke plus live Decide; classification/embedding/reranking blocked by quote limits. No INR conversion or frontier LLM benchmark."
+}

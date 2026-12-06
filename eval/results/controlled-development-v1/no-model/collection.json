@@ -1,0 +1,82 @@
+{
+  "source_commit": "fe3132a00ddc6a485d9eef6e10f13619a24ef936",
+  "count": 2,
+  "runs": [
+    {
+      "failure_id": "E101",
+      "mode": "fresh",
+      "method": "no_model_triage",
+      "config_id": "no-model-v1-constructed",
+      "prediction_sha256": "9698d61071cb7723e72f01bc82f521dfd602a51eb1029cd39a4a92e83df2b712",
+      "triage_sha256": "4d660efbea1bdecbacab36aedb9b54d723096be949349dd1570e4854403ad711",
+      "run_results_sha256": "2b79d6f1edbc17da91637fa2624effb1cb0421abc76e4807819ce5b11ae07431",
+      "run_count": 12,
+      "outcomes": {
+        "passed": 4,
+        "failed": 8,
+        "error": 0,
+        "skipped": 0,
+        "timeout": 0
+      },
+      "axis_order": [
+        "repeat",
+        "environment",
+        "isolation",
+        "shuffled_order",
+        "xdist"
+      ],
+      "stop_reason": "enough_evidence",
+      "model_calls": [],
+      "versions": {
+        "triage": "witness-triage-v1",
+        "infra_rule": "infra-v1",
+        "triage_models": "triage-models-1+categories-1",
+        "retrieval": "retrieval-1",
+        "python": "3.12.12"
+      },
+      "backend": "NullBackend (no SIE backend configured)",
+      "execution_id": "9397019e928175f75417e4255032516b399ee24ba93f1606fd28c7af271c38d6",
+      "parallel_runs": false,
+      "model_errors": 1,
+      "cost_note": "B's worker_compute_s sums subprocess elapsed times; it is not measured aggregate parallel worker CPU time."
+    },
+    {
+      "failure_id": "E102",
+      "mode": "fresh",
+      "method": "no_model_triage",
+      "config_id": "no-model-v1-constructed",
+      "prediction_sha256": "8a945bd89eb654a76fcd322bea9dddf07efd4ac7d5849133b1ecfa23ff5e12ba",
+      "triage_sha256": "976350c05af2228ab0f8bf90bb089d1255b708e9a03d14d369d74fceedf60640",
+      "run_results_sha256": "badeae5f41e64e077068d3f07623284f40318f0414356fe9e20678c98cc4af65",
+      "run_count": 3,
+      "outcomes": {
+        "passed": 1,
+        "failed": 2,
+        "error": 0,
+        "skipped": 0,
+        "timeout": 0
+      },
+      "axis_order": [
+        "repeat",
+        "environment",
+        "isolation",
+        "shuffled_order",
+        "xdist"
+      ],
+      "stop_reason": "enough_evidence",
+      "model_calls": [],
+      "versions": {
+        "triage": "witness-triage-v1",
+        "infra_rule": "infra-v1",
+        "triage_models": "triage-models-1+categories-1",
+        "retrieval": "retrieval-1",
+        "python": "3.12.12"
+      },
+      "backend": "NullBackend (no SIE backend configured)",
+      "execution_id": "c514dedc72f290cb996da879f5f4c7a1efbd59f340915273574d0d13dff256ae",
+      "parallel_runs": false,
+      "model_errors": 1,
+      "cost_note": "B's worker_compute_s sums subprocess elapsed times; it is not measured aggregate parallel worker CPU time."
+    }
+  ]
+}

@@ -1,0 +1,284 @@
+[
+  {
+    "candidate": "C011",
+    "repo": "spulec/freezegun",
+    "commit": "b46da782a7a051081fd51577749cfc0074db0cc6",
+    "test_id": "tests/test_errors.py::test_ignore_errors_in_start[ImportError]",
+    "source_url": "https://github.com/TestingResearchIllinois/idoft/blob/master/py-data.csv",
+    "python": "Python 3.11.0",
+    "os": "Windows",
+    "os_release": "11",
+    "dependencies": [
+      "colorama==0.4.6",
+      "execnet==2.1.2",
+      "iniconfig==2.3.1",
+      "packaging==26.4",
+      "pluggy==1.7.0",
+      "pytest-randomly==5.1.0",
+      "pytest-repeat==0.9.4",
+      "pytest-xdist==3.8.0",
+      "pytest==8.3.5",
+      "python-dateutil==2.9.0.post0",
+      "six==1.17.0"
+    ],
+    "workers": 1,
+    "seed": null,
+    "timezone": "host default, unchanged and not independently measured",
+    "plugin_autoload": false,
+    "origin": "natural",
+    "status": "captured_pending_independent_review",
+    "executions": [
+      {
+        "attempt": 1,
+        "scenario": "control",
+        "started_at": "2026-12-06T08:25:08.952809+00:00",
+        "exit_status": 0,
+        "duration_s": 0.9673836000001756,
+        "target": "tests/test_errors.py::test_ignore_errors_in_start[ImportError]",
+        "repeat_count": 1,
+        "selection": [
+          "tests/test_errors.py::test_ignore_errors_in_start[ImportError]"
+        ],
+        "target_executions": [
+          {
+            "ordinal": 1,
+            "reported_name": "test_ignore_errors_in_start[ImportError]",
+            "outcome": "passed",
+            "documented_assertion_seen": false
+          }
+        ],
+        "blocker": null,
+        "artifact_sha256": "7fcafc5ec651f54c61180f16ea6a02c0b275413cf33096c426d035319b024698"
+      },
+      {
+        "attempt": 1,
+        "scenario": "trigger",
+        "started_at": "2026-12-06T08:25:09.919868+00:00",
+        "exit_status": 0,
+        "duration_s": 1.0078258999992613,
+        "target": "tests/test_errors.py::test_ignore_errors_in_start[ImportError]",
+        "repeat_count": 2,
+        "selection": [
+          "tests/test_errors.py::test_ignore_errors_in_start",
+          "-k",
+          "ImportError"
+        ],
+        "target_executions": [
+          {
+            "ordinal": 1,
+            "reported_name": "test_ignore_errors_in_start[ImportError-1-2]",
+            "outcome": "passed",
+            "documented_assertion_seen": false
+          },
+          {
+            "ordinal": 2,
+            "reported_name": "test_ignore_errors_in_start[ImportError-2-2]",
+            "outcome": "passed",
+            "documented_assertion_seen": false
+          }
+        ],
+        "blocker": null,
+        "artifact_sha256": "b83e712ae596acae907545cc97685922fe0cb16f146c1fe89e851f45c9fdfed3"
+      },
+      {
+        "attempt": 2,
+        "scenario": "control",
+        "started_at": "2026-12-06T08:25:10.928237+00:00",
+        "exit_status": 0,
+        "duration_s": 1.0017673000002105,
+        "target": "tests/test_errors.py::test_ignore_errors_in_start[ImportError]",
+        "repeat_count": 1,
+        "selection": [
+          "tests/test_errors.py::test_ignore_errors_in_start[ImportError]"
+        ],
+        "target_executions": [
+          {
+            "ordinal": 1,
+            "reported_name": "test_ignore_errors_in_start[ImportError]",
+            "outcome": "passed",
+            "documented_assertion_seen": false
+          }
+        ],
+        "blocker": null,
+        "artifact_sha256": "3359f2b53c854b6bedf5a34626e94dc8789d92ec2bb131b4a663612e67a124c0"
+      },
+      {
+        "attempt": 2,
+        "scenario": "trigger",
+        "started_at": "2026-12-06T08:25:11.930407+00:00",
+        "exit_status": 0,
+        "duration_s": 0.9784152000001995,
+        "target": "tests/test_errors.py::test_ignore_errors_in_start[ImportError]",
+        "repeat_count": 2,
+        "selection": [
+          "tests/test_errors.py::test_ignore_errors_in_start",
+          "-k",
+          "ImportError"
+        ],
+        "target_executions": [
+          {
+            "ordinal": 1,
+            "reported_name": "test_ignore_errors_in_start[ImportError-1-2]",
+            "outcome": "passed",
+            "documented_assertion_seen": false
+          },
+          {
+            "ordinal": 2,
+            "reported_name": "test_ignore_errors_in_start[ImportError-2-2]",
+            "outcome": "passed",
+            "documented_assertion_seen": false
+          }
+        ],
+        "blocker": null,
+        "artifact_sha256": "469ebd71e98e49fa04cf07b2424944843ab1134af86926540544dc2240738a25"
+      }
+    ],
+    "limitations": [
+      "Repeated same-process execution; not random isolated reruns.",
+      "Only the catalogue detection revision was executed; upstream fix not yet replayed.",
+      "No independent reviewer; excluded from verified benchmark denominators."
+    ],
+    "scope": "Collection repair only; repetition is a hypothesis probe, not a documented causal trigger."
+  },
+  {
+    "candidate": "C012",
+    "repo": "spulec/freezegun",
+    "commit": "b46da782a7a051081fd51577749cfc0074db0cc6",
+    "test_id": "tests/test_errors.py::test_ignore_errors_in_start[TypeError]",
+    "source_url": "https://github.com/TestingResearchIllinois/idoft/blob/master/py-data.csv",
+    "python": "Python 3.11.0",
+    "os": "Windows",
+    "os_release": "11",
+    "dependencies": [
+      "colorama==0.4.6",
+      "execnet==2.1.2",
+      "iniconfig==2.3.1",
+      "packaging==26.4",
+      "pluggy==1.7.0",
+      "pytest-randomly==5.1.0",
+      "pytest-repeat==0.9.4",
+      "pytest-xdist==3.8.0",
+      "pytest==8.3.5",
+      "python-dateutil==2.9.0.post0",
+      "six==1.17.0"
+    ],
+    "workers": 1,
+    "seed": null,
+    "timezone": "host default, unchanged and not independently measured",
+    "plugin_autoload": false,
+    "origin": "natural",
+    "status": "captured_pending_independent_review",
+    "executions": [
+      {
+        "attempt": 1,
+        "scenario": "control",
+        "started_at": "2026-12-06T08:25:13.472617+00:00",
+        "exit_status": 0,
+        "duration_s": 0.9102391999995234,
+        "target": "tests/test_errors.py::test_ignore_errors_in_start[TypeError]",
+        "repeat_count": 1,
+        "selection": [
+          "tests/test_errors.py::test_ignore_errors_in_start[TypeError]"
+        ],
+        "target_executions": [
+          {
+            "ordinal": 1,
+            "reported_name": "test_ignore_errors_in_start[TypeError]",
+            "outcome": "passed",
+            "documented_assertion_seen": false
+          }
+        ],
+        "blocker": null,
+        "artifact_sha256": "3937a1a7578a8e87f714f0ca4b8ebd64a1e00dfb0683472e4bc3aae298a58b26"
+      },
+      {
+        "attempt": 1,
+        "scenario": "trigger",
+        "started_at": "2026-12-06T08:25:14.383497+00:00",
+        "exit_status": 0,
+        "duration_s": 1.0610107000002245,
+        "target": "tests/test_errors.py::test_ignore_errors_in_start[TypeError]",
+        "repeat_count": 2,
+        "selection": [
+          "tests/test_errors.py::test_ignore_errors_in_start",
+          "-k",
+          "TypeError"
+        ],
+        "target_executions": [
+          {
+            "ordinal": 1,
+            "reported_name": "test_ignore_errors_in_start[TypeError-1-2]",
+            "outcome": "passed",
+            "documented_assertion_seen": false
+          },
+          {
+            "ordinal": 2,
+            "reported_name": "test_ignore_errors_in_start[TypeError-2-2]",
+            "outcome": "passed",
+            "documented_assertion_seen": false
+          }
+        ],
+        "blocker": null,
+        "artifact_sha256": "13c29a79f3fa2ce497e5b593f2cb55c628dfd9d251c8efcf0cede3a5a63d1c7d"
+      },
+      {
+        "attempt": 2,
+        "scenario": "control",
+        "started_at": "2026-12-06T08:25:15.443859+00:00",
+        "exit_status": 0,
+        "duration_s": 0.9965145999995002,
+        "target": "tests/test_errors.py::test_ignore_errors_in_start[TypeError]",
+        "repeat_count": 1,
+        "selection": [
+          "tests/test_errors.py::test_ignore_errors_in_start[TypeError]"
+        ],
+        "target_executions": [
+          {
+            "ordinal": 1,
+            "reported_name": "test_ignore_errors_in_start[TypeError]",
+            "outcome": "passed",
+            "documented_assertion_seen": false
+          }
+        ],
+        "blocker": null,
+        "artifact_sha256": "f303c3702d30618bf0bc53be492abbfaef47125544200a3b528da7582c513cff"
+      },
+      {
+        "attempt": 2,
+        "scenario": "trigger",
+        "started_at": "2026-12-06T08:25:16.440741+00:00",
+        "exit_status": 0,
+        "duration_s": 0.9396459999998115,
+        "target": "tests/test_errors.py::test_ignore_errors_in_start[TypeError]",
+        "repeat_count": 2,
+        "selection": [
+          "tests/test_errors.py::test_ignore_errors_in_start",
+          "-k",
+          "TypeError"
+        ],
+        "target_executions": [
+          {
+            "ordinal": 1,
+            "reported_name": "test_ignore_errors_in_start[TypeError-1-2]",
+            "outcome": "passed",
+            "documented_assertion_seen": false
+          },
+          {
+            "ordinal": 2,
+            "reported_name": "test_ignore_errors_in_start[TypeError-2-2]",
+            "outcome": "passed",
+            "documented_assertion_seen": false
+          }
+        ],
+        "blocker": null,
+        "artifact_sha256": "bb8fa4f28d741614b4424692060fe5161114b359d85ed744aa4530c974cfa7e8"
+      }
+    ],
+    "limitations": [
+      "Repeated same-process execution; not random isolated reruns.",
+      "Only the catalogue detection revision was executed; upstream fix not yet replayed.",
+      "No independent reviewer; excluded from verified benchmark denominators."
+    ],
+    "scope": "Collection repair only; repetition is a hypothesis probe, not a documented causal trigger."
+  }
+]

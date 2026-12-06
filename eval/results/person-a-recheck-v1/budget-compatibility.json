@@ -1,0 +1,14 @@
+{
+  "endpoint": "/v1/chat/completions",
+  "endpoint_status": "allowed through exact-payload preflight",
+  "strict_credit_cap": 20,
+  "prior_settled_credits": 3,
+  "new_live_requests": 0,
+  "additional_credits": 0,
+  "tested_quotes": [
+    184,
+    299
+  ],
+  "quote_test_scope": "offline fixtures; both rejected before dispatch under cap 20",
+  "outstanding_quote_policy": "Reserve entire quote until authoritative settlement; never infer a small final bill."
+}

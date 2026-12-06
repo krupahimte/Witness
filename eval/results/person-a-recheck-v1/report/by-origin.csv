@@ -1,0 +1,5 @@
+method,origin,episodes,eligible_regressions,false_quarantines,fqr,independent_groups
+no_model_triage,natural,0,0,0,,0
+no_model_triage,constructed,2,2,1,0.5,1
+person_a_no_model,natural,0,0,0,,0
+person_a_no_model,constructed,2,2,0,0.0,1

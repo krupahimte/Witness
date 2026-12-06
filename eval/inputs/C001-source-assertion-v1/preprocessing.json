@@ -1,0 +1,10 @@
+{
+  "version": "source-assertion-v1",
+  "source_episode_sha256": "28e0284e9cefdd35d49bd7504b73064e37aec268fa57cfa7915f3ec4b4de8e11",
+  "field": "record.error_signature",
+  "original_signature": "AssertionError: assert 'tests.another_module' not in dict_keys(['sys', 'builtins', '_frozen_importlib', '_imp', '_thread', '_warnings', '_weakref', 'winreg', '_io', 'marsh...l', 'multiprocessing.connection', 'multiprocessing.queues', 'concurrent.futures.process', 'concurrent.futures.thread'])",
+  "normalized_signature": "AssertionError: assert 'tests.another_module' not in sys.modules.keys()",
+  "reason": "Preserve the exact source assertion at the reported failing frame, omitting the incidental sys.modules dictionary expansion.",
+  "identity_and_timestamp_unchanged": true,
+  "source": "https://github.com/spulec/freezegun/blob/b46da782a7a051081fd51577749cfc0074db0cc6/tests/test_class_import.py#L135"
+}

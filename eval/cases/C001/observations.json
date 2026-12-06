@@ -1,0 +1,177 @@
+{
+  "candidate": "C001",
+  "repo": "spulec/freezegun",
+  "commit": "b46da782a7a051081fd51577749cfc0074db0cc6",
+  "test_id": "tests/test_class_import.py::test_import_after_start",
+  "source_url": "https://github.com/spulec/freezegun/pull/407",
+  "python": "Python 3.11.0",
+  "os": "Windows",
+  "os_release": "11",
+  "dependencies": [
+    "colorama==0.4.6",
+    "iniconfig==2.3.1",
+    "packaging==26.4",
+    "pluggy==1.7.0",
+    "pytest==8.3.5",
+    "pytest-repeat==0.9.4",
+    "python-dateutil==2.9.0.post0",
+    "six==1.17.0"
+  ],
+  "workers": 1,
+  "seed": null,
+  "timezone": "host default, unchanged and not independently measured",
+  "plugin_autoload": false,
+  "origin": "natural",
+  "status": "captured_pending_independent_review",
+  "command_template": [
+    "python",
+    "-m",
+    "pytest",
+    "-vv",
+    "-o",
+    "addopts=",
+    "-p",
+    "no:randomly",
+    "-p",
+    "no:cacheprovider",
+    "-p",
+    "pytest_repeat",
+    "--repeat-scope=session",
+    "--count=<1 or 2>",
+    "tests/test_class_import.py::test_import_after_start",
+    "--junitxml=<private-report>"
+  ],
+  "executions": [
+    {
+      "attempt": 1,
+      "scenario": "control",
+      "started_at": "2026-12-04T18:09:24.369782+00:00",
+      "exit_status": 0,
+      "duration_s": 1.6021073000010801,
+      "target": "tests/test_class_import.py::test_import_after_start",
+      "repeat_count": 1,
+      "target_executions": [
+        {
+          "ordinal": 1,
+          "reported_name": "test_import_after_start",
+          "outcome": "passed",
+          "documented_assertion_seen": false
+        }
+      ],
+      "blocker": null
+    },
+    {
+      "attempt": 1,
+      "scenario": "trigger",
+      "started_at": "2026-12-04T18:09:25.972186+00:00",
+      "exit_status": 1,
+      "duration_s": 1.8787485000011657,
+      "target": "tests/test_class_import.py::test_import_after_start",
+      "repeat_count": 2,
+      "target_executions": [
+        {
+          "ordinal": 1,
+          "reported_name": "test_import_after_start[1-2]",
+          "outcome": "passed",
+          "documented_assertion_seen": false
+        },
+        {
+          "ordinal": 2,
+          "reported_name": "test_import_after_start[2-2]",
+          "outcome": "failed",
+          "documented_assertion_seen": true
+        }
+      ],
+      "blocker": null
+    },
+    {
+      "attempt": 2,
+      "scenario": "control",
+      "started_at": "2026-12-04T18:09:27.850339+00:00",
+      "exit_status": 0,
+      "duration_s": 1.622096099999908,
+      "target": "tests/test_class_import.py::test_import_after_start",
+      "repeat_count": 1,
+      "target_executions": [
+        {
+          "ordinal": 1,
+          "reported_name": "test_import_after_start",
+          "outcome": "passed",
+          "documented_assertion_seen": false
+        }
+      ],
+      "blocker": null
+    },
+    {
+      "attempt": 2,
+      "scenario": "trigger",
+      "started_at": "2026-12-04T18:09:29.473192+00:00",
+      "exit_status": 1,
+      "duration_s": 1.379132899999604,
+      "target": "tests/test_class_import.py::test_import_after_start",
+      "repeat_count": 2,
+      "target_executions": [
+        {
+          "ordinal": 1,
+          "reported_name": "test_import_after_start[1-2]",
+          "outcome": "passed",
+          "documented_assertion_seen": false
+        },
+        {
+          "ordinal": 2,
+          "reported_name": "test_import_after_start[2-2]",
+          "outcome": "failed",
+          "documented_assertion_seen": true
+        }
+      ],
+      "blocker": null
+    },
+    {
+      "attempt": 3,
+      "scenario": "control",
+      "started_at": "2026-12-04T18:09:30.852631+00:00",
+      "exit_status": 0,
+      "duration_s": 1.4298999999991793,
+      "target": "tests/test_class_import.py::test_import_after_start",
+      "repeat_count": 1,
+      "target_executions": [
+        {
+          "ordinal": 1,
+          "reported_name": "test_import_after_start",
+          "outcome": "passed",
+          "documented_assertion_seen": false
+        }
+      ],
+      "blocker": null
+    },
+    {
+      "attempt": 3,
+      "scenario": "trigger",
+      "started_at": "2026-12-04T18:09:32.282297+00:00",
+      "exit_status": 1,
+      "duration_s": 1.4787181000010605,
+      "target": "tests/test_class_import.py::test_import_after_start",
+      "repeat_count": 2,
+      "target_executions": [
+        {
+          "ordinal": 1,
+          "reported_name": "test_import_after_start[1-2]",
+          "outcome": "passed",
+          "documented_assertion_seen": false
+        },
+        {
+          "ordinal": 2,
+          "reported_name": "test_import_after_start[2-2]",
+          "outcome": "failed",
+          "documented_assertion_seen": true
+        }
+      ],
+      "blocker": null
+    }
+  ],
+  "limitations": [
+    "Repeated same-process execution; not random isolated reruns.",
+    "Only the catalogue detection revision was executed; upstream fix not yet replayed.",
+    "No independent reviewer; excluded from verified benchmark denominators."
+  ]
+}

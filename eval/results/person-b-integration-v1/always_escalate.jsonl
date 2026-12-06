@@ -1,0 +1,1 @@
+{"failure_id":"wx-9a9afeddb5d246da954ac09c","method":"always_escalate","config_id":"always_escalate-v1","verdict":"unknown","action":"escalate","evidence":[],"reason":"workload reference: investigate every episode","cost":{"mode":"policy_only","reruns":0,"worker_compute_s":null,"wall_s":null,"model_calls":0,"cache_hits":0,"spend_inr":null},"ranked_commits":[]}

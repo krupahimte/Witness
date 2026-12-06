@@ -1,0 +1,9 @@
+# Historical candidate environment only; do not install into Witness's environment.
+colorama==0.4.6
+iniconfig==2.3.1
+packaging==26.4
+pluggy==1.7.0
+pytest==8.3.5
+pytest-repeat==0.9.4
+python-dateutil==2.9.0.post0
+six==1.17.0
