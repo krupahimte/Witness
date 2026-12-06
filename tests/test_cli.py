@@ -140,6 +140,8 @@ def test_quarantined_flag_is_recorded(tmp_path, saved):
     details = only_triage(tmp_path)
     assert details["existing_quarantine_evidence"] is True
     assert details["input"]["quarantined"] is True
+    assert details["errors"] == [] and details["models_skipped"] is True
+    assert "models skipped: no_model_triage" in details["notes"]
     assert details["input"]["backend"] == "none"
     assert details["sie_ledger"] is None
     assert details["provenance"]["backend"] == "none"

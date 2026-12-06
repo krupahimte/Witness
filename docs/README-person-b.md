@@ -48,7 +48,7 @@ uv run python -m pytest -q -p no:randomly          # Windows: add --basetemp <em
 
 | `--method` | `--backend` | What it does |
 |---|---|---|
-| `no_model_triage` | `none` | Infra rule shortcut (0 reruns if it fires), then reruns in `rules.axis_order`. No model is called. |
+| `no_model_triage` | `none` | Infra rule shortcut (0 reruns if it fires). The triage models are skipped entirely (note `models skipped: no_model_triage`, `models_skipped: true`, no model error). Retrieval runs at stage `match` only: simple matching, no model (C's baseline). Then reruns in `rules.axis_order`. |
 | `sie_assisted` | `sie` or `recorded` | Infra rule shortcut, then SIE models may fill the triage fields (category, axis order, route, similar past). Any model problem leaves them empty and triage goes on. |
 | `rerun_all` | `none` | Baseline. No infra shortcut, no models, no retrieval: every failure is investigated with `rules.axis_order` and A's unchanged budget. The infra evidence is still recorded in `triage.json` but not acted on. A replayed run's saved axis order is not used (a note says so). |
 

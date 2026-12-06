@@ -66,8 +66,9 @@ DEFAULT_QUARANTINE_POLICY: QuarantinePolicy = "investigate"
 
 # The methods the CLI accepts, and what each one does. Recorded in triage.json.
 METHOD_SEMANTICS: dict[str, str] = {
-    "no_model_triage": "infra rule shortcut, then reruns in rules.axis_order; "
-                       "no model is called (backend none)",
+    "no_model_triage": "infra rule shortcut; the triage models are skipped; "
+                       "retrieval uses simple matching only (stage match, no "
+                       "model); then reruns in rules.axis_order (backend none)",
     "sie_assisted": "infra rule shortcut, then SIE models may fill triage fields "
                     "(category, axis order, route, similar past); any model "
                     "problem leaves them empty",
@@ -222,6 +223,7 @@ def triage(
     concurrent: Sequence[infra.Concurrent] = (),
     method: str = "witness_triage",
     rerun_all: bool = False,
+    skip_models: bool = False,
     existing_quarantine: bool = False,
     quarantine_policy: QuarantinePolicy = DEFAULT_QUARANTINE_POLICY,
     order_override: Sequence[Axis] | None = None,
@@ -236,6 +238,8 @@ def triage(
     rerun_all: skip the infra shortcut, the models and retrieval, and always
     investigate with rules.axis_order (the baseline method). The infra
     evidence is still computed and recorded, but not acted on.
+    skip_models: do not call the triage models at all (a note says so), and
+    run retrieval at stage "match" only (simple matching, no model).
     existing_quarantine: evidence that the test is already quarantined, passed
     to the triage models; without it they never route existing_quarantine.
     provenance: the backend's record from witness.sie.factory.make_backend;
@@ -276,15 +280,19 @@ def triage(
         result = run_verdict(record, [], rules)
         run_dir = create_run_dir(runs_root)
     else:
+        if skip_models:
+            notes.append(f"models skipped: {method}")
+        else:
+            try:
+                guess = triage_models.guess(record, backend, rules.models,
+                                            existing_quarantine=existing_quarantine)
+                if guess.error:
+                    errors.append(f"triage models: {guess.error}")
+            except Exception as error:  # noqa: BLE001 - conservative route
+                errors.append(f"triage models: {_error(error)}")
         try:
-            guess = triage_models.guess(record, backend, rules.models,
-                                        existing_quarantine=existing_quarantine)
-            if guess.error:
-                errors.append(f"triage models: {guess.error}")
-        except Exception as error:  # noqa: BLE001 - conservative route
-            errors.append(f"triage models: {_error(error)}")
-        try:
-            found = retrieval.find_similar(record, history, backend, rules.models)
+            found = retrieval.find_similar(record, history, backend, rules.models,
+                                           stage="match" if skip_models else "auto")
             if found.error:
                 errors.append(f"retrieval: {found.error}")
         except Exception as error:  # noqa: BLE001 - conservative route
@@ -342,6 +350,7 @@ def triage(
         "method": method,
         "method_semantics": METHOD_SEMANTICS.get(method),
         "rerun_all": rerun_all,
+        "models_skipped": skip_models or rerun_all,
         "existing_quarantine_evidence": existing_quarantine,
         "route": route,
         "notes": notes,

@@ -168,6 +168,7 @@ def main(argv: list[str] | None = None) -> int:
         config_id=args.config_id, mode=mode, backend=backend, history=history,
         concurrent=concurrent,
         method=args.method, rerun_all=args.method == "rerun_all",
+        skip_models=args.method == "no_model_triage",
         existing_quarantine=args.quarantined, quarantine_policy=args.existing_quarantine,
         order_override=order, provenance=provenance,
         extra={"input": {

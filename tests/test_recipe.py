@@ -284,6 +284,28 @@ def test_without_xdist_worker_compute_is_the_elapsed_sum(tmp_path, rules):
     assert done.triage["subprocess_elapsed_s"] == expected
 
 
+def test_skip_models_calls_no_model_and_retrieval_only_matches(tmp_path, rules, monkeypatch):
+    def no_models(*args, **kwargs):
+        raise AssertionError("skip_models must not call the triage models")
+
+    stages = []
+    real = retrieval.find_similar
+
+    def spy(*args, **kwargs):
+        stages.append(kwargs.get("stage"))
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(triage_models, "guess", no_models)
+    monkeypatch.setattr(retrieval, "find_similar", spy)
+    done = run(tmp_path, rules, fake_runner(flaky, failed_before_too),
+               method="no_model_triage", skip_models=True)
+    assert stages == ["match"]
+    assert done.triage["errors"] == [] and done.triage["guess"] is None
+    assert "models skipped: no_model_triage" in done.triage["notes"]
+    assert done.triage["models_skipped"] is True
+    assert done.prediction.cost.model_calls == 0
+
+
 def test_input_with_infra_signal_is_refused(tmp_path, rules):
     with pytest.raises(ValueError):
         recipe.triage(
