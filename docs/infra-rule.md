@@ -94,6 +94,27 @@ from another `FailureRecord`. Passing everything from the batch is fine: the rul
 by repo, test, id and time itself, and ignores the record if it is included. With an empty
 list, only strong signatures can ever fire.
 
+### From a file: `--concurrent FILE` (`witness/concurrent_io.py`)
+
+The CLI reads `concurrent` from a JSON lines file with `load_concurrent(path)`. One object
+per line, with exactly these keys, each a non-empty string:
+
+```json
+{"failure_id": "run123-test_b", "repo": "owner/name", "test_id": "tests/t.py::test_b",
+ "failed_at": "2026-12-01T10:00:00+00:00", "error_signature": "ConnectionError: ..."}
+```
+
+(shown on two lines here; in the file each object is on one line)
+
+- `failed_at`: ISO 8601 **with a time zone** (`+00:00` or `Z`).
+- `error_signature`: the first line of the failure, as in `FailureRecord.error_signature`
+  (already redacted).
+- Lines that are only whitespace are skipped.
+- Strict: bad JSON, a missing or unknown key, a wrong type, an empty value, no time zone or
+  a repeated `failure_id` stops the run with `<file> line <n>: <problem>` before any file
+  is written. Nothing is silently dropped.
+- `triage.json` records `input.concurrent_file` and `input.concurrent_count`.
+
 ## Known risks
 
 False negatives (accepted, cost = reruns):

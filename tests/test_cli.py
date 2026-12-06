@@ -153,3 +153,21 @@ def test_sie_assisted_with_recorded_backend_runs(tmp_path, saved):
     assert details["input"]["backend"] == "recorded"
     assert details["existing_quarantine_evidence"] is False
     assert details["method_semantics"] == recipe.METHOD_SEMANTICS["sie_assisted"]
+
+
+def test_concurrent_file_is_loaded_and_counted(tmp_path, saved):
+    line = {"failure_id": "MOCK-other", "repo": "MOCK/repo", "test_id": "t.py::test_b",
+            "failed_at": "2026-12-01T10:00:00+00:00", "error_signature": "MOCK error"}
+    path = tmp_path / "concurrent.jsonl"
+    path.write_text(json.dumps(line) + "\n", encoding="utf-8")
+    assert cli(tmp_path, saved, "--method", "no_model_triage", "--concurrent", str(path)) == 0
+    assert only_triage(tmp_path)["input"]["concurrent_count"] == 1
+
+
+def test_bad_concurrent_line_is_one_line_error(tmp_path, saved):
+    path = tmp_path / "concurrent.jsonl"
+    path.write_text("{bad\n", encoding="utf-8")
+    with pytest.raises(SystemExit) as stopped:
+        cli(tmp_path, saved, "--method", "no_model_triage", "--concurrent", str(path))
+    assert "line 1" in str(stopped.value.code) and "\n" not in str(stopped.value.code)
+    assert not (tmp_path / "cli").exists()

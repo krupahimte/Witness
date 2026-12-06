@@ -14,6 +14,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
+from witness.concurrent_io import ConcurrentFileError, load_concurrent
 from witness.extraction import Episode
 from witness.recipe import (
     DEFAULT_QUARANTINE_POLICY,
@@ -81,6 +82,9 @@ def build_parser() -> argparse.ArgumentParser:
                      help="evidence that the test is already quarantined")
     run.add_argument("--rules", type=Path, default=Path("rules.yaml"))
     run.add_argument("--history", type=Path)
+    run.add_argument("--concurrent", type=Path,
+                     help="JSON lines of other failures, for the infra rule "
+                          "(format: docs/infra-rule.md)")
     run.add_argument("--timeout", type=float, default=60.0, help="seconds per rerun")
     run.add_argument("--existing-quarantine", choices=["investigate", "no_reruns"],
                      default=DEFAULT_QUARANTINE_POLICY,
@@ -121,6 +125,10 @@ def main(argv: list[str] | None = None) -> int:
     record = episode.record
     rules = load_rules(args.rules)
     history = read_history(args.history) if args.history else []
+    try:
+        concurrent = load_concurrent(args.concurrent) if args.concurrent else []
+    except ConcurrentFileError as error:
+        raise SystemExit(f"error: {error}") from None
 
     order = None
     if args.replay is not None:
@@ -137,6 +145,7 @@ def main(argv: list[str] | None = None) -> int:
     done = triage(
         record, rules=rules, runs_root=args.runs, runner=runner,
         config_id=args.config_id, mode=mode, backend=backend, history=history,
+        concurrent=concurrent,
         method=args.method, rerun_all=args.method == "rerun_all",
         existing_quarantine=args.quarantined, quarantine_policy=args.existing_quarantine,
         order_override=order, provenance=provenance,
@@ -144,6 +153,8 @@ def main(argv: list[str] | None = None) -> int:
             "episode_line": args.line, "execution_id": episode.execution_id,
             "extractor": episode.extractor, "redactor": episode.redactor,
             "replayed_from": args.replay.name if args.replay else None,
+            "concurrent_file": str(args.concurrent) if args.concurrent else None,
+            "concurrent_count": len(concurrent),
             "backend": args.backend, "quarantined": args.quarantined,
         }},
     )
