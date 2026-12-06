@@ -3,7 +3,7 @@
 import json
 
 import pytest
-from conftest import fake_runner, mock_record
+from conftest import GREEN, fake_runner, mock_record
 
 from witness import infra, recipe, retrieval, triage_models
 from witness.cli import main
@@ -79,6 +79,20 @@ def test_unavailable_models_still_complete(tmp_path, rules, monkeypatch):
     assert done.record.similar_past == [] and done.record.cluster_id is None
     assert len(done.triage["errors"]) == 2
     assert done.prediction.cost.model_calls == 0
+
+
+def test_flaky_only_on_the_failing_commit_stays_unknown(tmp_path, rules):
+    # MOCK: flaky on the failing commit, passes every control run on the last
+    # good commit. A's D47: may be a new intermittent bug, so no quarantine.
+    done = run(tmp_path, rules, fake_runner(flaky))
+    assert done.verdict.verdict == "unknown" and done.prediction.action == "escalate"
+    assert "may be a new intermittent bug" in done.verdict.missing_evidence
+    assert done.prediction.reason == done.verdict.missing_evidence
+    saved = [json.loads(line) for line in
+             (done.run_dir / "run_results.jsonl").read_text(encoding="utf-8").splitlines()]
+    green = [r for r in saved if r["commit"] == GREEN]
+    assert len(green) == rules.flake_control_runs
+    assert all(r["outcome"] == "passed" for r in green)
 
 
 def test_null_backend_takes_conservative_route(tmp_path, rules):
