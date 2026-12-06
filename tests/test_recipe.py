@@ -225,6 +225,37 @@ def test_existing_quarantine_evidence_reaches_the_models(
     assert done.triage["existing_quarantine_evidence"] is quarantined
 
 
+def test_ledger_and_provenance_are_saved_and_a_refusal_is_conservative(tmp_path, rules):
+    from sie_mocks import CountingBackend
+
+    from witness.sie.budget import BudgetedBackend
+
+    models = {"classify": "MOCK-classify", "decide": "MOCK-decide"}
+    budgeted = rules.model_copy(update={"models": models})
+    # MOCK: 2 credits a call, cap 3: classify runs, decide is refused.
+    backend = BudgetedBackend(CountingBackend(), max_credits=3, max_credits_per_request=2)
+    provenance = {"backend": "MOCK", "max_credits": 3.0}
+    done = recipe.triage(
+        mock_record(), rules=budgeted, runs_root=tmp_path / "runs",
+        runner=fake_runner(flaky, failed_before_too), config_id="MOCK", mode="fresh",
+        backend=backend, provenance=provenance,
+    )
+    ledger = done.triage["sie_ledger"]
+    assert [(e["task"], e["refused"]) for e in ledger] == [
+        ("classify", False), ("decide", True)]
+    assert any("credit cap" in error for error in done.triage["errors"])
+    assert done.record.decide is None and done.verdict.verdict == "flake"
+    saved = done.triage["provenance"]
+    assert saved["backend"] == "MOCK" and saved["credits_used"] == 2.0
+    assert saved["models"] == models
+    assert saved["model_revisions"] == {"MOCK-classify": "MOCK-rev-1", "MOCK-decide": None}
+
+
+def test_no_ledger_or_provenance_without_them(tmp_path, rules):
+    done = run(tmp_path, rules, fake_runner(flaky, failed_before_too))
+    assert done.triage["sie_ledger"] is None and done.triage["provenance"] is None
+
+
 def test_input_with_infra_signal_is_refused(tmp_path, rules):
     with pytest.raises(ValueError):
         recipe.triage(

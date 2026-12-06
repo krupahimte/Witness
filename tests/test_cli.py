@@ -141,6 +141,10 @@ def test_quarantined_flag_is_recorded(tmp_path, saved):
     assert details["existing_quarantine_evidence"] is True
     assert details["input"]["quarantined"] is True
     assert details["input"]["backend"] == "none"
+    assert details["sie_ledger"] is None
+    assert details["provenance"]["backend"] == "none"
+    assert details["provenance"]["credits_used"] is None
+    assert details["provenance"]["redaction_version"]
 
 
 def test_sie_assisted_with_recorded_backend_runs(tmp_path, saved):

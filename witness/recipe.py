@@ -43,6 +43,7 @@ from witness.repro import build_recipe
 from witness.rules import Rules
 from witness.schemas import Axis, Contract, FailureRecord, NonEmpty, Verdict
 from witness.sie.backend import Backend, ModelCall
+from witness.sie.factory import complete_provenance
 from witness.verdict import verdict as run_verdict
 
 VERSION = "witness-triage-v1"
@@ -224,6 +225,7 @@ def triage(
     existing_quarantine: bool = False,
     quarantine_policy: QuarantinePolicy = DEFAULT_QUARANTINE_POLICY,
     order_override: Sequence[Axis] | None = None,
+    provenance: dict[str, Any] | None = None,
     extra: dict[str, Any] | None = None,
 ) -> TriageResult:
     """Triage one failure end to end and write triage.json and prediction.json.
@@ -236,6 +238,10 @@ def triage(
     evidence is still computed and recorded, but not acted on.
     existing_quarantine: evidence that the test is already quarantined, passed
     to the triage models; without it they never route existing_quarantine.
+    provenance: the backend's record from witness.sie.factory.make_backend;
+    model ids, revisions seen and credits used are added before it is saved.
+    triage.json `sie_ledger` is the backend's attempt ledger (BudgetedBackend),
+    or null when the backend keeps none.
     """
     started = time.perf_counter()
     errors: list[str] = []
@@ -345,6 +351,10 @@ def triage(
             "candidates": [dataclasses.asdict(c) for c in found.candidates],
             "excluded": found.excluded, "method": found.method, "error": found.error},
         "model_calls": _calls(calls),
+        "sie_ledger": (list(backend.ledger) if isinstance(
+            getattr(backend, "ledger", None), list) else None),
+        "provenance": (None if provenance is None else
+                       complete_provenance(provenance, backend, calls, rules.models)),
         "model_credits_known": credits_known,
         "axis_order": order, "axis_order_source": order_source,
         "stop_reason": stop_reason, "control_note": control_note,
