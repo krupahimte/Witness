@@ -5,8 +5,6 @@ extract -> FailureRecord) and A's RunResult.failure_signature. All data is MOCK.
 xfail(strict) tests confirm a FINDING; remove the marker when it is fixed.
 """
 
-import pytest
-
 from witness.extraction import Episode, extract
 from witness.ingestion import junit
 from witness.schemas import FailureSignature, RunResult, StackFrame
@@ -68,26 +66,23 @@ def test_different_exception_at_the_same_location_is_different():
     assert compare(from_record(record), found) == "different"
 
 
-@pytest.mark.xfail(strict=True, reason="FINDING-1: frame comparison ignores assertion values")
 def test_frame_match_must_not_hide_different_assertion_values():
     record = record_for(3)
     found = from_run(rerun(record, "r", "assert 7 == 2"))
-    assert compare(from_record(record), found) == "different"  # observed: "match"
+    assert compare(from_record(record), found) == "different"  # before 5e411fb: "match"
 
 
-@pytest.mark.xfail(strict=True, reason="FINDING-2: message fallback normalizes numbers away")
 def test_message_fallback_must_not_hide_different_assertion_values():
     record = record_for(3).model_copy(update={"stack_frames": []})
     found = from_run(rerun(record, "r", "assert 7 == 2", frames=()))
-    assert compare(from_record(record), found) == "different"  # observed: "message_match"
+    assert compare(from_record(record), found) == "different"  # before 5e411fb: "message_match"
 
 
-@pytest.mark.xfail(strict=True, reason="FINDING-1: value-blind match yields a quarantine PR")
 def test_different_values_must_not_produce_a_quarantine(rules):
     record = record_for(3)
     runs = [rerun(record, "pass-1", None, outcome="passed"),
             rerun(record, "fail-1", "assert 7 == 2"),
             rerun(record, "fail-2", "assert 7 == 2")]
     assert [r.run_id for r in sort_runs(record, runs).matching] == []
-    # observed: matching == [fail-1, fail-2]; verdict flake, fail_count 2, quarantine_pr
+    # before 5e411fb: matching == [fail-1, fail-2]; verdict flake, fail_count 2, quarantine_pr
     assert verdict(record, runs, rules).action != "quarantine_pr"
