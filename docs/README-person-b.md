@@ -44,9 +44,23 @@ uv sync --locked
 uv run python -m pytest -q -p no:randomly          # Windows: add --basetemp <empty folder you own>
 ```
 
+**Methods.** `--method` is required. Each method allows only some `--backend` values (default `none`); a wrong pair stops with an error before any file is written.
+
+| `--method` | `--backend` | What it does |
+|---|---|---|
+| `no_model_triage` | `none` | Infra rule shortcut (0 reruns if it fires), then reruns in `rules.axis_order`. No model is called. |
+| `sie_assisted` | `sie` or `recorded` | Infra rule shortcut, then SIE models may fill the triage fields (category, axis order, route, similar past). Any model problem leaves them empty and triage goes on. |
+| `rerun_all` | `none` | Baseline. No infra shortcut, no models, no retrieval: every failure is investigated with `rules.axis_order` and A's unchanged budget. The infra evidence is still recorded in `triage.json` but not acted on. A replayed run's saved axis order is not used (a note says so). |
+
+- `--backend sie` needs `SIE_API_KEY` set and `sie_sdk` installed (live calls, cached). Without them it stops before writing anything.
+- `--backend recorded` replays the RECORDED SIE responses in `fixtures/sie_recorded/` (PII extract only). It is not live; every other model call is unavailable.
+- With today's `rules.yaml` no classify or decide model is configured, so `sie_assisted` records model errors and takes the conservative route with either backend.
+- `--quarantined` (off by default) says there is evidence the test is already quarantined. It is passed to the triage models; without it they never route `existing_quarantine`. It is recorded in `triage.json` (`existing_quarantine_evidence`, `input.quarantined`). `--existing-quarantine investigate|no_reruns` is the separate, still pending policy for what that route does.
+- `triage.json` records `method`, `method_semantics` (the text of `METHOD_SEMANTICS` in `witness/recipe.py`), `rerun_all` and `input.backend`.
+
 **Triage one episode with real reruns** (the target repo must be checked out with its own venv):
 ```bash
-uv run python -m witness triage \
+uv run python -m witness triage --method no_model_triage \
   --episode fixtures/person_b/freezegun-C001-episode.jsonl \
   --runs <runs dir outside the repo> --config-id <id> \
   --repo-dir <path to target repo at the failing commit> --python <target repo's python>
@@ -54,7 +68,7 @@ uv run python -m witness triage \
 
 **Replay a saved run** (no reruns; same verdict; good for demos and for C):
 ```bash
-uv run python -m witness triage --episode <episode.jsonl> --runs <dir> --config-id <id> --replay <saved run dir>
+uv run python -m witness triage --method no_model_triage --episode <episode.jsonl> --runs <dir> --config-id <id> --replay <saved run dir>
 ```
 
 **C001 results so far** (Freezegun `b46da78`, `tests/test_class_import.py::test_import_after_start`):
@@ -73,7 +87,7 @@ This is the honest answer: C001 needs two runs in the same Python process, and n
 `prediction.json` (one per run dir) uses the same fields as C's `Prediction` (`eval/contracts.py` on `person-c`). Witness code does **not** import it, because the guard test forbids reading `eval/`.
 
 ```json
-{ "failure_id": "...", "method": "witness_triage", "config_id": "...",
+{ "failure_id": "...", "method": "no_model_triage", "config_id": "...",
   "verdict": "unknown", "action": "escalate", "evidence": [], "reason": "...",
   "cost": { "mode": "fresh|replay|policy_only", "reruns": 20, "worker_compute_s": 11.9,
             "wall_s": 12.5, "model_calls": 0, "cache_hits": 0, "spend_inr": 0.0 },
@@ -123,7 +137,7 @@ Nothing maps to `release` yet. `Verdict` already rejects `quarantine_pr` unless 
 
 1. **Score B's output.** Run the triage CLI per case (fresh or `--replay`), collect each run dir's `prediction.json`, and validate it with your `eval/contracts.py` **from your own checkout**, never from Witness code.
 2. **Confirm the cost meanings and the action mapping** (section 3), or send the changes you need.
-3. **Method / config IDs:** `method` is `witness_triage`, and `config_id` is whatever is passed to `--config-id`. Tell B which IDs you want per method (rerun-all, SIE-assisted, LLM-only).
+3. **Method / config IDs:** `method` is the CLI's `--method` (`no_model_triage`, `sie_assisted` or `rerun_all`, see section 2), and `config_id` is whatever is passed to `--config-id`. The CLI has no LLM-only method.
 4. **Comparing retrieval:** `docs/retrieval.md` explains how to compare simple matching with SIE retrieval on **the same eligible candidates** (`stage="match"` vs `auto`).
 5. **Keep private:** answer keys and adjudication stay outside the repo (`../witness-private`). Witness never reads them.
 
