@@ -121,15 +121,54 @@ def test_real_setup_and_teardown_errors_are_unknown_and_blocked():
         "AssertionError: assert 3 == 2")
 
 
-@pytest.mark.xfail(strict=True, reason="FINDING-3: extraction CLI drops JUnit <error> rows "
-                   "silently; no blocked row records them")
-def test_cli_records_setup_errors_as_blocked(tmp_path):
+def test_cli_records_setup_errors_as_blocked(tmp_path, capsys):
+    rows = real_rows()
     source = tmp_path / "o.jsonl"
-    source.write_text("".join(r.model_dump_json() + "\n" for r in real_rows()))
+    source.write_text("".join(r.model_dump_json() + "\n" for r in rows), encoding="utf-8")
     main([str(source), "--output", str(tmp_path / "x")])
     blocked = [Blocked.model_validate_json(line) for line in
-               (tmp_path / "x" / "blocked.jsonl").read_text().splitlines()]
-    assert sum("outcome is UNKNOWN, not FAIL" in b.reasons for b in blocked) == 2  # observed: 0
+               (tmp_path / "x" / "blocked.jsonl").read_text(encoding="utf-8").splitlines()]
+    errors = {r.execution_id for r in rows if r.source_metadata["xml_status"] == "error"}
+    assert sum("outcome is UNKNOWN, not FAIL" in b.reasons for b in blocked) == 2
+    assert sorted(b.reasons[1] for b in blocked if b.execution_id in errors) == [
+        "setup_error", "teardown_error"]
+    episodes = (tmp_path / "x" / "episodes.jsonl").read_text(encoding="utf-8").splitlines()
+    assert not any(json.loads(line)["execution_id"] in errors for line in episodes)
+    assert json.loads(capsys.readouterr().out)["blocked"] == len(blocked) == 7
+
+
+@pytest.mark.parametrize(("message", "reason"), [
+    ('failed on setup with "RuntimeError: x"', "setup_error"),
+    ('failed on teardown with "RuntimeError: x"', "teardown_error"),
+    ("collection failure", "error_phase_unknown"),
+    ("internal error", "error_phase_unknown"),
+    (None, "error_phase_unknown"),
+])
+def test_junit_error_is_blocked_with_its_phase(message, reason):
+    attribute = f' message="{message.replace(chr(34), "&quot;")}"' if message else ""
+    data = (f'<testsuite timestamp="{TS}"><testcase classname="tests.t" name="test_x" '
+            f'nodeid="tests/t.py::test_x"><error{attribute}>E   RuntimeError: x\n\n'
+            "tests/t.py:4: RuntimeError</error></testcase></testsuite>").encode()
+    result = extract(read(data)[0])
+    assert isinstance(result, Blocked)
+    assert result.reasons == ["outcome is UNKNOWN, not FAIL", reason]
+
+
+def test_cli_never_drops_a_junit_error_and_still_skips_passes(tmp_path):
+    data = (f'<testsuite timestamp="{TS}">'
+            '<testcase classname="tests.t" name="test_ok" nodeid="tests/t.py::test_ok"/>'
+            '<testcase classname="tests.t" name="test_s" nodeid="tests/t.py::test_s">'
+            '<skipped message="no"/></testcase>'
+            '<testcase classname="tests.t" name="test_c" nodeid="tests/t.py::test_c">'
+            '<error message="collection failure">ImportError</error></testcase>'
+            "</testsuite>").encode()
+    source = tmp_path / "o.jsonl"
+    source.write_text("".join(r.model_dump_json() + "\n" for r in read(data)),
+                      encoding="utf-8")
+    main([str(source), "--output", str(tmp_path / "x")])
+    (line,) = (tmp_path / "x" / "blocked.jsonl").read_text(encoding="utf-8").splitlines()
+    assert Blocked.model_validate_json(line).reasons[1] == "error_phase_unknown"
+    assert (tmp_path / "x" / "episodes.jsonl").read_text(encoding="utf-8") == ""
 
 
 @pytest.mark.xfail(strict=True, reason="FINDING-10: type from the traceback is joined to a "
