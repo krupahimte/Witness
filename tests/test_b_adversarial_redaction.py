@@ -83,8 +83,8 @@ def test_opaque_base64_secret_is_redacted():
         "secret blob TU9DSzpodW50ZXIyZXh0cmFsb25nc2VjcmV0dmFsdWU=").text
 
 
-@pytest.mark.xfail(strict=True, reason="FINDING-7: a secret-like dict key eats the assertion "
-                   "value and the closing brace")
+@pytest.mark.xfail(strict=True, reason="FINDING-7: a secret-like dict key redacts the assertion "
+                   "value (the closing brace is kept)")
 def test_secret_like_key_keeps_assertion_values():
     text = "assert {'token': 42} == {'token': 41}"
     # observed: "assert {'token': <redacted:secret>} == {'token': <redacted:secret>}"
