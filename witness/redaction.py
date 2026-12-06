@@ -9,7 +9,7 @@ import re
 from collections import Counter
 from dataclasses import dataclass, field
 
-VERSION = "local-redaction-v1"
+VERSION = "local-redaction-v2"
 
 # Order matters: whole secrets first, then paths, then the generic patterns.
 _SECRETS: list[tuple[str, re.Pattern[str], str]] = [
@@ -24,12 +24,20 @@ _SECRETS: list[tuple[str, re.Pattern[str], str]] = [
     ("url_credentials", re.compile(r"(?P<keep>\b[a-z][a-z0-9+.-]*://)[^\s/:@]+:[^\s/@]+@"),
      r"\g<keep><redacted:credentials>@"),
     ("auth_header", re.compile(
-        r"(?i)(?P<keep>\bauthorization\b\s*[:=]\s*['\"]?(?:bearer|basic|token)\s+)[^\s'\"]+"
+        r"(?i)(?P<keep>\bauthorization\b['\"]?\s*[:=]\s*['\"]?(?:bearer|basic|token)\s+)"
+        r"[^\s'\"]+"
     ), r"\g<keep><redacted:token>"),
+    # Whole cookie value, but only when it has the name=value shape.
+    ("cookie", re.compile(
+        r"(?i)(?P<keep>\b(?:set-)?cookie\b['\"]?\s*:\s*['\"]?)(?=[^\s=;'\"]+=)[^'\"\r\n]+"
+    ), r"\g<keep><redacted:cookie>"),
+    # The key may follow or precede "_" (DB_PASSWORD, access_token), not a letter or
+    # digit. The value stops at whitespace, quotes and , ; & ) ] } to keep structure.
     ("assignment", re.compile(
-        r"(?i)(?P<keep>\b(?:password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key"
-        r"|client[_-]?secret|private[_-]?key)\b['\"]?\s*(?<![=!<>])[:=](?!=)\s*['\"]?)"
-        r"[^\s'\",;&]+"
+        r"(?i)(?P<keep>(?<![A-Za-z0-9])(?:password|passwd|pwd|secret|token|api[_-]?key"
+        r"|access[_-]?key|client[_-]?secret|private[_-]?key)(?![A-Za-z0-9])['\"]?\s*"
+        r"(?<![=!<>])[:=](?!=)\s*['\"]?)"
+        r"[^\s'\",;&)\]}]+"
     ), r"\g<keep><redacted:secret>"),
 ]
 

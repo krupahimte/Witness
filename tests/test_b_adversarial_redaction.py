@@ -35,9 +35,19 @@ def test_known_secret_shapes_are_redacted(text, secret):
     "assert token == 3",
     "assert password != 'x'",
     "assert charges == [100, 250]",
+    "assert DB_PASSWORD == 3",
+    "assert access_token != 2",
+    "assert {'cookie': 3} == {'cookie': 2}",
 ])
 def test_assertion_values_survive(text):
     assert redact(text).text == text
+
+
+def test_secret_keyword_argument_keeps_structure():
+    """The redacted value stops at ')' so the comparison survives."""
+    assert redact("assert f(api_token=3) == 2").text == \
+        "assert f(api_token=<redacted:secret>) == 2"
+    assert redact("{'access_token': 42}").text == "{'access_token': <redacted:secret>}"
 
 
 @pytest.mark.parametrize(("text", "secret"), [
@@ -47,12 +57,11 @@ def test_assertion_values_survive(text):
     ("Cookie: sessionid=MOCKabcd1234", "MOCKabcd1234"),
     ("{'Authorization': 'Bearer MOCKs3cr3tvalue'}", "MOCKs3cr3tvalue"),
 ])
-@pytest.mark.xfail(strict=True, reason="FINDING-5: these credential shapes are not redacted")
 def test_credential_shapes_that_leak(text, secret):
+    """FINDING-5 (fixed in local-redaction-v2)."""
     assert secret not in redact(text).text
 
 
-@pytest.mark.xfail(strict=True, reason="FINDING-5: dict-repr Authorization reaches the record")
 def test_dict_repr_authorization_is_redacted_through_extraction():
     """FINDING-5 on B's real path: what a requests failure prints reaches log_redacted."""
     message = "assert resp.ok, {'Authorization': 'Bearer MOCKs3cr3tvalue'}"
@@ -63,7 +72,8 @@ def test_dict_repr_authorization_is_redacted_through_extraction():
     (row,) = junit.read_report(data, repository="mock/repo", artifact_uri="mock://r.xml",
                                commit=COMMIT)
     record = extract(row).record
-    # observed: the secret is in both log_redacted and error_signature
+    assert "<redacted:token>" in record.error_signature
+    assert "<redacted:token>" in record.log_redacted
     assert "MOCKs3cr3tvalue" not in record.model_dump_json()
 
 
@@ -73,11 +83,11 @@ def test_opaque_base64_secret_is_redacted():
         "secret blob TU9DSzpodW50ZXIyZXh0cmFsb25nc2VjcmV0dmFsdWU=").text
 
 
-@pytest.mark.xfail(strict=True, reason="FINDING-7: a secret-like dict key eats the assertion "
-                   "value and the closing brace")
+@pytest.mark.xfail(strict=True, reason="FINDING-7: a secret-like dict key redacts the assertion "
+                   "value (the closing brace is kept)")
 def test_secret_like_key_keeps_assertion_values():
     text = "assert {'token': 42} == {'token': 41}"
-    # observed: "assert {'token': <redacted:secret> == {'token': <redacted:secret>"
+    # observed: "assert {'token': <redacted:secret>} == {'token': <redacted:secret>}"
     assert "42" in redact(text).text
 
 
