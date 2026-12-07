@@ -1,294 +1,333 @@
 ---
 name: Witness
-description: The investigation is scored like a game; the line score decides before the prose explains.
+description: A quiet instrument panel in deep water; every investigation reads as a case file, answer first.
 colors:
-  scoreboard-green: "#123c2f"
-  scoreboard-green-raised: "#1c4b3c"
-  scoreboard-rule: "#2b5a4a"
-  rail-ink: "#dfe9e4"
-  rail-dim: "#a9c0b6"
-  hot-cream: "#ffd9cf"
-  ground: "#eef1ef"
-  board-white: "#fbfcfb"
-  control-tint: "#f3f6f4"
-  ink: "#14201b"
-  ink-2: "#4a5852"
-  ink-3: "#59665f"
-  rule: "#d3dbd7"
-  rule-2: "#e5eae7"
-  same-vermilion: "#c93d23"
-  same-tint: "#fbebe7"
-  diff-amber: "#875c00"
-  diff-tint: "#fbf3e2"
-  not-run-sage: "#5d6a64"
-  zero-total: "#7a8680"
-  unknown-slate: "#33557a"
-  unknown-tint: "#e7eef6"
-  focus-blue: "#1f5f9e"
-  target-highlight: "#fff6dc"
+  surface-deep: "#011d1c"
+  surface: "#012624"
+  surface-raised: "#003734"
+  hair: "rgba(255,255,255,0.10)"
+  hair-strong: "rgba(255,255,255,0.22)"
+  text-head: "#ffffff"
+  text: "#edfffe"
+  text-2: "#bbc7c6"
+  stat: "#fde9ff"
+  focus: "#cbfffc"
+  alarm: "#ff8f80"
+  infra: "#f2c14e"
+  unknown: "#c5cdda"
+  calm: "#8ee3cf"
+  alarm-tint: "rgba(255,143,128,0.10)"
+  calm-tint: "rgba(142,227,207,0.08)"
+  on-light: "#011d1c"
+  flash: "#0b4c47"
+  placeholder: "#8fa3a1"
+  gradient-start: "#cbfffc"
+  gradient-mid: "#fffdfa"
+  gradient-end: "#fad1ff"
 typography:
-  display:
-    fontFamily: "Barlow Condensed, Arial Narrow, sans-serif"
-    fontSize: "66px"
-    fontWeight: 700
-    lineHeight: 0.9
-    letterSpacing: "0.005em"
+  verdict:
+    fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "40px"
+    fontWeight: 500
+    lineHeight: 1
+    letterSpacing: "0.08em"
   headline:
-    fontFamily: "Barlow Condensed, Arial Narrow, sans-serif"
-    fontSize: "36px"
-    fontWeight: 700
-    lineHeight: 1.05
-    letterSpacing: "0.005em"
-  numeral:
-    fontFamily: "Barlow Condensed, Arial Narrow, sans-serif"
-    fontSize: "36px"
-    fontWeight: 700
+    fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "28px"
+    fontWeight: 500
+    lineHeight: 1.2
+    letterSpacing: "-0.02em"
+  stat:
+    fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "32px"
+    fontWeight: 500
     lineHeight: 1
+    letterSpacing: "-0.02em"
     fontFeature: "tnum"
-  title:
-    fontFamily: "Barlow Condensed, Arial Narrow, sans-serif"
-    fontSize: "22px"
-    fontWeight: 700
-    lineHeight: 1
-    letterSpacing: "0.02em"
-  section:
-    fontFamily: "Public Sans, system-ui, sans-serif"
-    fontSize: "15px"
-    fontWeight: 600
-    lineHeight: 1.3
+  label:
+    fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "12px"
+    fontWeight: 500
+    lineHeight: 1.4
+    letterSpacing: "0.12em"
   body:
-    fontFamily: "Public Sans, system-ui, sans-serif"
-    fontSize: "14px"
+    fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "16px"
     fontWeight: 400
     lineHeight: 1.5
     fontFeature: "tnum"
-  label:
-    fontFamily: "Barlow Condensed, Arial Narrow, sans-serif"
+  lead:
+    fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "17px"
+    fontWeight: 400
+    lineHeight: 1.5
+  body-phone:
+    fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "15px"
+    fontWeight: 400
+    lineHeight: 1.5
+  small:
+    fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
     fontSize: "14px"
-    fontWeight: 700
-    lineHeight: 1.05
-    letterSpacing: "0.08em"
+    fontWeight: 400
+    lineHeight: 1.5
+  headline-phone:
+    fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "20px"
+    fontWeight: 500
+    lineHeight: 1.2
+  stat-small:
+    fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "22px"
+    fontWeight: 500
+    lineHeight: 1
+  stat-medium:
+    fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "26px"
+    fontWeight: 500
+    lineHeight: 1
+  table:
+    fontFamily: "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "13px"
+    fontWeight: 400
+    lineHeight: 1.5
   mono:
     fontFamily: "JetBrains Mono, ui-monospace, Consolas, monospace"
-    fontSize: "12.5px"
+    fontSize: "12px"
     fontWeight: 400
     lineHeight: 1.6
 rounded:
-  hairline: "1px"
-  tag: "2px"
-  control: "3px"
-  panel: "4px"
+  tick: "2px"
+  small: "6px"
+  card: "16px"
 spacing:
-  xs: "6px"
-  sm: "10px"
-  md: "14px"
-  panel-gap: "20px"
-  panel-pad: "22px"
-  page-x: "30px"
+  cell: "6px 10px"
+  card-pad: "32px"
+  card-pad-phone: "18px"
+  section-gap: "48px"
+  section-gap-phone: "28px"
+  page-x: "48px"
 components:
-  panel:
-    backgroundColor: "{colors.board-white}"
-    rounded: "{rounded.panel}"
-    padding: "18px 20px"
-  verdict-block:
-    backgroundColor: "{colors.scoreboard-green}"
-    textColor: "{colors.rail-ink}"
-    rounded: "{rounded.panel}"
-    padding: "20px 22px"
-  rail-link:
-    textColor: "{colors.rail-ink}"
-    padding: "9px 22px"
-  rail-link-active:
-    backgroundColor: "{colors.scoreboard-green-raised}"
-    textColor: "#ffffff"
-    padding: "9px 22px"
-  button-on-green:
-    backgroundColor: "#ffffff"
-    textColor: "{colors.scoreboard-green}"
-    rounded: "{rounded.control}"
-    padding: "8px 14px"
-  button-on-green-hover:
-    backgroundColor: "{colors.hot-cream}"
-  button-copy:
-    backgroundColor: "#26342e"
-    textColor: "#e3ece7"
-    rounded: "{rounded.control}"
-    padding: "4px 9px"
+  card:
+    backgroundColor: "{colors.surface-raised}"
+    rounded: "{rounded.card}"
+    padding: "{spacing.card-pad}"
+  rail:
+    backgroundColor: "{colors.surface-deep}"
+    textColor: "{colors.text-2}"
+  verdict-chip:
+    textColor: "semantic state colour"
+    rounded: "{rounded.small}"
+    padding: "5px 9px 5px 7px"
+  button:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.text-head}"
+    rounded: "{rounded.small}"
+    padding: "12px 18px"
+  button-primary:
+    backgroundColor: "linear-gradient(90deg,#cbfffc 0%,#edfffe 26%,#fffdfa 48%,#fad1ff 89%)"
+    textColor: "{colors.on-light}"
+    rounded: "{rounded.small}"
+    padding: "12px 18px"
   command-block:
-    backgroundColor: "{colors.ink}"
-    textColor: "#e3ece7"
+    backgroundColor: "{colors.surface-deep}"
+    textColor: "{colors.text}"
     typography: "{typography.mono}"
-    rounded: "{rounded.control}"
-    padding: "12px 14px"
-  evidence-tag:
-    textColor: "{colors.ink-2}"
-    rounded: "{rounded.tag}"
-    padding: "0 6px"
-  synthetic-tag:
-    backgroundColor: "{colors.same-tint}"
-    textColor: "#9b2c17"
-    rounded: "{rounded.control}"
-    padding: "0 8px"
+    rounded: "{rounded.small}"
   score-mark:
-    rounded: "{rounded.control}"
-    size: "26px"
+    rounded: "{rounded.small}"
+    size: "28px"
   total-cell:
-    backgroundColor: "{colors.control-tint}"
-    textColor: "{colors.ink}"
-    typography: "{typography.numeral}"
+    textColor: "{colors.stat}"
+    typography: "{typography.stat}"
 ---
 
 # Design System: Witness
 
 ## Overview
 
-**Creative North Star: "The Line Score"**
+**Creative North Star: "The Case File, Underwater"**
 
-Witness scores an investigation the way a scorer keeps a ballgame: a two-row line score (the failing commit against the last good commit) across axis columns, one drawn mark per rerun, totals in big condensed numerals at the right. The comparison that decides the verdict is legible before a single sentence is read. A deep scoreboard-green rail and verdict block frame a cool white board on a pale green-grey ground; everything else is hairline rules, ink, and three state colours that only ever mean a run outcome.
+Witness is a quiet instrument panel in deep water. A dark teal surface stack (deep, canvas,
+raised) gives depth by tone alone; there are no shadows. Every investigation reads as a case
+file in a fixed order, at every width: **Answer → Proof → Decision → How Witness got here →
+Receipts.** The answer (the verdict word, the rule that issued it, the action and the reason)
+always comes first; the proof (the line score: failing commit against last good commit, one
+drawn mark per rerun, per axis) follows directly under it.
 
-The system is dense and documentary rather than decorative. Condensed caps carry numerals, column heads and the verdict word; a plain humanist sans carries every sentence; monospace appears only where a person would copy or match a string (commits, IDs, commands, file paths, timestamps). Depth comes from tone (green against white against ground), never from shadow. Motion exists only to say something is still live.
+The system is spacious between sections and compact inside tables. One type family carries
+everything except strings a person would copy. Colour is rationed: mist and silver text on teal,
+pale pink only for the few big numbers a person compares, and one documented exception for
+verdict and safety states.
 
 **Key Characteristics:**
-- Two-row line score with drawn SVG marks and condensed totals as the page's lead object.
-- Scoreboard green reserved for the shell rail and the verdict block; the board itself is white.
-- Three state hues (vermilion, amber, slate) carry run outcomes and nothing else.
-- Hairline rules, a 2px ink rule under every table head, 4px panel corners.
-- No shadows, no gradients, no entrance animation; one live pulse.
+- Answer first, then proof. The line score is the proof, not the headline.
+- Teal surface stack for depth; hairline rules; 16px cards, 6px small parts; no shadows.
+- One family (Inter where installed, else the system UI face), weights 400 and 500 only.
+- Uppercase tracked labels name sections and carry the verdict word; there are no eyebrows above headings.
+- Semantic colour only for verdict and safety states, always with a word and a glyph.
+- One gradient button at most per page, for its primary action.
+- No canvas, no particles, no JS-dependent visuals; one CSS-only glow behind the list header.
+
+Inspiration: a private style reference describing a dark-teal "instrument panel" visual
+language. Only its palette, type behaviour and spacing were borrowed; never its name, logo,
+wordmark or decorative imagery.
 
 ## Colors
 
-A cool, nearly monochrome green-grey field where colour is spent only on outcomes and on the two green scoreboard surfaces.
+### Surfaces
+- **Deep** `#011d1c`: the rail, and recessed wells (commands, run output, diffs, form inputs).
+- **Canvas** `#012624`: the page.
+- **Raised** `#003734`: every card.
+- **Hairlines** white at 10% (rules) and 22% (table heads, chip borders). Non-text.
 
-### Primary
-- **Scoreboard Green** (`scoreboard-green`): the left rail and the verdict block, and nothing else at large scale. Also the text colour of white buttons placed on green, the `::selection` background, and the "chain intact" status.
-- **Raised Scoreboard Green** (`scoreboard-green-raised`): hover and active row in the rail.
-- **Scoreboard Rule** (`scoreboard-rule`): hairlines between verdict conditions and above the decision-owner block.
-- **Rail Ink / Rail Dim** (`rail-ink`, `rail-dim`): primary and secondary text on green. Rail Dim also stands in for the verdict word while no verdict exists.
-- **Hot Cream** (`hot-cream`): the verdict word and rail status for regression and flake, the hover of white-on-green buttons, and the focus ring on green surfaces.
+### Text
+- **Heading** `#ffffff`: headings, active navigation, values that must stand out.
+- **Body** `#edfffe`: sentences and table cells.
+- **Secondary** `#bbc7c6`: labels, notes, inactive navigation, units.
+- **Stat** `#fde9ff`: big compared numbers only (rerun totals, the suspect score, reruns per row in the list, days to expiry), and the evidence dot. Never body text.
+- `#707777` is never used for text (it fails AA on every surface).
 
-### Secondary (state colours: run outcomes only)
-- **Same-Way Vermilion** (`same-vermilion`): failed the same way. Marks, non-zero SAME totals, ledger rows, the top suspect score, human actors in the audit log, broken-chain status, and the live pulse. Adapted from the contract's #d4442a to hold text contrast on white.
-- **Different-Way Amber** (`diff-amber`): failed differently. Marks, non-zero OTHER totals, warnings, "chain still open". Adapted from the contract's #c48a10 (then #a8740a) to #875c00 so text meets 4.5:1 on every surface.
-- **Unknown Slate** (`unknown-slate`): error, timeout and skipped runs, and agent actors in the audit log. A pale variant (#cfe0f2) is the verdict word for UNKNOWN on green.
-- **Tints** (`same-tint`, `diff-tint`, `unknown-tint`): pale grounds paired with their state; `same-tint` backs the Synthetic tag.
+### The semantic-state exception
+The palette is otherwise rationed; verdict and safety states are the one exception, because a
+person must tell them apart at a glance. Each state colour appears **only next to its word and a
+drawn glyph**, never alone.
 
-### Neutral
-- **Ground** (`ground`): page background behind panels.
-- **Board White** (`board-white`): every panel: the line score board, lower-row columns, the run ledger.
-- **Control Tint** (`control-tint`): the last-good (control) row, the totals column and its head, and inline output blocks. It marks "the reference" without a new hue.
-- **Ink, Ink 2, Ink 3** (`ink`, `ink-2`, `ink-3`): primary text and pass marks; secondary text, column heads, legends; tertiary captions, axis plans, roles, timestamps. Ink is also the command-block background.
-- **Not-Run Sage** (`not-run-sage`): the "not run" text in empty line-score cells.
-- **Zero Total** (`zero-total`): a total of zero, so zeros recede and non-zero totals carry the read.
-- **Rule / Rule 2** (`rule`, `rule-2`): panel borders and the totals divider; cell and row hairlines, empty budget ticks.
-- **Focus Blue** (`focus-blue`): the 2px focus ring on light surfaces.
-- **Target Highlight** (`target-highlight`): a ledger row reached by a mark link, and the fade-from colour of live-swapped regions (flash starts at #ffe6a6).
+| State | Colour | Glyph | Used for |
+|---|---|---|---|
+| Regression, denied, chain broken, failed the same way | Alarm `#ff8f80` | ✕ in a square (verdict), ⊘ (denied), ✕ (mark) | alarming states |
+| Infra, failed differently, expiring soon, skipped axis | Infra `#f2c14e` | plug (verdict), △ (mark) | distinct, cautionary |
+| Unknown, no verdict, running, failed-not-compared | Unknown `#c5cdda` | ? in a circle (verdict), ? (mark) | neutral: unknown is a legitimate outcome |
+| Flake, allowed, chain intact, passed, diff `+` | Calm `#8ee3cf` | two waves (verdict), ✓ (allowed), ● (mark) | calm |
 
-### Named Rules
-**The Outcome-Only Colour Rule.** Vermilion, amber and slate mean a run outcome (or the actor and chain status that derive from it). They never decorate a heading, a button or a panel.
+Tints (alarm 10%, calm 8%) back the denied audit row, the integrity alert and diff lines.
 
-**The Two Green Surfaces Rule.** Scoreboard green fills the rail and the verdict block. A third green surface would dilute the verdict.
+### WCAG AA contrast (WCAG 2.x relative luminance, computed 2026-12-07)
 
-**The Receding Zero Rule.** Zero totals drop to `zero-total`; only a non-zero SAME or OTHER total takes its state colour.
+| Text | on Deep `#011d1c` | on Canvas `#012624` | on Raised `#003734` |
+|---|---|---|---|
+| Heading `#ffffff` | 17.59 | 16.10 | 13.16 |
+| Body `#edfffe` | 17.03 | 15.60 | 12.74 |
+| Secondary `#bbc7c6` | 10.13 | 9.28 | 7.58 |
+| Stat `#fde9ff` | 15.31 | 14.02 | 11.45 |
+| Alarm `#ff8f80` | 7.95 | 7.28 | 5.95 |
+| Infra `#f2c14e` | 10.48 | 9.60 | 7.84 |
+| Unknown `#c5cdda` | 10.99 | 10.06 | 8.22 |
+| Calm `#8ee3cf` | 11.76 | 10.77 | 8.80 |
+| Focus ring `#cbfffc` (non-text, needs 3:1) | 16.12 | 14.76 | 12.06 |
+
+Composite backgrounds:
+
+| Pair | Ratio |
+|---|---|
+| Body on the denied audit row (alarm tint over raised, `#1a403c`) | 11.04 |
+| Secondary on the denied audit row | 6.57 |
+| Alarm on the denied row / integrity alert | 5.15 |
+| Alarm diff `-` line on its tint over deep | 6.90 |
+| Calm diff `+` line on its tint over deep | 9.86 |
+| Secondary on the control row (`#002e2c`) | 8.48 |
+| Stat on the control row | 12.81 |
+| Secondary on a hovered list row (`#012e2b`) | 8.48 |
+| Secondary on the live-update flash (`#0b4c47`) | 5.66 |
+| Placeholder `#8fa3a1` on an input (deep) | 6.64 |
+| On-light `#011d1c` on the gradient stops `#cbfffc` / `#edfffe` / `#fffdfa` / `#fad1ff` | 16.12 / 17.03 / 17.32 / 13.09 |
+
+Every pair passes AA (4.5:1). The lowest are alarm on raised (5.95) and alarm on the alarm tint
+(5.15). Not used: `#707777` as text, and dark text on the teal end of a teal gradient (3.76).
 
 ## Typography
 
-**Display Font:** Barlow Condensed 400/700 (self-hosted; fallback Arial Narrow)
-**Body Font:** Public Sans variable (self-hosted; fallback system-ui)
-**Label/Mono Font:** JetBrains Mono variable (self-hosted; fallback ui-monospace, Consolas)
+- **Family:** `"Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`. No font file is shipped and no font is requested from outside: Inter is used where it is installed, otherwise the platform UI face.
+- **Weights:** 400 and 500 only.
+- **Mono:** JetBrains Mono (self-hosted, already in `webui/static/fonts`) only for strings a person would copy or match: commits, run ids, commands, paths, test ids, timestamps.
 
-**Character:** Condensed scoreboard caps against a sober civic sans: the numbers shout, the sentences explain. Tabular numerals are on for the whole body.
-
-### Hierarchy
-- **Display** (700, 66px, 0.9, uppercase): the verdict word only. 54px under 760px; 46px in Rail Dim while pending.
-- **Headline** (700, 36px, 1.05): the test ID in the page header; 28px under 760px. Mono strings inside it inherit the condensed face.
-- **Numeral** (700, 36px, 1): line-score totals. Smaller condensed numerals follow the same voice: 28px phone totals, 22px row names, 18–20px budget counts and suspect scores, 16px condition values.
-- **Section** (Public Sans 600, 15px, 1.3): panel headings, with a 13px Ink 2 aside on the same baseline.
-- **Body** (Public Sans 400, 14px, 1.5): all prose; 13–13.5px in dense panels, 12–12.5px for notes and captions.
-- **Label** (Barlow Condensed 700, 13–16px, 0.06–0.12em, uppercase): column heads, ledger heads, rail section head and status words, recipe step numbers, audit actors, the FINAL signoff, the evidence tag.
-- **Mono** (JetBrains Mono, 11.5–12.5px): commits, IDs, commands, file names, timestamps; never prose.
-
-### Named Rules
-**The Numbers-In-Condensed Rule.** Any count or score a person compares is set in Barlow Condensed 700; prose never is.
-
-**The Copyable-Only Mono Rule.** Monospace marks a string a person would copy or match against a terminal. Labels and sentences stay in Public Sans.
+| Role | Size | Notes |
+|---|---|---|
+| Verdict word | 40px (32px at 375px) | uppercase, 0.08em, with a 36px glyph |
+| Page title (h1) | 28px (20px at 375px) | -0.02em |
+| Big numbers | 22–32px | Stat pink, tabular |
+| Section label (h2) | 13px | uppercase, 0.12em; the heading itself, never a kicker above one |
+| Body | 16px (15px at 375px) | measure ≤ 75ch |
+| Tables, notes | 13–14px | |
+| Smallest text | 12px | nothing below 12px |
 
 ## Layout
-
-A fixed 232px rail plus a fluid main column (padding 24px 30px 40px, 20px vertical gap). The hero row pairs the line-score board (fluid) with a 364px verdict block, stretched to equal height; the board's budget strip pins to its bottom. Below, three columns (suspects, recipe, audit at 1 : 1.25 : 1) with 20px gutters, then the full-width run ledger.
-
-Panels pad 18–22px. Lists run on 6–9px row padding separated by hairlines, so density comes from rules rather than boxes. Line-score body cells pad 28px vertically so marks sit in a generous field.
-
-Responsive: at 1180px the hero stacks and the recipe takes the full lower row above suspects and audit. At 760px the rail becomes a horizontal strip with a scrolling list, the verdict block moves above the board, the line-score table is replaced by a phone layout (two totals cards plus a row-per-axis table), and every grid collapses to one column.
+- Rail 248px (deep), main column up to 1440px, 48px side padding.
+- Section gap 48px (28px at ≤760px); card padding 32px (18px).
+- Compact inside tables: line score, run ledger, suspects, audit log, list rows (cells 6–14px).
+- **Detail page order:** header (test, repo, commits, status, replay chip) → Answer → Proof → Decision → How Witness got here (only when `triage.json` / `prediction.json` exist) → Receipts (suspects, recipe, audit; suspects full width for a regression) → Runs.
+- **List:** filter chips, then "Waiting for a person" rows first, then "Everything else".
+- **Quarantines:** "Expired or expiring soon" first, then "Active and drafts"; days to expiry as a big number with the state in words.
+- **≤760px:** the rail becomes a wrapped row of page links; the line score becomes totals cards plus one row per axis; every table stacks into cards.
 
 ## Elevation & Depth
-
-Flat. Depth is tonal only: scoreboard green over board white over ground, with 1px `rule` borders defining panels. There is no box-shadow anywhere except the expanding ring of the live pulse, which is motion, not elevation.
-
-### Named Rules
-**The Tone-Not-Shadow Rule.** A surface is separated by a tone step or a hairline, never a drop shadow.
+Depth comes only from the surface stack (deep → canvas → raised) and 1px hairlines. No
+box-shadow anywhere. Focus is a 2px `#cbfffc` ring with 2px offset.
 
 ## Shapes
-
-Near-square. Panels and the verdict block take 4px corners; marks, buttons, command blocks and the Synthetic tag 3px; the evidence tag and focus ring 2px; budget ticks 1px. Circles are reserved for meaning: the pass mark, the evidence dot under a mark, the status dot and the pulse. Table heads close with a 2px ink rule; every other divider is a 1px hairline. The one dashed border boxes the "proposed by models" note on green (#4d7768), setting model output apart from the harness's decision.
-
-Marks are drawn SVG symbols on a 20-unit grid at stroke 2.6: filled circle (passed), X (failed the same way, and in Ink 2 for unclear), triangle (failed differently), and bar glyphs for error, timeout and skipped. Shape and colour both encode the outcome.
+Two radii: 16px for cards, 6px for chips, buttons, inputs, marks, command blocks (plus 2px on
+the thin budget ticks and suspect bars, which are measurement, not shape). No pills, no
+one-sided bars on rounded boxes (use a full border or a tint).
 
 ## Components
 
-### Line Score (signature)
-- **Structure:** fixed-layout table; 118px row-name column, one column per axis, three 50px totals columns (PASS, SAME, OTHER) on Control Tint behind a `rule` divider.
-- **Heads:** Label-style axis name with a 11.5px Ink 3 "n planned" line, bottom-aligned in a 64px head, closed by a 2px ink rule.
-- **Rows:** "Failing" and "Last good" in 22px condensed with a role caption and mono commit; the control row sits on Control Tint.
-- **Marks:** 26px square cells in a three-across grid; 22px SVG glyph in its state colour; Rule 2 background on hover; a 4px dot at the foot marks a run cited as evidence. Each mark links to its ledger row.
-- **Empty cells:** "not run" in Not-Run Sage, or a dash on the control row.
-- **Below:** legend (14px glyphs, 12.5px Ink 2), the stop sentence, and budget ticks (12px bars, used in Ink, unused in Rule 2) with condensed counts.
+### Answer
+Label "Answer"; verdict chip at 40px (word + glyph, semantic colour, no border); "FINAL ·
+decided by the harness under rule N, not by a model"; the rule's sentence; "Action: …"; the
+rule's conditions with ✓/✕; the evidence link; a models line. When no model ran, the models
+line says so ("No model was used… Axis order from …"); the "Proposed by models" box appears only
+when a model call or a model-chosen order is on record. An unknown whose original failure never
+recurred reads "No reproduction: the failure did not recur", with the rerun tally, and links to
+the saved runs.
 
-### Verdict Block (signature)
-- **Surface:** Scoreboard Green, 4px corners, 20px 22px padding, 12px internal gap.
-- **Content order:** verdict word (Display, white; Hot Cream for regression and flake; pale slate for unknown), signoff line with a condensed FINAL, rule summary, conditions list with check / cross icons (#9fdcc2 met, #f6a998 unmet) and condensed values, evidence link, dashed models note, then the decision-owner block pinned to the bottom.
-- **Pending:** the word drops to 46px Rail Dim and the signoff carries the live pulse.
+### Proof (line score)
+Two rows (failing, last good) by the axis columns in run order. Column heads: axis name, what
+the axis changes, runs planned. One 28px mark per saved run; a pink dot under a cited one.
+Totals Pass / Same / Other in Stat pink; a non-zero Same takes Alarm, a non-zero Other with a
+real "failed differently" takes Infra; zeros recede to secondary.
 
-### Buttons
-- **On green:** white fill, Scoreboard Green text, 600 weight, 3px corners, 8px 14px, leading 16px icon; hover to Hot Cream over 0.2s.
-- **Copy:** dark (#26342e) chip with a #3a4a43 border pinned top-right inside a command block, 600 12px, hover #33453d; label flips to "Copied" for 2.2s.
+### Decision
+Next step, who owns it, the quarantine expiry (with its state in words) at every stage, the
+document button (the page's one gradient primary action), and "Approving happens in the CLI".
+
+### How Witness got here
+Key/value list from `triage.json` and `prediction.json`: method (+ its semantics), config,
+runs (fresh or replayed, and from where), route, infra rule (version, fired or not, reasons,
+patterns, corroborating failures), models (skipped, or the guesses and their confidences, and
+the call count), axis order and its source, similar past failures, the prediction (verdict chip,
+route, reason, evidence count, ranked commits), cost (a `null` value reads "not measured", never
+0; a saved 0.0 spend with no model calls reads "0.00 (no model calls)"), notes and errors.
 
 ### Chips
-- **Synthetic tag:** Same Tint ground, #e0a596 border, #9b2c17 text, 600 12px, 3px corners.
-- **Evidence tag:** outlined in `rule`, condensed 12px caps in Ink 2, 2px corners.
+`lv lv-<state>`: 12px uppercase 0.12em, 1px border in the state colour, glyph first. Tags
+(Synthetic, Replayed from saved runs, evidence) use the same shape without a glyph.
 
-### Cards / Containers
-- **Corner Style:** 4px.
-- **Background:** Board White on Ground.
-- **Shadow Strategy:** none (see Elevation & Depth).
-- **Border:** 1px `rule`.
-- **Internal Padding:** 18px 20px; the hero board 20px 22px 18px.
+### Buttons
+Quiet: canvas fill, hairline border, white uppercase label. Primary: the light gradient with
+`#011d1c` text, at most one per page (Read the escalation/proposal, Start, Check, Build the demo,
+Open the run).
 
-### Navigation
-- **Rail:** sticky full-height green column; WITNESS wordmark in 27px condensed caps; a condensed caps section head with a count; links in 13.5px with a mono test name and a condensed status word (Hot Cream for regression and flake). Hover and active take Raised Scoreboard Green; active goes white at 600. The synthetic-data note sits at the rail foot.
-- **Mobile:** the rail becomes a horizontal strip; the list scrolls sideways with 3px-cornered pills.
+### Tables
+Heads 12px uppercase secondary over a 22% hairline; rows separated by 10% hairlines. Outcome
+colour belongs to the glyph only; row text stays body colour.
 
-### Tables and Lists
-- **Run ledger:** 13px rows on 1px Rule 2 hairlines under a condensed caps head with a 2px ink rule; each row takes its outcome colour; numerals right-aligned; raw output in a collapsible Control Tint block. A linked row lands on Target Highlight with a 1.6s flash.
-- **Suspects, recipe steps, audit:** hairline-separated rows with a condensed leading number or actor. Recipe steps are disclosures with a drawn chevron that rotates 90° over 0.2s.
-
-### Status and Motion
-- **Live pulse:** a 9px vermilion dot with an expanding ring, 1.6s, `cubic-bezier(.16,1,.3,1)`, shown only while an investigation is running.
-- **Live swap:** a region replaced by polling fades from Target Highlight over 0.6s.
-- **Reduced motion:** pulse and swap are switched off.
+### Motion
+Only the live pulse (opacity) on running investigations, and a short background flash when a
+live region updates or a run is opened from a mark. Both stop under `prefers-reduced-motion`.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** make the line score the first thing read: marks and condensed totals before any verdict prose.
-- **Do** encode every run outcome with both a drawn glyph and its state colour, so the score survives without colour.
-- **Do** keep zero totals in Zero Total and let only non-zero SAME or OTHER totals take vermilion or amber.
-- **Do** use the 2px Focus Blue ring on light surfaces and the Hot Cream ring on the rail and verdict block.
-- **Do** set every compared number in Barlow Condensed 700 and every sentence in Public Sans.
-- **Do** separate surfaces with tone and 1px hairlines; close table heads with a 2px ink rule.
+- Put the Answer first at every width.
+- Pair every state colour with its word and a drawn glyph.
+- Use Stat pink only for big compared numbers.
+- Keep tables compact and the space between cards generous.
+- Say "not measured" for a null cost.
 
 ### Don't:
-- **Don't** reduce the verdict to a coloured pill on a run table; the verdict lives in the green block beside the score.
-- **Don't** animate evidence marks in; there is deliberately no entrance animation, and evidence never waits on one.
-- **Don't** use vermilion, amber or slate for decoration, headings or calls to action.
-- **Don't** add drop shadows, gradients or a third green surface.
-- **Don't** set prose, labels or headings in monospace.
+- Don't use shadows, glass, blur or gradients other than the one primary button and the list-header glow.
+- Don't set text in `#707777`, or anything under 12px.
+- Don't use the semantic colours for decoration, headings or links.
+- Don't put a label above a heading; the heading is the label.
+- Don't imply a model decided the verdict; models only fill triage fields.
+- Don't use the reference's name, logo or wordmark anywhere.
