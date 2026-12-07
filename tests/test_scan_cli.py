@@ -138,10 +138,11 @@ def test_happy_path_copies_the_verdict_and_records_the_mapping(tmp_path, mock, c
     assert "D47" not in capsys.readouterr().err
 
 
-def test_no_failing_tests_exits_3_with_a_summary(tmp_path, mock, capsys):
+def test_no_failing_tests_exits_0_with_a_clear_summary(tmp_path, mock, capsys):
     mock([("tests.test_a", "test_ok", None)], ["tests/test_a.py::test_ok"])
     code, out = scan(tmp_path, "--last-good", "v1.0")
-    assert code == 3
+    assert code == 0
+    assert "No failing tests" in (out / "summary.md").read_text(encoding="utf-8")
     assert read(out, "summary.json")["results"] == []
     assert "no failing tests" in capsys.readouterr().err
 
@@ -185,7 +186,8 @@ def test_without_last_good_the_d47_note_is_shown_and_no_flake(tmp_path, mock, ca
     m = mock(ONE_FAIL, ONE_IDS)
     code, out = scan(tmp_path)
     assert code == 0
-    assert "flake cannot be concluded" in capsys.readouterr().err
+    assert capsys.readouterr().err.count("flake cannot be concluded") == 1
+    assert "D47" in (out / "summary.md").read_text(encoding="utf-8")
     assert m.prepared["last_good"] is None
     [row] = read(out, "summary.json")["results"]
     assert row["verdict"] != "flake"

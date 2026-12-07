@@ -96,15 +96,14 @@ The same command runs in `.github/workflows/scan-repo.yml`. Steps: clone and ins
 - `--test`: repeatable. Without it the whole suite runs.
 - pytest's JUnit XML has no node ids. Witness maps each testcase to the one node id from the target's own `pytest --collect-only` that converts to the same classname and name. If collection gives no ids, it falls back to the one file that exists in the checkout. With zero or several candidates the test is listed with an error, never guessed. The mapping is in `scan-details.json`.
 - The other failures of the same run are the infra rule's concurrent input, so one DNS error in 4 tests can be `infra` with 0 reruns. `scan-details.json` shows per test whether the rule fired and the corroborating test ids.
-- **D47**: without `--last-good`, flake cannot be concluded. An intermittent failure is then at best `unknown` / `escalate`, and the command prints a note saying so.
+- **D47**: without `--last-good`, flake cannot be concluded. An intermittent failure is then at best `unknown` / `escalate`, and the command prints a note saying so once, at the start. `summary.md` says it in its header.
 
 Output in `--out`: `summary.md`, `summary.json` (C's report), `scan-details.json`, `junit.xml`, `pytest.log`, `collect.log`, `install.log`, `logs/`, `runs/<run dir>/`, `repo/`, `venv/`.
 
 | Exit | Meaning |
 |---|---|
-| 0 | Scan finished; summaries written. Per-test errors are listed in them |
+| 0 | Scan finished; summaries written. Per-test errors are listed in them. Also when no test failed: `summary.md` and the console say so |
 | 2 | Bad arguments |
-| 3 | No failing tests in the JUnit report (summary still written) |
 | 4 | Clone, checkout or install failed; the last lines of the log are shown |
 | 5 | pytest produced no readable JUnit XML |
 | 6 | A requested `--test` is not in the JUnit report |
