@@ -103,11 +103,12 @@ Output in `--out`: `summary.md`, `summary.json` (C's report), `scan-details.json
 
 | Exit | Meaning |
 |---|---|
-| 0 | Scan finished; summaries written. Per-test errors are listed in them. Also when no test failed: `summary.md` and the console say so |
+| 0 | Scan finished; summaries written; at least one failing test was triaged. Per-test errors are listed in them. Also when no test failed: `summary.md` and the console say so |
 | 2 | Bad arguments |
 | 4 | Clone, checkout or install failed; the last lines of the log are shown |
 | 5 | pytest produced no readable JUnit XML |
 | 6 | A requested `--test` is not in the JUnit report |
+| 7 | Tests failed but none could be triaged (every result is an error); the summaries are still written |
 
 ---
 

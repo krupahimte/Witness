@@ -11,13 +11,16 @@ file is written.
 `scan` checks out a repo at one ref, runs its tests once and triages up to
 --max-failures failing tests with method no_model_triage (backend none),
 reusing ingestion, extraction, the infra rule and A's harness. Exit codes:
-  0  scan finished; summary.md and summary.json written (per-test errors listed).
+  0  scan finished; summary.md and summary.json written (per-test errors listed);
+     at least one failing test was triaged.
      Also when the JUnit report has no failing tests: the summary and the
      console say so
   2  bad arguments (argparse; --repo not owner/name or a GitHub https URL, ...)
   4  the target could not be prepared: clone, checkout or install failed
   5  pytest produced no readable JUnit XML
   6  a requested --test is not in the JUnit report
+  7  tests failed but none of them could be triaged (every result is an error);
+     summary.md, summary.json and scan-details.json are still written
 """
 
 import argparse
@@ -449,4 +452,8 @@ def scan(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
             ids = entry["infra"]["corroborating_test_ids"]
             print("  infra rule fired" + (f"; corroborated by {', '.join(ids)}" if ids else ""))
     print(f"summary: {md}")
+    if all(result.error is not None for result in results):
+        _say(f"error: {len(results)} failing test(s), none could be triaged; "
+             f"see {md} and {details_path.name}")
+        return 7
     return 0

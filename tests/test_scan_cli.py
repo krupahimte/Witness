@@ -228,7 +228,7 @@ def test_different_assertion_errors_do_not_fire_the_infra_rule(tmp_path, mock):
 def test_an_unmapped_identity_is_an_error_listing_candidates(tmp_path, mock):
     m = mock(ONE_FAIL, ["tests/test_a.py::test_one", "tests/test_a/py::test_one"])
     code, out = scan(tmp_path, "--last-good", "v1.0")
-    assert code == 0 and m.runs == []
+    assert code == 7 and m.runs == []
     [row] = read(out, "summary.json")["results"]
     assert row["verdict"] is None
     assert "2 matching pytest node id(s)" in row["error"]
@@ -346,3 +346,20 @@ def test_out_outside_any_git_repo_does_not_warn(tmp_path, mock, capsys, monkeypa
     mock(ONE_FAIL, ONE_IDS)
     scan(tmp_path, "--last-good", "v1.0")
     assert "warning: --out" not in capsys.readouterr().err
+
+
+def test_failing_tests_none_triaged_exit_7_and_still_write_the_summary(tmp_path, mock, capsys,
+                                                                       monkeypatch):
+    # Risk: the CI job stays green although nothing was triaged (run 47865238967).
+    mock(ONE_FAIL, ONE_IDS)
+
+    def broken_runner(**kwargs):
+        raise ValueError("MOCK no such test file inside the repo")
+
+    monkeypatch.setattr(cli, "real_runner", broken_runner)
+    code, out = scan(tmp_path, "--last-good", "v1.0")
+    assert code == 7
+    assert (out / "summary.md").is_file() and (out / "scan-details.json").is_file()
+    [row] = read(out, "summary.json")["results"]
+    assert row["verdict"] is None and "triage failed" in row["error"]
+    assert "none could be triaged" in capsys.readouterr().err
