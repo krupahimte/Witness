@@ -7,31 +7,17 @@ from urllib.parse import quote
 from webui.actions import (CASE4_ARGV, CASE4_PURPOSE, DEMO_CASES, Checked, Job, Options,
                            RecordChoice, demo_state, rerank_model, sie_key_present)
 from webui.data import Investigation
-from webui.page import e, icon, short
+from webui.page import SOON_DAYS, e, expiry_state, icon, short  # expiry_state: re-exported
 from webui.shell import shell, token_field
 
-SOON_DAYS = 3
+__all__ = ["expiry_state"]
 
 
 # ---- Quarantines ------------------------------------------------------------------------------
 
 
-def expiry_state(expires: str | None, today: date) -> tuple[str, str]:
-    """(css key, words) for an `until=` date."""
-    try:
-        until = date.fromisoformat(expires or "")
-    except ValueError:
-        return "none", "no expiry recorded"
-    days = (until - today).days
-    if days < 0:
-        return "expired", f"expired {-days} day{'s' if days != -1 else ''} ago"
-    if days <= SOON_DAYS:
-        return "soon", "expires today" if days == 0 else f"expires in {days} day{'s' if days != 1 else ''}"
-    return "active", f"{days} days left"
-
-
 def quarantines_page(invs: list[Investigation], today: date) -> str:
-    rows, counts = [], {"draft": 0, "approved": 0, "created": 0}
+    urgent, rest, counts = [], [], {"draft": 0, "approved": 0, "created": 0}
     for inv in invs:
         if inv.outcome != "quarantine_proposal":
             continue
@@ -43,31 +29,39 @@ def quarantines_page(invs: list[Investigation], today: date) -> str:
             stage, words = "draft", "Draft, waiting for a person. Nothing has been changed."
         counts[stage] += 1
         key, when = expiry_state(inv.expires, today)
-        if stage == "draft" and key != "none":
-            when = f"would end {inv.expires} ({when})"
-        elif key != "none":
-            when = f"until {inv.expires} · {when}"
+        try:
+            days = (date.fromisoformat(inv.expires or "") - today).days
+        except ValueError:
+            days = None
+        big = (f'<b class="stat">{abs(days)}</b>' if days is not None else "")
+        until = "" if key == "none" else (f"would end {inv.expires}" if stage == "draft"
+                                          else f"until {inv.expires}")
         test = inv.test_id or inv.folder
         doc = (f' · <a href="/investigation/{quote(inv.folder)}/file/proposal.md">proposal.md</a>'
                if inv.document == "proposal.md" else "")
         syn = ' <span class="syntag">Synthetic</span>' if inv.synthetic else ""
-        rows.append(f"""
+        (urgent if key in ("expired", "soon") else rest).append(f"""
 <tr>
   <td class="tn"><a href="/investigation/{quote(inv.folder)}/"><code>{e(test.split('::')[-1])}</code></a>
     <span class="sub">{e(test)}{syn}</span></td>
   <td><span class="stage st-{stage}">{e(words)}</span></td>
-  <td><span class="exp ex-{key}">{e(when)}</span></td>
+  <td class="days">{big}<span class="exp ex-{key}">{e(when)}</span><span class="sub">{e(until)}</span></td>
   <td class="sub-cell">{e(inv.repo or 'repo not recorded')}{doc}</td>
 </tr>""")
-    if rows:
+
+    def group(name: str, items: list[str]) -> str:
+        return (f'<tbody><tr><th scope="colgroup" colspan="4" class="grp">{e(name)}</th></tr>'
+                f'{"".join(items)}</tbody>') if items else ""
+
+    if urgent or rest:
         body = f"""
-<div class="tbl"><table class="runs-list">
+<div class="tbl"><table class="runs-list q">
   <thead><tr><th scope="col">Test</th><th scope="col">State</th><th scope="col">Expiry</th><th scope="col">Where</th></tr></thead>
-  <tbody>{''.join(rows)}</tbody>
+  {group("Expired or expiring soon", urgent)}{group("Active and drafts", rest)}
 </table></div>"""
     else:
         body = '<p class="empty">No quarantine has been proposed. Witness proposes one only for a reproduced flake.</p>'
-    total = sum(counts.values())
+    total = len(urgent) + len(rest)
     return shell("Quarantines", "/quarantines", f"""
   <header class="head">
     <h1>Quarantines</h1>
@@ -148,7 +142,7 @@ def start_page(token: str, records: list[RecordChoice], demo_repo: Path | None, 
     <legend>Steps</legend>
     <label class="tick"><input type="checkbox" name="attribution"{checked('attribution', default=form is None)}><span>Rank suspect commits after a regression</span></label>
   </fieldset>
-  <button type="submit" class="go">Start the investigation</button>
+  <button type="submit" class="go primary">Start the investigation</button>
   <p class="note">This runs <code>python -m witness.agent triage</code> with these options and writes a new run folder in <code>{e(runs)}</code>. The start is written to the web UI's audit log as <b>person (web)</b>. Nothing is posted, pushed or quarantined: a quarantine stays a draft until a person approves it in the CLI.</p>
 </form>"""
     return shell("Start an investigation", "/start", f"""
@@ -178,7 +172,7 @@ def demo_page(token: str, demo: Path, invs: list[Investigation], running: list[J
 <form method="post" action="/demo/build" class="form inline">
   {token_field(token)}
   <p>The demo repo is not built yet. Building makes a small synthetic git repo in <code>{e(demo)}</code> and records one real failure for each case. It takes about a minute.</p>
-  <button type="submit" class="go">Build the demo repo</button>
+  <button type="submit" class="go primary">Build the demo repo</button>
 </form>"""
     elif state == "blocked":
         top = (f'<p class="integrity" role="alert">{icon("no")}<span><code>{e(demo)}</code> exists but holds no demo records. '
@@ -262,7 +256,7 @@ def allowlist_page(token: str, result: Checked | None = None) -> str:
                if result.allowed else "Nothing would run, and no model would be asked.")
         out = f"""
 <div class="check {'ok' if result.allowed else 'no'}" aria-live="polite">
-  <p class="cw">{'Allowed' if result.allowed else 'Denied'}</p>
+  {icon('v-allowed' if result.allowed else 'v-denied')}<p class="cw">{'Allowed' if result.allowed else 'Denied'}</p>
   <dl>
     <dt>Why</dt><dd>{e(result.reason)}</dd>
     <dt>Layer</dt><dd>{layer}</dd>
@@ -280,7 +274,7 @@ def allowlist_page(token: str, result: Checked | None = None) -> str:
     <form method="post" action="/allowlist" class="form">
       {token_field(token)}
       <label for="cmd">Command</label>
-      <div class="row"><input id="cmd" name="cmd" value="{e(text)}" spellcheck="false" autocomplete="off" placeholder="git push origin main"><button type="submit" class="go">Check</button></div>
+      <div class="row"><input id="cmd" name="cmd" value="{e(text)}" spellcheck="false" autocomplete="off" placeholder="git push origin main"><button type="submit" class="go primary">Check</button></div>
     </form>
     {out}
     <form method="post" action="/allowlist" class="examples">{token_field(token)}<p>Try one:</p><ul>{examples}</ul></form>
@@ -301,9 +295,9 @@ def job_page(job: Job) -> str:
         state = f'<p class="integrity" role="alert">{icon("no")}<span>Stopped with exit code {code}. The output below says why.</span></p>'
     nxt = ""
     if job.kind == "demo-build" and code == 0:
-        nxt = '<a class="go" href="/demo">Go to the demo cases</a>'
+        nxt = '<a class="go primary" href="/demo">Go to the demo cases</a>'
     elif job.folder:
-        nxt = f'<a class="go" href="/investigation/{quote(job.folder)}/">Open the run</a>'
+        nxt = f'<a class="go primary" href="/investigation/{quote(job.folder)}/">Open the run</a>'
     started = datetime.fromtimestamp(job.started).strftime("%H:%M:%S")
     return shell(job.title, "", f"""
   <header class="head">
@@ -332,10 +326,13 @@ def diff_page(inv: Investigation, commit: str, text: str | None, error: str | No
         lines.append(f'<span class="{cls}">{e(line)}</span>')
     body = (f'<pre class="diffview">{"".join(lines)}</pre>' if text
             else f'<p class="empty">{e(error or "This commit changed nothing.")}</p>')
+    back = f"/investigation/{quote(inv.folder)}/"  # absolute; the static export makes it relative
+    test = inv.test_id or inv.folder
     return shell(f"Diff {short(commit)}", "", f"""
   <header class="head">
-    <p class="crumb"><a href="/">Investigations</a> / <a href="../../">{e(inv.failure_id or inv.folder)}</a> / suspect commit</p>
+    <p class="crumb"><a href="/">Investigations</a> / <a href="{back}">{e(test.split('::')[-1])}</a> / suspect commit</p>
     <h1><code>{e(short(commit))}</code></h1>
-    <div class="meta"><span>Suspect, not a proven cause · diff against its first parent, changed lines only</span></div>
+    <div class="meta"><span>Suspect for <code>{e(test)}</code>, not a proven cause · diff against its first parent, changed lines only</span>
+      <a class="back" href="{back}">Back to the investigation</a></div>
   </header>
-  <section class="board">{body}</section>""")
+  <section class="card board">{body}</section>""")

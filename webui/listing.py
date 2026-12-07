@@ -3,7 +3,7 @@
 from urllib.parse import quote
 
 from webui.data import Investigation
-from webui.page import VERDICT_WORD, day, e, icon
+from webui.page import counts, day, e, icon, not_reproduced, vchip
 from webui.shell import shell
 
 # Filter keys, in the order the tabs show them. The four verdicts always show,
@@ -40,7 +40,7 @@ def approval(inv: Investigation) -> str:
         return '<span class="ap quiet">Not yet: reruns in progress</span>'
     if inv.outcome:
         return '<span class="ap quiet">Nothing to approve</span>'
-    return '<span class="ap quiet">No report saved</span>'
+    return '<span class="ap quiet">No report was written; nothing is waiting</span>'
 
 
 def outcome(inv: Investigation) -> str:
@@ -57,7 +57,23 @@ def outcome(inv: Investigation) -> str:
         return e(text)
     if inv.status == "running":
         return "Decided when reruns stop"
+    if inv.prediction and inv.prediction.get("action"):
+        return e(f"Route: {inv.prediction['action']} (triage prediction; nothing was drafted)")
     return "None recorded"
+
+
+def why(inv: Investigation) -> str:
+    """One line on why the verdict is what it is."""
+    if not inv.rule:
+        return ""
+    if not_reproduced(inv):
+        n = len(inv.red)
+        text = f"No reproduction: the failure did not recur in {n} rerun{'s' if n != 1 else ''}"
+    else:
+        text = inv.rule.title
+    if inv.replayed:
+        text += " · replayed from saved runs"
+    return f'<span class="why">{e(text)}</span>'
 
 
 def flags(inv: Investigation) -> str:
@@ -79,14 +95,14 @@ def verdict_cell(inv: Investigation) -> str:
     key = verdict_key(inv)
     if key == "check":
         denied = not inv.actions[-1].allowed
-        return (f'<span class="lv lv-check">Command check</span>'
-                f'<small class="{"denied" if denied else ""}">{"denied" if denied else "allowed"}</small>')
+        state = vchip("denied", "Denied", " st") if denied else vchip("allowed", "Allowed", " st")
+        return f'<span class="lv lv-check">Command check</span>{state}'
     if key == "running":
         return '<span class="lv lv-running"><span class="pulse"></span>Running</span>'
     if key == "none":
-        return '<span class="lv lv-none">No verdict</span>'
+        return vchip("none", "No verdict")
     rule = f'<small>rule {inv.rule.number}</small>' if inv.rule else ""
-    return f'<span class="lv lv-{e(key)}">{e(VERDICT_WORD.get(key, key))}</span>{rule}'
+    return f'{vchip(key)}{rule}'
 
 
 def row(inv: Investigation) -> str:
@@ -96,18 +112,21 @@ def row(inv: Investigation) -> str:
     where = test[: -len(name)].rstrip(":") if name != test else ""
     syn = '<span class="syntag">Synthetic</span>' if inv.synthetic else ""
     red, green = len(inv.red), len(inv.green)
+    p, s, d, _ = counts(inv.red)
+    totals = f"{p} pass · {s} same · {d} other" if red else "no reruns"
     when = day(inv.started) or "not recorded"
     return f"""
 <tr class="{'wait' if waiting(inv) else ''}">
   <td class="tn">
     <a href="{href}"><code>{e(name)}</code></a>
     <span class="sub">{e(where) + ' · ' if where else ''}{e(inv.repo or 'repo not recorded')} {syn}</span>
+    {why(inv)}
     {flags(inv)}
   </td>
   <td class="vc">{verdict_cell(inv)}</td>
   <td>{outcome(inv)}</td>
   <td>{approval(inv)}</td>
-  <td class="num">{red}<span class="unit"> rerun{"s" if red != 1 else ""}</span><span class="sub">{green} control</span></td>
+  <td class="num"><b class="stat">{red}</b><span class="unit"> rerun{"s" if red != 1 else ""}</span><span class="sub">{green} control · {totals}</span></td>
   <td class="when"><time datetime="{e(inv.started or '')}">{e(when)}</time></td>
 </tr>"""
 
@@ -135,11 +154,19 @@ def render_list(invs: list[Investigation], active: str, root: str) -> str:
     label = dict(FILTERS).get(active, active)
 
     if shown:
+        first = [i for i in shown if waiting(i)]
+        rest = [i for i in shown if not waiting(i)]
+
+        def group(name: str, items: list[Investigation]) -> str:
+            head = (f'<tr><th scope="colgroup" colspan="6" class="grp">{e(name)}</th></tr>'
+                    if first else "")  # only label the groups when there are two
+            return f"<tbody>{head}{''.join(row(i) for i in items)}</tbody>" if items else ""
+
         body = f"""
 <div class="tbl"><table class="runs-list">
   <thead><tr><th scope="col">Test</th><th scope="col">Verdict</th><th scope="col">Outcome</th>
   <th scope="col">Next step</th><th scope="col" class="num">Reruns</th><th scope="col">Started</th></tr></thead>
-  <tbody>{''.join(row(i) for i in shown)}</tbody>
+  {group("Waiting for a person", first)}{group("Everything else", rest)}
 </table></div>"""
     elif not invs:
         body = f'<p class="empty">No investigation run folders in <code>{e(root)}</code> yet.</p>'
@@ -150,7 +177,7 @@ def render_list(invs: list[Investigation], active: str, root: str) -> str:
     wait_note = (f'<span class="ap wait">{waiting_n} waiting for a person</span>' if waiting_n
                  else '<span>Nothing is waiting for a person</span>')
     return shell("Investigations", "/", f"""
-  <header class="head">
+  <header class="head glow">
     <h1>Investigations</h1>
     <div class="meta" id="live-meta">
       <span>{len(invs)} run folder{'s' if len(invs) != 1 else ''} in <code>{e(root)}</code>, newest first</span>

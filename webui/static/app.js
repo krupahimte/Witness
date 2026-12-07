@@ -36,7 +36,7 @@ addEventListener("DOMContentLoaded", openTarget);
 // While running: swap only the evidence board, the verdict, the status line
 // and the audit log, so open disclosures, focus and scroll stay where they are.
 // When the investigation finishes, load the final page once.
-const LIVE = ["live-meta", "live-board", "live-verdict", "live-audit"];
+const LIVE = ["live-meta", "live-board", "live-verdict", "live-decision", "live-audit"];
 addEventListener("DOMContentLoaded", () => {
   const every = Number(document.body.dataset.live);
   if (!every) return;
