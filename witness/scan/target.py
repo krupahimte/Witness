@@ -21,8 +21,12 @@ def prepare_target(
     repo: git URL or local path of the repository.
     ref: branch, tag or sha; resolved to a full sha (Target.ref_sha).
     out_dir: directory owned by this scan; everything written goes under it.
-    install_cmd: command run in the checkout to install the project. None means
-        the default install step (to be decided in implementation, not here).
+    install_cmd: argv list run in the checkout, without a shell, to install the
+        project. None means the default install: try `pip install -e .[test]`;
+        if that fails, `pip install -e .` plus every requirements*.txt at the
+        repo root. In both cases also install pytest, pytest-randomly and
+        pytest-xdist. Every command is a subprocess argument list; shell=True
+        is never used.
     last_good: optional ref of a known good commit; resolved to a full sha
         (Target.last_good_sha). It must be an ancestor of ref.
 

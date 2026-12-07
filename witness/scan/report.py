@@ -23,7 +23,7 @@ def write_summary(
     Both files hold the same facts: every result with its test id, verdict,
     action, reason, axis counts, run dir and error. Results with an error are
     listed as not triaged, never given a verdict. Values that were not measured
-    are written as null (json) or "unmeasured" (md), never as 0.
+    are written as null (json) or "not measured" (md), never as 0.
     Returns (summary_md_path, summary_json_path).
     """
     raise NotImplementedError("write_summary is a Wave 0 stub")
