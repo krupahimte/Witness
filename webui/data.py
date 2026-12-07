@@ -32,6 +32,7 @@ AXIS_CHANGES = {
     "xdist": "parallel workers",
 }
 DOCUMENTS = ("proposal.md", "escalation.md", "recipe.md")
+NOT_REPRODUCED = "the original failure was not reproduced"  # witness/verdict.py wording
 RULES_FILE = Path(__file__).resolve().parent.parent / "rules.yaml"
 
 
@@ -116,6 +117,20 @@ class Investigation:
     explanation_source: str | None = None   # "code" or "llm" (agent_report.json)
     text_checks: list[AuditEntry] = field(default_factory=list)  # guard checks on model text
     actions: list[AuditEntry] = field(default_factory=list)      # command checks (allowlist, guard)
+    triage: dict | None = None       # triage.json, as saved (Person B's `witness triage`)
+    prediction: dict | None = None   # prediction.json, as saved
+
+    @property
+    def replayed(self) -> bool:
+        """The runs were replayed from a saved run folder, not rerun now."""
+        return ((self.prediction or {}).get("cost") or {}).get("mode") == "replay"
+
+    @property
+    def models_ran(self) -> bool:
+        """A model call or a model-chosen axis order is on record."""
+        if self.triage is not None:
+            return bool(self.triage.get("model_calls")) or self.triage.get("axis_order_source") == "model"
+        return self.order_source == "llm" or bool(self.decide) or bool(self.llm)
 
     @property
     def command_check(self) -> bool:
@@ -170,9 +185,10 @@ WEB_LOG = "web-actions"  # the web UI's own audit log folder, not an investigati
 
 
 def is_run_folder(path: Path) -> bool:
-    return path.is_dir() and path.name != WEB_LOG and (
-        (path / "audit.jsonl").exists() or (path / "run_results.jsonl").exists()
-    )
+    """A folder the CLI wrote. An infra-rule triage writes no audit and no runs, only
+    triage.json, prediction.json and the recipe, so triage.json counts too."""
+    return path.is_dir() and path.name != WEB_LOG and any(
+        (path / name).exists() for name in ("audit.jsonl", "run_results.jsonl", "triage.json"))
 
 
 def list_folders(root: Path) -> list[Path]:
@@ -264,7 +280,12 @@ def deciding_rule(verdict: dict, inv: "Investigation") -> Rule:
             Condition("Error is not setup-like", etype or "not known",
                       bool(etype) and etype not in SETUP_ERRORS),
         ])
-    if missing.startswith("the original failure was not reproduced;"):
+    if missing == NOT_REPRODUCED:
+        n = len(red)
+        return Rule(5, "No reproduction", f"The failure did not recur in {n} rerun{'s' if n != 1 else ''} "
+                    "of the failing commit. Witness escalates to a person instead of calling it a flake.",
+                    [Condition("What is missing", missing, None)])
+    if missing.startswith(NOT_REPRODUCED + ";"):
         return Rule(2, "Failed differently", "A rerun failed in a different way from the "
                     "original, so Witness cannot say what this failure is.",
                     [Condition("What is missing", missing, None)])
@@ -288,6 +309,12 @@ def load(folder: Path) -> Investigation:
     recipe = _json(folder / "recipe.json")
     report = _json(folder / "agent_report.json")
     suspects = _json(folder / "suspects.json")
+    triage_file = _json(folder / "triage.json")
+    prediction = _json(folder / "prediction.json")
+    if not isinstance(triage_file, dict):
+        triage_file = None
+    if not isinstance(prediction, dict):
+        prediction = None
 
     try:
         rules = (summary or {}).get("rules") or load_rules(RULES_FILE).model_dump()
@@ -305,16 +332,17 @@ def load(folder: Path) -> Investigation:
             r.evidence = r.run_id in evidence
         missing_runs = sorted(evidence - {r.run_id for r in runs})
 
-    if summary or end or (audit and all(x.kind == "action" for x in audit)):
+    if summary or end or triage_file or (audit and all(x.kind == "action" for x in audit)):
         status = "finished"
     elif audit and audit[-1].kind not in CLOSING:
         status = "running"
     else:
         status = "incomplete"
 
-    repo = details.get("repo") or (recipe or {}).get("repo")
+    record = (triage_file or {}).get("record") or {}
+    repo = details.get("repo") or (recipe or {}).get("repo") or record.get("repo")
     failure_id = (details.get("failure_id") or (triage.details.get("failure_id") if triage else None)
-                  or (report or {}).get("failure_id"))
+                  or (report or {}).get("failure_id") or (triage_file or {}).get("failure_id"))
     order = ((summary or {}).get("order") or (report or {}).get("order")
              or (plan.details.get("order") if plan else None) or list(AXES))
 
@@ -322,7 +350,7 @@ def load(folder: Path) -> Investigation:
         folder=folder.name,
         failure_id=failure_id,
         test_id=details.get("test_id") or (report or {}).get("test_id")
-        or (recipe or {}).get("test_id"),
+        or (recipe or {}).get("test_id") or record.get("test_id"),
         repo=repo,
         commit=red,
         last_green=details.get("last_green_commit") or (recipe or {}).get("last_green_commit"),
@@ -365,6 +393,8 @@ def load(folder: Path) -> Investigation:
         explanation_source=(report or {}).get("explanation_source"),
         text_checks=[e for e in audit if e.kind == "text"],
         actions=[e for e in audit if e.kind == "action"],
+        triage=triage_file,
+        prediction=prediction,
     )
     if verdict:
         inv.rule = deciding_rule(verdict, inv)
