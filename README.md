@@ -64,8 +64,9 @@ is quarantined as a flake. It is always shown next to the unknown rate, because
 ## SIE in Witness
 
 SIE is the hosted inference service that runs every model Witness uses. Witness
-calls it through `sie_sdk` **0.11.6**, using four SIE endpoints: **extract**,
-**classify**, **encode** (embeddings) and **score** (reranking).
+calls it through `sie_sdk` **0.11.6**, using five SIE endpoints: **extract**,
+**classify**, **encode** (embeddings), **score** (reranking) and **chat**
+(the agent LLM and Qwen3Guard).
 
 ### Where each model is used
 
@@ -135,7 +136,15 @@ calls it through `sie_sdk` **0.11.6**, using four SIE endpoints: **extract**,
 | Retrieval | `Qwen/Qwen3-Reranker-0.6B` | score | Rerank the embedding candidates | `similar_past` |
 | Triage | `knowledgator/gliclass-instruct-large-v1.0` | classify | Zero-shot category of the failure | `category_guess` → axis order |
 | Routing | `fastino/GLiNER2.5-Decide` | extract | Decide whether reruns are needed | `decide`, `decide_conf` |
-| Safety | Qwen3Guard | chat | Second check on agent actions and on PR text, always after the hard command allowlist | allow / deny |
+| Agent | `Qwen/Qwen3.5-4B` | chat | Suggests the order of the five rerun axes. With `--llm-explain` it also drafts the explanation, which code checks and can reject. Off unless `--llm sie --agent-model Qwen/Qwen3.5-4B` | axis order (and explanation) |
+| Safety | `Qwen/Qwen3Guard-Gen-4B` | chat | Second check on agent commands, LLM explanations and PR text, always after the hard command allowlist | allow / deny |
+| Attribution | `Qwen/Qwen3-Reranker-0.6B` (the `rerank` slot) | score | Reorders suspect commits after a regression; never adds or removes one. Off unless `--rerank sie` | suspect order |
+
+The agent, safety and attribution rows are Person A's part (`witness/agent.py`,
+`witness/agent_llm.py`, `witness/guard/sie_guard.py`, `witness/attribution.py`).
+The two chat models share one SIE spend limit per run (`witness/sie_chat.py`).
+The guard's model ID is set in `witness/guard/sie_guard.py`, and the agent's is
+passed with `--agent-model`; the attribution reranker reads the `rerank` slot below.
 
 Model IDs live in the `models:` section of `rules.yaml`, never in code:
 
@@ -201,6 +210,12 @@ time, never evidence.
 - **`GLiNER2.5-Decide`:** one live call on a real failure (C001) parsed correctly.
   It suggested `infra`, and the deterministic guard rejected it for lack of
   evidence, as designed.
+- **Agent LLM `Qwen/Qwen3.5-4B`** (2026-12-06): its rerun-axis order was valid in
+  2 of 2 live calls. Its explanation made up facts in 2 of 2 calls, and code
+  rejected both, so the explanation is off by default and code writes it. About
+  10 credits per call (299 held while it runs).
+- **`Qwen/Qwen3Guard-Gen-4B`:** checked live on one triage.
+- **Reranker for suspect commits:** not yet run live; tested with a MOCK only.
 - **Not yet run live:** GLiClass, the embedding model and the reranker. Their
   price quotes exceeded the trial budget, so they were blocked before dispatch.
   They are **unverified, not broken**.
