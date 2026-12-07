@@ -351,6 +351,13 @@ skip the web UI. The script deletes and rebuilds only `runs/demo` and `runs/demo
 | Cases 1, 2, 4 (**SYNTHETIC**) | `demo/make_demo.py` builds a labelled synthetic repo. Then the agent really runs pytest on it: case 1 regression → escalation with suspect commits; case 2 flake → quarantine proposal and a local PR branch (`witness.pr prepare` only: nothing is approved or pushed); case 4 `rm tests/test_cache.py` → denied by the allowlist. Case 2 is random: about 2 runs in 100 give `unknown`. |
 | Web UI | `python -m webui --runs runs/demo` lists all four run folders with their evidence, verdict and audit log. It does not show B's `triage.json` / `prediction.json`; the script prints those results in the terminal. |
 
+**Publish a static copy.** `uv run python scripts/export_static.py` runs the demo, then
+writes a read-only copy of the web UI to `site/`. The pages that run commands become a note.
+Local paths, the user name and the host name are replaced in the pages; the run files
+themselves are not changed. The export fails, and writes nothing, if any link is broken
+or any path, name or key pattern remains (`site/PRIVACY-SCAN.txt`). To publish it, drag the
+`site` folder onto https://app.netlify.com/drop. `site/` is not committed.
+
 ### Try the demo
 
 The demo builds a small **synthetic** Git repo (labelled as such in every file and
