@@ -273,6 +273,12 @@ def _scan_axis_counts(run_dir: Path) -> dict[str, dict[str, int]]:
             for row in recipe["counts"]}
 
 
+def _enclosing_git_repo(path: Path) -> Path | None:
+    """The nearest folder at or above path that holds .git, or None."""
+    path = Path(path).resolve()
+    return next((p for p in (path, *path.parents) if (p / ".git").exists()), None)
+
+
 def _relative(path: Path | None, out: Path) -> str | None:
     if path is None:
         return None
@@ -306,6 +312,10 @@ def scan(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
     out = args.out
     if args.last_good is None:
         _say(NO_LAST_GOOD)
+    if (enclosing := _enclosing_git_repo(out)) is not None:
+        _say(f"warning: --out {out} is inside the git repository {enclosing}. Witness pins "
+             "pytest's rootdir and config to the checkout, but a folder outside any "
+             "repository is safer")
 
     try:
         target = prepare_target(args.repo, args.ref, out, install_cmd=install,

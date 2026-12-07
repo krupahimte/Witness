@@ -8,7 +8,9 @@ given a reviewed IdentityMapping. This module builds those mappings:
    environment, same commit, same working tree and the same pinned rootdir
    and config (target.pytest_isolation_args) as the test run). A JUnit
    identity maps only when exactly one collected node id converts to the
-   same (classname, name), the way pytest's junitxml plugin converts it.
+   same (classname, name), the way pytest's junitxml plugin converts it,
+   and whose file exists under the checkout (a prefixed id such as
+   `scan-out/repo/tests/...` is listed as a candidate, never mapped).
 2. Only if collection gives no node ids at all: the split of `classname`
    whose `.py` file exists in the checkout. The evidence says so.
 
@@ -122,6 +124,11 @@ def _file_candidates(classname: str, name: str, repo_dir: Path) -> list[str]:
     return found
 
 
+def _in_checkout(node_id: str, repo_dir: Path) -> bool:
+    file = (repo_dir / node_id.partition("::")[0]).resolve()
+    return file.is_relative_to(repo_dir.resolve()) and file.is_file()
+
+
 def map_identities(records: Sequence[TestExecutionRecord], collection: Collection,
                    repo_dir: Path, sha: str) -> IdentityReport:
     """One decision per distinct JUnit identity among records."""
@@ -135,8 +142,11 @@ def map_identities(records: Sequence[TestExecutionRecord], collection: Collectio
             continue
         _file, classname, name = json.loads(identity)
         classname = classname or ""
+        outside: list[str] = []
         if collection.node_ids is not None:
-            candidates = by_name.get((classname, name), [])
+            collected = by_name.get((classname, name), [])
+            candidates = [c for c in collected if _in_checkout(c, repo_dir)]
+            outside = [c for c in collected if c not in candidates]
             source = "collect"
             evidence = f"matched pytest --collect-only at {sha}"
         else:
@@ -145,7 +155,7 @@ def map_identities(records: Sequence[TestExecutionRecord], collection: Collectio
             evidence = (f"pytest collection failed ({collection.note}); only candidate "
                         f"whose file exists in the checkout at {sha}")
         row = {"junit_classname": classname, "junit_name": name, "source": source,
-               "candidates": candidates, "node_id": None, "evidence": None, "problem": None}
+               "candidates": candidates, "not_in_checkout": outside, "node_id": None, "evidence": None, "problem": None}
         if len(candidates) == 1:
             report.mappings[identity] = IdentityMapping(
                 identity=identity, node_id=candidates[0], evidence=evidence)
@@ -154,6 +164,8 @@ def map_identities(records: Sequence[TestExecutionRecord], collection: Collectio
             what = "no" if not candidates else f"{len(candidates)}"
             problem = (f"JUnit testcase {classname}::{name}: {what} matching pytest node id(s)"
                        + (f": {', '.join(candidates)}" if candidates else "")
+                       + (f"; collected, but the file is not in the checkout {repo_dir}: "
+                          f"{', '.join(outside)}" if outside else "")
                        + f" (source: {source})")
             report.problems[identity] = problem
             row["problem"] = problem
