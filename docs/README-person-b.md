@@ -94,7 +94,8 @@ The same command runs in `.github/workflows/scan-repo.yml`. Steps: clone and ins
 - `--repo`: `owner/name` or `https://github.com/owner/name` only. Local folders are refused (exit 2), because ingestion records the GitHub slug.
 - `--install`: split like a shell line (`shlex`) and run **without** a shell. Default: `pip install -e .[test]`, plus `-e .` and `requirements*.txt` when that fails or there is no `test` extra (see `prepare_target`). pytest, pytest-randomly and pytest-xdist are always added.
 - `--test`: repeatable. Without it the whole suite runs.
-- pytest's JUnit XML has no node ids. Witness maps each testcase to the one node id from the target's own `pytest --collect-only` that converts to the same classname and name. If collection gives no ids, it falls back to the one file that exists in the checkout. With zero or several candidates the test is listed with an error, never guessed. The mapping is in `scan-details.json`.
+- `--out`: best outside any git repository. pytest's rootdir, config (`--config-file`: the repo's own, else an empty `pytest-empty.ini` in `--out`) and `--confcutdir` are pinned to the checkout, so a pytest config above it is never used; `--out` inside a git repository still prints a warning. The target's pytest must support `--config-file`, otherwise the scan stops (exit 5) naming its version.
+- pytest's JUnit XML has no node ids. Witness maps each testcase to the one node id from the target's own `pytest --collect-only` that converts to the same classname and name. A collected id whose file is not in the checkout is never mapped (listed under `not_in_checkout`). If collection gives no ids, it falls back to the one file that exists in the checkout. With zero or several candidates the test is listed with an error, never guessed. The mapping is in `scan-details.json`.
 - The other failures of the same run are the infra rule's concurrent input, so one DNS error in 4 tests can be `infra` with 0 reruns. `scan-details.json` shows per test whether the rule fired and the corroborating test ids.
 - **D47**: without `--last-good`, flake cannot be concluded. An intermittent failure is then at best `unknown` / `escalate`, and the command prints a note saying so once, at the start. `summary.md` says it in its header.
 
@@ -102,11 +103,12 @@ Output in `--out`: `summary.md`, `summary.json` (C's report), `scan-details.json
 
 | Exit | Meaning |
 |---|---|
-| 0 | Scan finished; summaries written. Per-test errors are listed in them. Also when no test failed: `summary.md` and the console say so |
+| 0 | Scan finished; summaries written; at least one failing test was triaged. Per-test errors are listed in them. Also when no test failed: `summary.md` and the console say so |
 | 2 | Bad arguments |
 | 4 | Clone, checkout or install failed; the last lines of the log are shown |
 | 5 | pytest produced no readable JUnit XML |
 | 6 | A requested `--test` is not in the JUnit report |
+| 7 | Tests failed but none could be triaged (every result is an error); the summaries are still written |
 
 ---
 

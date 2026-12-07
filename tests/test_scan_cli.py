@@ -47,6 +47,10 @@ class Mock:
         self.runs: list[tuple[str, str, str]] = []
         self.repo_dir = tmp_path / "MOCK-repo"
         self.repo_dir.mkdir(exist_ok=True)
+        for node_id in node_ids:  # mapping only accepts ids whose file is in the checkout
+            file = self.repo_dir / node_id.partition("::")[0]
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text("# MOCK\n", encoding="utf-8")
 
     def prepare_target(self, repo, ref, out_dir, *, install_cmd=None, last_good=None):
         self.prepared = {"repo": repo, "ref": ref, "install_cmd": install_cmd,
@@ -224,7 +228,7 @@ def test_different_assertion_errors_do_not_fire_the_infra_rule(tmp_path, mock):
 def test_an_unmapped_identity_is_an_error_listing_candidates(tmp_path, mock):
     m = mock(ONE_FAIL, ["tests/test_a.py::test_one", "tests/test_a/py::test_one"])
     code, out = scan(tmp_path, "--last-good", "v1.0")
-    assert code == 0 and m.runs == []
+    assert code == 7 and m.runs == []
     [row] = read(out, "summary.json")["results"]
     assert row["verdict"] is None
     assert "2 matching pytest node id(s)" in row["error"]
@@ -270,6 +274,8 @@ def records(cases):
 
 
 def test_collect_output_maps_parametrized_and_nested_tests(tmp_path):
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "test_x.py").write_text("# MOCK\n", encoding="utf-8")
     ids = parse_collect_output(MOCK_COLLECT)
     assert ids == ["tests/test_x.py::test_a", "tests/test_x.py::test_p[1-a]",
                    "tests/test_x.py::test_p[2-b]",
@@ -309,3 +315,51 @@ def test_real_collection_of_a_tiny_mock_repo(tmp_path):
     assert got.node_ids == ["tests/test_x.py::test_p[1]", "tests/test_x.py::test_p[2]",
                             "tests/test_x.py::TestOuter::TestInner::test_c"]
     assert (tmp_path / "collect.log").is_file()
+
+
+def test_a_prefixed_collected_id_is_never_mapped_and_is_listed(tmp_path):
+    # Risk: a node id relative to an outer rootdir (scan-out/repo/...) is accepted and
+    # only fails later inside triage, without saying why.
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "test_x.py").write_text("# MOCK\n", encoding="utf-8")
+    prefixed = "scan-out/repo/tests/test_x.py::Tester::test_a"
+    found = map_identities(records([("scan-out.repo.tests.test_x.Tester", "test_a",
+                                     "AssertionError: MOCK")]),
+                           Collection([prefixed], 1, "MOCK"), tmp_path, RED)
+    assert found.mappings == {}
+    [row] = found.rows
+    assert row["candidates"] == [] and row["not_in_checkout"] == [prefixed]
+    assert "not in the checkout" in row["problem"] and prefixed in row["problem"]
+
+
+def test_out_inside_a_git_repo_warns_but_scans(tmp_path, mock, capsys):
+    (tmp_path / ".git").mkdir()  # MOCK: tmp_path stands for an enclosing repository
+    mock(ONE_FAIL, ONE_IDS)
+    code, _ = scan(tmp_path, "--last-good", "v1.0")
+    assert code == 0
+    err = capsys.readouterr().err
+    assert "warning: --out" in err and f"inside the git repository {tmp_path.resolve()}" in err
+
+
+def test_out_outside_any_git_repo_does_not_warn(tmp_path, mock, capsys, monkeypatch):
+    monkeypatch.setattr(cli, "_enclosing_git_repo", lambda path: None)
+    mock(ONE_FAIL, ONE_IDS)
+    scan(tmp_path, "--last-good", "v1.0")
+    assert "warning: --out" not in capsys.readouterr().err
+
+
+def test_failing_tests_none_triaged_exit_7_and_still_write_the_summary(tmp_path, mock, capsys,
+                                                                       monkeypatch):
+    # Risk: the CI job stays green although nothing was triaged (run 47865238967).
+    mock(ONE_FAIL, ONE_IDS)
+
+    def broken_runner(**kwargs):
+        raise ValueError("MOCK no such test file inside the repo")
+
+    monkeypatch.setattr(cli, "real_runner", broken_runner)
+    code, out = scan(tmp_path, "--last-good", "v1.0")
+    assert code == 7
+    assert (out / "summary.md").is_file() and (out / "scan-details.json").is_file()
+    [row] = read(out, "summary.json")["results"]
+    assert row["verdict"] is None and "triage failed" in row["error"]
+    assert "none could be triaged" in capsys.readouterr().err

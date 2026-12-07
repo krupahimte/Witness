@@ -12,6 +12,9 @@ Safety, as in the rest of Witness:
   person's --install command is allowed exactly as given, but the hard
   denials still apply (no shells, no deleters, no `python -c`).
 - Git runs with hooks off, no prompts, and only https or local-path sources.
+- pytest's rootdir and config are pinned to the checkout (pytest_isolation_args),
+  so a pytest config in a folder above the scan (for example Witness's own
+  checkout in CI) can never change the target's node ids or options.
 - Installing and testing a repo runs its code. The target therefore gets a
   minimal environment: API keys, tokens and Witness's own Python settings are
   withheld. This is not a sandbox; the GitHub Actions runner is.
@@ -23,6 +26,7 @@ import os
 import re
 import shutil
 import sys
+import tomllib
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -38,6 +42,10 @@ LOG_TAIL_LINES = 20
 TEST_TOOLS = ("pytest", "pytest-randomly", "pytest-xdist")
 NO_TEST_EXTRA = "does not provide the extra"  # pip's warning for `.[test]`
 PROJECT_FILES = ("pyproject.toml", "setup.py", "setup.cfg")
+EMPTY_CONFIG = "pytest-empty.ini"  # written to the scan folder when the repo has no config
+CONFIG_FILE_OPTION = "--config-file"  # pytest's long form of -c; the allowlist refuses -c
+_ALWAYS_CONFIG = ("pytest.toml", ".pytest.toml", "pytest.ini", ".pytest.ini")
+_INI_SECTIONS = (("tox.ini", "pytest"), ("setup.cfg", "tool:pytest"))
 
 # Only these environment variables reach the target's install and tests.
 INHERITED_ENV = (
@@ -68,8 +76,11 @@ RULES: tuple[AllowRule, ...] = (
     AllowRule(name="scan-pip-install", argv=[_PY, "-m", "pip", "install"],
               rest=rf"-e|-r|\.|\.\[test\]|{_REQUIREMENTS}|{'|'.join(TEST_TOOLS)}"),
     AllowRule(name="scan-pytest", argv=[_PY, "-m", "pytest", "-p", "no:randomly",
-                                        "-p", "no:cacheprovider", r"--junitxml=.+"],
+                                        "-p", "no:cacheprovider", r"--junitxml=.+",
+                                        r"--rootdir=.+", r"--config-file=.+",
+                                        r"--confcutdir=.+"],
               rest=_TEST_ID),
+    AllowRule(name="scan-pytest-probe", argv=[_PY, "-m", "pytest", "--help|--version"]),
 )
 
 _OWNER_NAME = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
@@ -156,6 +167,89 @@ class _Steps:
         if done.timed_out or done.exit_status not in ok:
             raise ScanError(f"{step} failed ({status}); log: {self.log}\n{_tail(output)}")
         return done.exit_status, output
+
+
+# ---- pytest isolation ---------------------------------------------------------------
+
+
+def repo_pytest_config(repo_dir: Path) -> Path | None:
+    """The config file pytest 9 would choose in repo_dir itself, or None.
+
+    Same names and order as pytest's own search (CONFIG_LOADERS_BY_NAME):
+    pytest.toml, .pytest.toml, pytest.ini, .pytest.ini (always), then
+    pyproject.toml with [tool.pytest] or [tool.pytest.ini_options], tox.ini
+    with [pytest], setup.cfg with [tool:pytest]. A pyproject.toml that does
+    not parse is returned, so pytest reports it instead of it being skipped.
+    """
+    for name in _ALWAYS_CONFIG:
+        if (repo_dir / name).is_file():
+            return repo_dir / name
+    pyproject = repo_dir / "pyproject.toml"
+    if pyproject.is_file():
+        try:
+            tool = tomllib.loads(pyproject.read_text(encoding="utf-8")).get("tool", {})
+        except (tomllib.TOMLDecodeError, UnicodeDecodeError):
+            return pyproject
+        if isinstance(tool, dict) and isinstance(tool.get("pytest"), dict) and tool["pytest"]:
+            return pyproject
+    for name, section in _INI_SECTIONS:
+        path = repo_dir / name
+        if path.is_file() and re.search(rf"^\[{re.escape(section)}\][ \t]*$",
+                                        path.read_text(encoding="utf-8", errors="replace"),
+                                        re.MULTILINE):
+            return path
+    return None
+
+
+def pytest_isolation_args(repo_dir: Path, work_dir: Path) -> list[str]:
+    """pytest options that keep every config above the checkout out of the run.
+
+    --rootdir makes node ids relative to repo_dir. --config-file names the
+    repo's own config (repo_pytest_config) or, without one, an empty ini
+    written to work_dir, so pytest never searches the parent folders.
+    --confcutdir stops conftest.py files above repo_dir from loading.
+    """
+    repo_dir = Path(repo_dir).resolve()
+    config = repo_pytest_config(repo_dir)
+    if config is None:
+        work_dir = Path(work_dir).resolve()
+        work_dir.mkdir(parents=True, exist_ok=True)
+        config = work_dir / EMPTY_CONFIG
+        config.write_text("[pytest]\n", encoding="utf-8")
+    return [f"--rootdir={repo_dir}", f"{CONFIG_FILE_OPTION}={config}", f"--confcutdir={repo_dir}"]
+
+
+def pytest_version(text: str) -> str:
+    """'9.2.0' from `pytest --version` output (old or new form), else 'version unknown'."""
+    found = re.search(r"pytest(?: version)? (\d[^\s,]*)", text)
+    return found.group(1) if found else "version unknown"
+
+
+def require_config_file_option(python: Path, out_dir: Path, env: dict[str, str]) -> None:
+    """Raise ScanError if the target's pytest has no --config-file option.
+
+    Runs `pytest --help` (and `--version` to name it in the error). If pytest
+    cannot even show its help, this returns: the test run itself then fails
+    with no JUnit XML, because the isolation options are always passed.
+    """
+    log = out_dir / "pytest-help.log"
+    try:
+        done = run_process([str(python), "-m", "pytest", "--help"], cwd=out_dir, env=env,
+                           timeout_s=GIT_TIMEOUT_S, log=log, extra_rules=RULES)
+    except CommandDenied as denied:
+        raise ScanError(f"pytest --help: {denied}") from denied
+    text = log.read_text(encoding="utf-8", errors="replace") if log.exists() else done.output_tail
+    if done.timed_out or done.exit_status != 0 or CONFIG_FILE_OPTION in text:
+        return
+    version_log = out_dir / "pytest-version.log"
+    version = run_process([str(python), "-m", "pytest", "--version"], cwd=out_dir, env=env,
+                          timeout_s=GIT_TIMEOUT_S, log=version_log, extra_rules=RULES)
+    version_text = (version_log.read_text(encoding="utf-8", errors="replace")
+                    if version_log.exists() else version.output_tail)
+    raise ScanError(
+        f"the target's pytest ({pytest_version(version_text)}) has no {CONFIG_FILE_OPTION} "
+        "option, so Witness cannot keep a pytest config outside the checkout out of the "
+        f"run; install a newer pytest with --install. log: {log}")
 
 
 # ---- git -------------------------------------------------------------------------
@@ -318,10 +412,12 @@ def run_tests(
     """Run the target's test suite once and return the path of its JUnit XML.
 
     Runs `pytest -p no:randomly -p no:cacheprovider --junitxml=<out_dir>/junit.xml`
-    in the checkout, with the explicit test ids if given. Output goes to
+    plus pytest_isolation_args in the checkout, with the explicit test ids if
+    given. First checks that the target's pytest has --config-file. Output goes to
     <out_dir>/pytest.log. Failing tests are a normal outcome and do not raise.
     Raises ScanError only when no JUnit XML was produced (pytest crashed, could
-    not start or timed out), or when a test id is not a test id.
+    not start or timed out), when a test id is not a test id, or when the
+    target's pytest has no --config-file option.
     """
     out_dir = Path(out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -331,9 +427,10 @@ def run_tests(
     for test_id in ids:
         if not re.fullmatch(_TEST_ID, test_id):
             raise ScanError(f"not a test id: {test_id!r}")
-    argv = [str(target.python), "-m", "pytest", "-p", "no:randomly", "-p", "no:cacheprovider",
-            f"--junitxml={junit}", *ids]
     venv = target.python.parent.parent
+    require_config_file_option(target.python, out_dir, target_env(venv))
+    argv = [str(target.python), "-m", "pytest", "-p", "no:randomly", "-p", "no:cacheprovider",
+            f"--junitxml={junit}", *pytest_isolation_args(target.repo_dir, out_dir), *ids]
     try:
         done = run_process(argv, cwd=target.repo_dir, env=target_env(venv),
                            timeout_s=TEST_TIMEOUT_S, log=log, extra_rules=RULES)
