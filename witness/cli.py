@@ -1,4 +1,4 @@
-"""Command line: `python -m witness triage ...`.
+"""Command line: `python -m witness triage ...` and `python -m witness scan ...`.
 
 --method is required and fixes which --backend is allowed:
   no_model_triage  --backend none
@@ -7,16 +7,33 @@
 --backend sie also needs SIE_API_KEY, sie_sdk, --sie-max-credits N and
 --sie-max-credits-per-request M. A wrong pair or a missing one stops before any
 file is written.
+
+`scan` checks out a repo at one ref, runs its tests once and triages up to
+--max-failures failing tests with method no_model_triage (backend none),
+reusing ingestion, extraction, the infra rule and A's harness. Exit codes:
+  0  scan finished; summary.md and summary.json written (per-test errors listed).
+     Also when the JUnit report has no failing tests: the summary and the
+     console say so
+  2  bad arguments (argparse; --repo not owner/name or a GitHub https URL, ...)
+  4  the target could not be prepared: clone, checkout or install failed
+  5  pytest produced no readable JUnit XML
+  6  a requested --test is not in the JUnit report
 """
 
 import argparse
 import json
+import shlex
+import sys
 from datetime import datetime
 from pathlib import Path
+from xml.etree.ElementTree import ParseError
 
 from witness.concurrent_io import ConcurrentFileError, load_concurrent
-from witness.extraction import Episode
+from witness import infra
+from witness.extraction import Episode, extract, junit_error_phase
 from witness.harness.store import StoreError
+from witness.ingestion import junit
+from witness.ingestion.models import deduplicate, repository_slug
 from witness.recipe import (
     DEFAULT_QUARANTINE_POLICY,
     METHOD_SEMANTICS,
@@ -26,6 +43,11 @@ from witness.recipe import (
 )
 from witness.retrieval import HistoryItem
 from witness.rules import load_rules
+from witness.scan.identity import IdentityReport, collect_node_ids, map_identities
+from witness.scan.models import ScanError, ScanResult
+from witness.scan.report import write_summary
+from witness.scan.target import prepare_target, run_tests
+from witness.schemas import FailureRecord
 from witness.sie.factory import BackendError, make_backend
 
 # Which --backend each --method allows.
@@ -95,6 +117,23 @@ def build_parser() -> argparse.ArgumentParser:
     source.add_argument("--repo-dir", type=Path)
     source.add_argument("--replay", type=Path, help="saved run dir to replay")
     run.add_argument("--python", type=Path, help="the target repo's Python")
+
+    scan = commands.add_parser(
+        "scan", help="run a repo's tests at one ref and triage the failures")
+    scan.add_argument("--repo", required=True,
+                      help="GitHub owner/name or https://github.com/owner/name")
+    scan.add_argument("--ref", required=True, help="commit sha, tag or branch to scan")
+    scan.add_argument("--last-good", help="known good ancestor commit; without it "
+                                          "flake cannot be concluded (D47)")
+    scan.add_argument("--test", action="append", default=[], metavar="NODE_ID",
+                      help="pytest node id to run; repeatable (default: whole suite)")
+    scan.add_argument("--install", help="install command, split like a shell line "
+                                        "but run without a shell")
+    scan.add_argument("--max-failures", type=int, default=3,
+                      help="most failing tests to triage (default 3)")
+    scan.add_argument("--out", type=Path, required=True, help="new folder for this scan")
+    scan.add_argument("--rules", type=Path, default=Path("rules.yaml"))
+    scan.add_argument("--timeout", type=float, default=60.0, help="seconds per rerun")
     return parser
 
 
@@ -111,6 +150,8 @@ def _missing_inputs(args: argparse.Namespace) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    if args.command == "scan":
+        return scan(args, parser)
     if not args.config_id.strip():
         parser.error("--config-id must not be empty")
     if missing := _missing_inputs(args):
@@ -196,4 +237,206 @@ def main(argv: list[str] | None = None) -> int:
     if done.triage["errors"]:
         print(f"model errors (conservative route taken): {len(done.triage['errors'])}")
     print(f"run dir: {done.run_dir}")
+    return 0
+
+
+# ---- scan ----------------------------------------------------------------------
+
+SCAN_CONFIG_ID = "scan"
+SCAN_METHOD = "no_model_triage"
+NO_LAST_GOOD = ("note: no --last-good given: flake cannot be concluded without a known "
+                "good commit (D47); intermittent failures can at best be unknown/escalate")
+
+
+def _say(message: str) -> None:
+    print(message, file=sys.stderr)
+
+
+def _node_id(record, identities) -> str | None:
+    if record.identity_kind == "pytest_node_id":
+        return record.test_id
+    mapping = identities.mappings.get(record.test_id)
+    return mapping.node_id if mapping else None
+
+
+def _requested_found(requested: str, node_ids: list[str]) -> bool:
+    """An exact node id, or a file / class prefix that selects at least one."""
+    return any(n == requested or n.startswith(requested + "::")
+               or n.startswith(requested + "[") for n in node_ids)
+
+
+def _scan_axis_counts(run_dir: Path) -> dict[str, dict[str, int]]:
+    """axis@commit -> outcome counts from recipe.json; zeros are measured, kept."""
+    recipe = json.loads((run_dir / "recipe.json").read_text(encoding="utf-8"))
+    return {f"{row['axis']}@{row['commit'][:8]}":
+            {k: v for k, v in row.items() if k not in ("commit", "axis")}
+            for row in recipe["counts"]}
+
+
+def _relative(path: Path | None, out: Path) -> str | None:
+    if path is None:
+        return None
+    try:
+        return Path(path).resolve().relative_to(out.resolve()).as_posix()
+    except ValueError:
+        return None
+
+
+def scan(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
+    """`python -m witness scan`: see the module docstring for the exit codes."""
+    try:
+        slug = repository_slug(args.repo)
+    except ValueError:
+        parser.error("--repo must be owner/name or https://github.com/owner/name "
+                     "(local folders are not supported by scan)")
+    if args.max_failures < 1:
+        parser.error("--max-failures must be at least 1")
+    install = None
+    if args.install is not None:
+        try:
+            install = shlex.split(args.install)
+        except ValueError as error:
+            parser.error(f"--install cannot be split: {error}")
+        if not install:
+            parser.error("--install is empty")
+    if not args.rules.is_file():
+        raise SystemExit(f"error: not found: --rules {args.rules}")
+    rules = load_rules(args.rules)
+    backend, provenance = make_backend("none", max_credits=None, max_credits_per_request=None)
+    out = args.out
+    if args.last_good is None:
+        _say(NO_LAST_GOOD)
+
+    try:
+        target = prepare_target(args.repo, args.ref, out, install_cmd=install,
+                                last_good=args.last_good)
+    except ScanError as error:
+        _say(f"error: could not prepare {args.repo} at {args.ref}: {error}")
+        return 4
+    try:
+        report_xml = run_tests(target, out, tests=args.test or None)
+        records = deduplicate(junit.read_report(
+            report_xml.read_bytes(), repository=slug, artifact_uri="junit.xml",
+            commit=target.ref_sha))
+    except ScanError as error:
+        _say(f"error: {error}")
+        return 5
+    except (OSError, ValueError, ParseError) as error:
+        _say(f"error: unreadable JUnit report: {error}")
+        return 5
+
+    def is_failure(record) -> bool:
+        return record.outcome == "FAIL" or junit_error_phase(record) is not None
+
+    failing = [r for r in records if is_failure(r)]
+    to_map = records if args.test else failing
+    collection = None
+    if any(r.identity_kind == "junit" for r in to_map):
+        collection = collect_node_ids(target, out, args.test or None)
+    identities = (IdentityReport() if collection is None else
+                  map_identities(to_map, collection, target.repo_dir, target.ref_sha))
+    details: dict = {
+        "schema_version": 1, "repo": slug, "ref_sha": target.ref_sha,
+        "last_good_sha": target.last_good_sha, "method": SCAN_METHOD,
+        "max_failures": args.max_failures, "requested_tests": args.test,
+        "collection": None if collection is None else {
+            "note": collection.note, "exit_status": collection.exit_status,
+            "node_ids": len(collection.node_ids or [])},
+        "identity_mapping": identities.rows, "tests": [],
+    }
+    details_path = out / "scan-details.json"
+
+    def save_details() -> None:
+        details_path.write_text(json.dumps(details, indent=2, ensure_ascii=False) + "\n",
+                                encoding="utf-8", newline="\n")
+
+    known = [n for r in to_map if (n := _node_id(r, identities))]
+    missing = [t for t in args.test if not _requested_found(t, known)]
+    if missing:
+        save_details()
+        _say(f"error: requested test not found in the JUnit report: {', '.join(missing)}"
+             f" (identity mapping: {details_path.name})")
+        return 6
+
+    summary_args = dict(repo=target.repo, ref=target.ref_sha, last_good=target.last_good_sha)
+    if not failing:
+        save_details()
+        write_summary([], out, **summary_args)
+        _say(f"no failing tests in the JUnit report ({len(records)} test(s) ran); "
+             "nothing to triage")
+        return 0
+
+    episodes: list[tuple] = []  # (junit record, Episode or Blocked)
+    for record in failing:
+        episodes.append((record, extract(record, identity_map=identities.mappings,
+                                         repo_root=str(target.repo_dir))))
+    concurrent = [infra.concurrent_from_record(e.record) for _, e in episodes
+                  if isinstance(e, Episode)]
+    test_of = {e.record.failure_id: e.record.test_id for _, e in episodes
+               if isinstance(e, Episode)}
+
+    results: list[ScanResult] = []
+    for index, (record, found) in enumerate(episodes):
+        test_id = _node_id(record, identities) or record.test_id
+        entry: dict = {"test_id": test_id, "junit_identity": record.test_id,
+                       "triaged": False, "infra": None, "run_dir": None, "error": None}
+        details["tests"].append(entry)
+        error = None
+        if index >= args.max_failures:
+            error = f"not triaged: over --max-failures {args.max_failures}"
+        elif not isinstance(found, Episode):
+            reasons = list(found.reasons)
+            if record.test_id in identities.problems:
+                reasons = [identities.problems[record.test_id]] + [
+                    r for r in reasons if "no reviewed mapping" not in r]
+            error = "not triaged: " + "; ".join(reasons)
+        if error is not None:
+            entry["error"] = error
+            results.append(ScanResult(test_id, None, None, None, {}, None, error))
+            continue
+        failure = found.record
+        if target.last_good_sha is not None:
+            failure = FailureRecord.model_validate(
+                failure.model_dump() | {"last_green_commit": target.last_good_sha})
+        try:
+            runner = real_runner(repo_dir=target.repo_dir, python=target.python,
+                                 failure_id=failure.failure_id, test_id=failure.test_id,
+                                 timeout_s=args.timeout)
+            done = triage(
+                failure, rules=rules, runs_root=out / "runs", runner=runner,
+                config_id=SCAN_CONFIG_ID, mode="fresh", backend=backend,
+                concurrent=concurrent, method=SCAN_METHOD, skip_models=True,
+                provenance=provenance,
+                extra={"input": {"source": "scan", "execution_id": found.execution_id,
+                                 "extractor": found.extractor, "redactor": found.redactor,
+                                 "identity_source": found.identity_source,
+                                 "identity_evidence": found.identity_evidence,
+                                 "concurrent_count": len(concurrent),
+                                 "backend": "none"}},
+            )
+            counts = _scan_axis_counts(done.run_dir)
+        except Exception as problem:  # noqa: BLE001 - one test's failure is reported, not fatal
+            error = f"triage failed: {type(problem).__name__}: {problem}"
+            entry["error"] = error
+            results.append(ScanResult(test_id, None, None, None, {}, None, error))
+            continue
+        evidence = done.triage["infra"]
+        entry |= {"triaged": True, "run_dir": _relative(done.run_dir, out), "infra": {
+            "signal": evidence["signal"], "reasons": evidence["reasons"],
+            "corroborating_test_ids": sorted(
+                test_of.get(i, i) for i in evidence["corroborating_ids"])}}
+        results.append(ScanResult(test_id, done.verdict.verdict, done.verdict.action,
+                                  done.prediction.reason, counts, done.run_dir, None))
+
+    save_details()
+    md, _ = write_summary(results, out, **summary_args)
+    for result, entry in zip(results, details["tests"]):
+        if result.error is not None:
+            print(f"{result.test_id}: {result.error}")
+            continue
+        print(f"{result.test_id}: {result.verdict} / {result.action}: {result.reason}")
+        if entry["infra"]["signal"]:
+            ids = entry["infra"]["corroborating_test_ids"]
+            print("  infra rule fired" + (f"; corroborated by {', '.join(ids)}" if ids else ""))
+    print(f"summary: {md}")
     return 0

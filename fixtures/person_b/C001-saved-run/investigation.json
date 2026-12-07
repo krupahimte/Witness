@@ -1,0 +1,57 @@
+{
+  "failure_id": "wx-9a9afeddb5d246da954ac09c",
+  "order": [
+    "repeat",
+    "environment",
+    "isolation",
+    "shuffled_order",
+    "xdist"
+  ],
+  "rules": {
+    "rerun_budget": 20,
+    "stop_after_failures": 2,
+    "axis_order": [
+      "repeat",
+      "environment",
+      "isolation",
+      "shuffled_order",
+      "xdist"
+    ],
+    "axis_runs": {
+      "repeat": 6,
+      "environment": 3,
+      "isolation": 2,
+      "shuffled_order": 5,
+      "xdist": 4
+    },
+    "control_runs": 4,
+    "flake_control_runs": 6,
+    "quarantine_expiry_days": 14,
+    "allowlist": [],
+    "decide_threshold": null,
+    "models": {}
+  },
+  "run_ids": [
+    "18002128f09c4b5890c3c729acd70655",
+    "d1e365bc49e244b2a678bb338e854561",
+    "ed1449391a164e9d98ce3e2490daca44",
+    "73b6967981664f88a1c6742ebbb863c4",
+    "e1ca9412147f4ab3a9c6b4c477774500",
+    "c0ecc4a45ba0471a96f6c28f17b15405",
+    "9a19dedca4e54bd687ab689e7c17a440",
+    "4899cd59e9a945ebb529496947bae203",
+    "b7a4b203b0854bb886cf2f90cae57994",
+    "5d41643324954382ab2c98b6fd96f795",
+    "695501f1ca59495386b990f4125810bd",
+    "9c1592bf742f48fe97fc92693cb67d00",
+    "b7e8af30c80d436fbd8f596f3068e2d4",
+    "e80bb959c1dd48f79d099b533376da3b"
+  ],
+  "stop_reason": "plan_finished",
+  "skipped_axes": [
+    "environment",
+    "shuffled_order",
+    "xdist"
+  ],
+  "control_note": null
+}

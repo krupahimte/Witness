@@ -1,0 +1,96 @@
+name: Scan a repo
+
+on:
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: Public Python + pytest GitHub repo (owner/name)
+        required: true
+        type: string
+      ref:
+        description: Commit SHA, tag, or branch to scan
+        required: true
+        type: string
+      last_good:
+        description: Known good ancestor commit (optional; required to conclude flake)
+        type: string
+      tests:
+        description: Space-separated pytest node IDs (blank runs the suite)
+        type: string
+      install:
+        description: Optional install command, parsed by Witness without a shell
+        type: string
+      max_failures:
+        description: Maximum failing tests to investigate
+        default: 3
+        type: number
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: false
+      - run: uv sync --locked
+      - name: Investigate the selected repo
+        id: scan
+        shell: bash
+        env:
+          REPO: ${{ inputs.repo }}
+          REF: ${{ inputs.ref }}
+          LAST_GOOD: ${{ inputs.last_good }}
+          TESTS: ${{ inputs.tests }}
+          INSTALL: ${{ inputs.install }}
+          MAX: ${{ inputs.max_failures }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$MAX" =~ ^[1-9][0-9]*$ ]]; then
+            echo 'max_failures must be a positive integer' >&2
+            exit 2
+          fi
+          args=(uv run python -m witness scan --repo "$REPO" --ref "$REF")
+          if [[ -n "$LAST_GOOD" ]]; then
+            args+=(--last-good "$LAST_GOOD")
+          fi
+          # Split words only. Shell-looking text remains literal argument data.
+          read -r -a test_ids <<< "${TESTS//$'\n'/ }"
+          for test_id in "${test_ids[@]}"; do
+            args+=(--test "$test_id")
+          done
+          if [[ -n "$INSTALL" ]]; then
+            args+=(--install "$INSTALL")
+          fi
+          args+=(--max-failures "$MAX" --out scan-out)
+          "${args[@]}"
+      - name: Add the scan report to the run summary
+        if: always()
+        shell: bash
+        run: |
+          if [[ -f scan-out/summary.md ]]; then
+            cat scan-out/summary.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            printf '%s\n' 'Witness did not produce a scan summary. Inspect the failed step and available artifacts; this is not a successful scan.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload scan evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: witness-scan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            scan-out/
+            !scan-out/**/venv/**
+            !scan-out/**/.venv/**
+            !scan-out/**/.git/**
+          if-no-files-found: warn
+          retention-days: 7
