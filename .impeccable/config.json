@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "inter",
+        "files": [
+          "runs/readme-preview.html"
+        ],
+        "createdAt": "2026-12-07T18:26:38.460Z",
+        "reason": "Claude: gitignored local README preview, not product UI; Inter stands in for Matter from the user's supplied Auros style reference"
+      }
+    ]
+  }
+}

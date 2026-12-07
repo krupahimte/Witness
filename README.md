@@ -1,31 +1,31 @@
-<div align="center">
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="Witness: prove the flake before you quarantine it" width="100%">
+</p>
 
-# 🔍 Witness
+<h1 align="center">Witness</h1>
 
-### Proves whether a red CI test is really a flake, *before* anyone quarantines it.
+<p align="center"><b>Proves whether a red CI test is really a flake, <i>before</i> anyone quarantines it.</b></p>
 
-**SIE models propose · The harness decides · A person approves**
-
-[![CI](https://github.com/krupahimte/Witness/actions/workflows/ci.yml/badge.svg)](https://github.com/krupahimte/Witness/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)
-![SIE](https://img.shields.io/badge/inference-SIE%20·%20sie--sdk%200.11.6-7C3AED)
-![Models](https://img.shields.io/badge/models-off%20by%20default-0EA5E9)
-![License](https://img.shields.io/badge/license-MIT-22C55E)
-
-</div>
+<p align="center">
+  <a href="https://github.com/krupahimte/Witness/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/krupahimte/Witness/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="Python 3.11+" src="https://img.shields.io/badge/PYTHON-3.11%2B-003734?style=flat-square&labelColor=011d1c&logo=python&logoColor=edfffe">
+  <img alt="SIE" src="https://img.shields.io/badge/INFERENCE-SIE%20·%20sie--sdk%200.11.6-003734?style=flat-square&labelColor=011d1c">
+  <img alt="Models off by default" src="https://img.shields.io/badge/MODELS-OFF%20BY%20DEFAULT-003734?style=flat-square&labelColor=011d1c">
+  <img alt="MIT" src="https://img.shields.io/badge/LICENSE-MIT-003734?style=flat-square&labelColor=011d1c">
+</p>
 
 ---
 
 | | |
 |---|---|
-| 🧑‍💻 **Workflow** | When a CI test fails, an **on-call developer or release engineer** decides whether it is flaky, a real bug or an infrastructure problem. Today they usually rerun the job, and if it goes green they mark the test "flaky" and quarantine it, **with no proof**. |
-| 📥 **Input** | A failed CI run: **pytest JUnit XML** or **Test-flare JSON** reports, the CI log text, the failing commit, the last good commit and the test's earlier failure history. A public repo and commit can also be scanned directly. |
-| ⚙️ **Action** | Witness redacts the log, and SIE models triage and route the failure. Witness then **reruns only that test** in a throwaway Git worktree across **five controlled axes**. It returns a `flake`, `regression`, `infra` or `unknown` verdict, plus a reproduction recipe and structured JSON. A reproduced flake becomes a **quarantine PR with a 14-day expiry**, opened only after a person approves it. A regression gets **ranked suspect commits** and an escalation. |
-| ✅ **Proof** | Every verdict cites saved rerun evidence and comes with a **copy-paste recipe** a human can re-run. Every action is in a **hash-chained audit log**. We score Witness against frozen, private answer keys. The headline number is the **false-quarantine rate** (real bugs wrongly quarantined), always shown with the **unknown rate**. We also compare against blanket quarantine, retry ×3, exact match, always escalate and rerun-all. |
+| **Workflow** | When a CI test fails, an **on-call developer or release engineer** decides whether it is flaky, a real bug or an infrastructure problem. Today they usually rerun the job, and if it goes green they mark the test "flaky" and quarantine it, **with no proof**. |
+| **Input** | A failed CI run: **pytest JUnit XML** or **Test-flare JSON** reports, the CI log text, the failing commit, the last good commit and the test's earlier failure history. A public repo and commit can also be scanned directly. |
+| **Action** | Witness redacts the log, and SIE models triage and route the failure. Witness then **reruns only that test** in a throwaway Git worktree across **five controlled axes**. It returns a `flake`, `regression`, `infra` or `unknown` verdict, plus a reproduction recipe and structured JSON. A reproduced flake becomes a **quarantine PR with a 14-day expiry**, opened only after a person approves it. A regression gets **ranked suspect commits** and an escalation. |
+| **Proof** | Every verdict cites saved rerun evidence and comes with a **copy-paste recipe** a human can re-run. Every action is in a **hash-chained audit log**. We score Witness against frozen, private answer keys. The headline number is the **false-quarantine rate** (real bugs wrongly quarantined), always shown with the **unknown rate**. We also compare against blanket quarantine, retry ×3, exact match, always escalate and rerun-all. |
 
 ---
 
-## 🧩 The problem
+## The problem
 
 Flaky tests are everywhere, so teams learn a habit: rerun, and quarantine if it
 goes green. The habit is dangerous. A test that fails only *sometimes* may be
@@ -40,28 +40,29 @@ is not there, Witness says `unknown` and asks a person instead of guessing.
 
 | Verdict | When | What Witness does |
 |---|---|---|
-| 🟡 `flake` | Same failure reproduced at least twice, a pass under the same conditions, and the same failure on the last good commit | Proposes a quarantine PR with evidence and an expiry |
-| 🔴 `regression` | Fails alone and with its file, never passes, and every run passes on the last good commit | **Refuses to quarantine**, ranks suspect commits and escalates |
-| 🔵 `infra` | The deterministic infra rule fired (network, registry, runner) | Routes away without reruns |
-| ⚪ `unknown` | Anything else, such as a rerun failing *differently* | Escalates to a person; never guesses |
+| `flake` | Same failure reproduced at least twice, a pass under the same conditions, and the same failure on the last good commit | Proposes a quarantine PR with evidence and an expiry |
+| `regression` | Fails alone and with its file, never passes, and every run passes on the last good commit | **Refuses to quarantine**, ranks suspect commits and escalates |
+| `infra` | The deterministic infra rule fired (network, registry, runner) | Routes away without reruns |
+| `unknown` | Anything else, such as a rerun failing *differently* | Escalates to a person; never guesses |
 
 ---
 
-## 🏗️ System architecture
+## System architecture
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'background':'#012624','primaryColor':'#003734','primaryTextColor':'#edfffe','primaryBorderColor':'#00827c','lineColor':'#5fb8b2','secondaryColor':'#011d1c','tertiaryColor':'#011d1c','clusterBkg':'#011d1c','clusterBorder':'#00827c','titleColor':'#bbc7c6','edgeLabelBackground':'#012624','fontFamily':'Inter, Segoe UI, Helvetica, Arial, sans-serif','actorBkg':'#003734','actorBorder':'#00827c','actorTextColor':'#ffffff','actorLineColor':'#5fb8b2','signalColor':'#bbc7c6','signalTextColor':'#edfffe','labelBoxBkgColor':'#003734','labelTextColor':'#edfffe','noteBkgColor':'#fde9ff','noteTextColor':'#012624','noteBorderColor':'#fde9ff','sequenceNumberColor':'#012624'}}}%%
 flowchart TB
-    subgraph IN["📥 1 · INPUT"]
+    subgraph IN["1 · INPUT"]
         direction LR
         J["JUnit XML"] ~~~ T["Test-flare JSON"] ~~~ L["CI log text"] ~~~ S["witness scan<br/>owner/repo @ sha"]
     end
 
-    subgraph PR["🛡️ 2 · INGEST & PROTECT"]
+    subgraph PR["2 · INGEST & PROTECT"]
         direction LR
-        ING["Ingest<br/>dedupe + provenance"] --> EXT["Extract<br/>FailureRecord"] --> RED["Regex<br/>redaction"] --> PII["🟣 pii-redact<br/>2nd PII pass"] --> INF{"Infra rule<br/>infra-v1"}
+        ING["Ingest<br/>dedupe + provenance"] --> EXT["Extract<br/>FailureRecord"] --> RED["Regex<br/>redaction"] --> PII["pii-redact<br/>2nd PII pass"] --> INF{"Infra rule<br/>infra-v1"}
     end
 
-    subgraph TR["🟣 3 · SIE TRIAGE · optional · proposes only"]
+    subgraph TR["3 · SIE TRIAGE · optional · proposes only"]
         direction LR
         EMB["Qwen3-Embedding-4B<br/>similar failures"] --> RR["Qwen3-Reranker-0.6B<br/>rerank"]
         CLS["GLiClass<br/>category → axis order"]
@@ -69,39 +70,39 @@ flowchart TB
         LLM["Qwen3.5-4B<br/>agent axis order"]
     end
 
-    subgraph HA["🔁 4 · RERUN HARNESS · code only"]
+    subgraph HA["4 · RERUN HARNESS · code only"]
         direction LR
         WT["Fresh git worktree<br/>pinned commit"] --> AX["5 axes · ≤ 20 reruns<br/>repeat · env · isolation<br/>shuffle · xdist"] --> CTL["Last-good-commit<br/>controls"] --> ST[("runs/<br/>evidence")]
     end
 
-    subgraph DE["⚖️ 5 · DECIDE · pure function, no models"]
+    subgraph DE["5 · DECIDE · pure function, no models"]
         direction LR
         SIG["signature.py<br/>same failure?"] --> VER{"verdict.py"}
     end
 
-    subgraph AC["🚦 6 · ACT · a person approves"]
+    subgraph AC["6 · ACT · a person approves"]
         direction LR
-        FL["🟡 flake<br/>quarantine proposal"] --> HU(["👤 Person<br/>approves"]) --> QPR["Quarantine PR<br/>14-day expiry"]
-        RG["🔴 regression<br/>suspect commits + escalate"]
-        UK["⚪ unknown · 🔵 infra<br/>escalate"]
+        FL["flake<br/>quarantine proposal"] --> HU(["Person<br/>approves"]) --> QPR["Quarantine PR<br/>14-day expiry"]
+        RG["regression<br/>suspect commits + escalate"]
+        UK["unknown · infra<br/>escalate"]
     end
 
-    subgraph SF["🔒 SAFETY RAIL · every command & public text"]
+    subgraph SF["SAFETY RAIL · every command & public text"]
         direction LR
         AL["1 · Hard allowlist"] --> QG["2 · Qwen3Guard-Gen-4B"] --> AU["3 · Hash-chained audit log"]
     end
 
     IN ==> PR ==> TR ==> HA ==> DE ==> AC
     AC -.- SF
-    HA -.-> EV[["📊 eval/ · frozen answer keys · baselines · FQR"]]
+    HA -.-> EV[["eval/ · frozen answer keys · baselines · FQR"]]
 
-    classDef sie fill:#EDE9FE,stroke:#7C3AED,stroke-width:2px,color:#3B0764
-    classDef code fill:#E0F2FE,stroke:#0284C7,stroke-width:1.5px,color:#082F49
-    classDef flake fill:#FEF9C3,stroke:#CA8A04,stroke-width:2px,color:#422006
-    classDef reg fill:#FEE2E2,stroke:#DC2626,stroke-width:2px,color:#450A0A
-    classDef neutral fill:#F1F5F9,stroke:#64748B,stroke-width:1.5px,color:#0F172A
-    classDef human fill:#DCFCE7,stroke:#16A34A,stroke-width:2px,color:#052E16
-    classDef safe fill:#FFEDD5,stroke:#EA580C,stroke-width:2px,color:#431407
+    classDef sie fill:#003734,stroke:#fde9ff,stroke-width:2px,color:#fde9ff
+    classDef code fill:#012624,stroke:#00827c,stroke-width:1px,color:#edfffe
+    classDef flake fill:#cbfffc,stroke:#cbfffc,stroke-width:2px,color:#012624
+    classDef reg fill:#fde9ff,stroke:#fde9ff,stroke-width:2px,color:#012624
+    classDef neutral fill:#011d1c,stroke:#707777,stroke-width:1px,color:#bbc7c6
+    classDef human fill:#00827c,stroke:#cbfffc,stroke-width:2px,color:#ffffff
+    classDef safe fill:#003734,stroke:#00827c,stroke-width:1.5px,color:#ffffff
 
     class PII,EMB,RR,CLS,DEC,LLM,QG sie
     class J,T,L,S,ING,EXT,RED,INF,WT,AX,CTL,SIG,VER code
@@ -111,39 +112,42 @@ flowchart TB
     class HU,QPR human
     class AL,AU safe
 
-    style TR fill:#F5F3FF,stroke:#7C3AED,stroke-width:2px,color:#3B0764
-    style SF fill:#FFF7ED,stroke:#EA580C,stroke-width:2px,color:#431407
+    style TR fill:#011d1c,stroke:#fde9ff,stroke-width:1.5px,stroke-dasharray:5 4,color:#fde9ff
+    style SF fill:#011d1c,stroke:#00827c,stroke-width:1.5px,color:#edfffe
+    linkStyle default stroke:#5fb8b2,stroke-width:1.5px
 ```
 
-> 🟣 **Purple = SIE model** (optional, proposes only) · 🔵 **Blue = deterministic code** · 🟢 **Green = a person**.
-> If the infra rule fires, Witness skips reruns and escalates. Remove every purple box and Witness still works: models are **off by default**, and any model failure falls back to the deterministic path.
+> **Pink outline = SIE model** (optional, proposes only) · **Teal = deterministic code** · **Bright teal = a person** · **Aqua = flake** · **Pink = regression**.
+> If the infra rule fires, Witness skips reruns and escalates. Remove every pink-outlined box and Witness still works: models are **off by default**, and any model failure falls back to the deterministic path.
 
 ### How a verdict is reached
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'background':'#012624','primaryColor':'#003734','primaryTextColor':'#edfffe','primaryBorderColor':'#00827c','lineColor':'#5fb8b2','secondaryColor':'#011d1c','tertiaryColor':'#011d1c','clusterBkg':'#011d1c','clusterBorder':'#00827c','titleColor':'#bbc7c6','edgeLabelBackground':'#012624','fontFamily':'Inter, Segoe UI, Helvetica, Arial, sans-serif','actorBkg':'#003734','actorBorder':'#00827c','actorTextColor':'#ffffff','actorLineColor':'#5fb8b2','signalColor':'#bbc7c6','signalTextColor':'#edfffe','labelBoxBkgColor':'#003734','labelTextColor':'#edfffe','noteBkgColor':'#fde9ff','noteTextColor':'#012624','noteBorderColor':'#fde9ff','sequenceNumberColor':'#012624'}}}%%
 flowchart TD
     A(["Saved RunResults<br/>+ FailureRecord"]) --> B{"Results from another<br/>test or commit?"}
-    B -- yes --> X["❌ error"]
+    B -- yes --> X["error"]
     B -- no --> C{"infra_signal<br/>from infra rule?"}
-    C -- yes --> I["🔵 infra"]
+    C -- yes --> I["infra"]
     C -- no --> D{"Any rerun failed<br/><b>differently</b>?"}
-    D -- yes --> U1["⚪ unknown"]
+    D -- yes --> U1["unknown"]
     D -- no --> E{"≥2 matching failures<br/>+ a pass under same setting<br/>+ same failure on last good commit?"}
-    E -- yes --> F["🟡 flake"]
+    E -- yes --> F["flake"]
     E -- no --> G{"Fails alone & with file,<br/>never passes, last good<br/>commit passes, not a setup error?"}
-    G -- yes --> R["🔴 regression"]
-    G -- no --> U2["⚪ unknown"]
+    G -- yes --> R["regression"]
+    G -- no --> U2["unknown"]
 
-    classDef q fill:#E0F2FE,stroke:#0284C7,color:#082F49
-    classDef flake fill:#FEF9C3,stroke:#CA8A04,stroke-width:2px,color:#422006
-    classDef reg fill:#FEE2E2,stroke:#DC2626,stroke-width:2px,color:#450A0A
-    classDef unk fill:#F1F5F9,stroke:#64748B,color:#0F172A
-    classDef inf fill:#DBEAFE,stroke:#2563EB,stroke-width:2px,color:#172554
+    classDef q fill:#012624,stroke:#00827c,stroke-width:1px,color:#edfffe
+    classDef flake fill:#cbfffc,stroke:#cbfffc,stroke-width:2px,color:#012624
+    classDef reg fill:#fde9ff,stroke:#fde9ff,stroke-width:2px,color:#012624
+    classDef unk fill:#011d1c,stroke:#707777,stroke-width:1px,color:#bbc7c6
+    classDef inf fill:#011d1c,stroke:#cbfffc,stroke-width:2px,color:#cbfffc
     class B,C,D,E,G q
     class F flake
     class R reg
     class U1,U2,X unk
     class I inf
+    linkStyle default stroke:#5fb8b2,stroke-width:1.5px
 ```
 
 `witness/verdict.py` is a **pure function**: no I/O, no models, and the same
@@ -153,13 +157,14 @@ missing files) can never prove a regression.
 ### Every command passes three safety layers
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'background':'#012624','primaryColor':'#003734','primaryTextColor':'#edfffe','primaryBorderColor':'#00827c','lineColor':'#5fb8b2','secondaryColor':'#011d1c','tertiaryColor':'#011d1c','clusterBkg':'#011d1c','clusterBorder':'#00827c','titleColor':'#bbc7c6','edgeLabelBackground':'#012624','fontFamily':'Inter, Segoe UI, Helvetica, Arial, sans-serif','actorBkg':'#003734','actorBorder':'#00827c','actorTextColor':'#ffffff','actorLineColor':'#5fb8b2','signalColor':'#bbc7c6','signalTextColor':'#edfffe','labelBoxBkgColor':'#003734','labelTextColor':'#edfffe','noteBkgColor':'#fde9ff','noteTextColor':'#012624','noteBorderColor':'#fde9ff','sequenceNumberColor':'#012624'}}}%%
 sequenceDiagram
     autonumber
-    participant Ag as 🤖 Agent
-    participant AL as 🛡️ Allowlist (code)
-    participant QG as 🟣 Qwen3Guard (SIE)
-    participant AU as 📜 Audit log
-    participant P as 👤 Person
+    participant Ag as Agent
+    participant AL as Allowlist (code)
+    participant QG as Qwen3Guard (SIE)
+    participant AU as Audit log
+    participant P as Person
     Ag->>AL: run "rm tests/test_cache.py"?
     AL-->>AU: DENIED, recorded (hash-chained)
     Note over AL,QG: A model can never override an allowlist denial
@@ -172,7 +177,7 @@ sequenceDiagram
 
 ---
 
-## 🟣 How Witness uses SIE
+## How Witness uses SIE
 
 Witness calls SIE through **`sie-sdk` 0.11.6** on five endpoints: **extract,
 classify, encode, score and chat**. Every model **proposes**. None of them can
@@ -182,14 +187,14 @@ issue a verdict, set `infra_signal`, skip an axis or approve an action.
 
 | Stage | SIE model | Endpoint | What it does in Witness | Code | Live status |
 |---|---|---|---|---|---|
-| 🛡️ Privacy | `superlinked/pii-redact` | extract | Second PII pass after regex redaction, before any other model sees the log. Keeps assertion numbers, because matching needs them | `witness/sie/pii.py` | ✅ 1 live call; the repeat hit the cache |
-| 🚦 Routing | `fastino/GLiNER2.5-Decide` | extract | Route: `infra` / `existing_quarantine` / `needs_reruns`. Only a suggestion | `witness/triage_models.py` | ✅ 1 live call on C001. It suggested `infra`, and the deterministic rule **rejected** it as designed |
-| 🏷️ Category | `knowledgator/gliclass-instruct-large-v1.0` | classify | Zero-shot failure category, which sets the rerun axis order | `witness/triage_models.py` | 🧪 Mock-tested; live quote exceeded the trial budget |
-| 🔎 Retrieval | `Qwen/Qwen3-Embedding-4B` | encode | Finds similar past failures, using only history **before** this failure | `witness/retrieval.py` | 🧪 Mock-tested |
-| 📊 Ranking | `Qwen/Qwen3-Reranker-0.6B` | score | Reorders retrieved failures and **suspect commits** after a regression | `witness/retrieval.py`, `witness/attribution.py` | 🧪 Mock-tested |
-| 🤖 Agent | `Qwen/Qwen3.5-4B` | chat | Suggests the axis order; optionally drafts the explanation (`--llm-explain`) | `witness/agent_llm.py`, `witness/sie_chat.py` | ✅ 2 live calls. Axis order valid 2/2. Explanation made up facts 2/2, and code **rejected** both. About 10 credits per call |
-| 🛡️ Guard | `Qwen/Qwen3Guard-Gen-4B` | chat | Safety gate on agent commands and on any text that goes public (PR bodies) | `witness/guard/sie_guard.py` | ✅ Live on one triage; 2–3 credits per check |
-| 📝 Parsing | `fastino/gliner2-large-v1` | extract | Fallback for logs code cannot parse | *planned* | ⏳ Not built: unparseable logs are **blocked**, not guessed |
+| Privacy | `superlinked/pii-redact` | extract | Second PII pass after regex redaction, before any other model sees the log. Keeps assertion numbers, because matching needs them | `witness/sie/pii.py` | **Live.** 1 call; the repeat hit the cache |
+| Routing | `fastino/GLiNER2.5-Decide` | extract | Route: `infra` / `existing_quarantine` / `needs_reruns`. Only a suggestion | `witness/triage_models.py` | **Live.** 1 call on C001. It suggested `infra`, and the deterministic rule **rejected** it as designed |
+| Category | `knowledgator/gliclass-instruct-large-v1.0` | classify | Zero-shot failure category, which sets the rerun axis order | `witness/triage_models.py` | Mock-tested; live quote exceeded the trial budget |
+| Retrieval | `Qwen/Qwen3-Embedding-4B` | encode | Finds similar past failures, using only history **before** this failure | `witness/retrieval.py` | Mock-tested |
+| Ranking | `Qwen/Qwen3-Reranker-0.6B` | score | Reorders retrieved failures and **suspect commits** after a regression | `witness/retrieval.py`, `witness/attribution.py` | Mock-tested |
+| Agent | `Qwen/Qwen3.5-4B` | chat | Suggests the axis order; optionally drafts the explanation (`--llm-explain`) | `witness/agent_llm.py`, `witness/sie_chat.py` | **Live.** 2 calls. Axis order valid 2/2. Explanation made up facts 2/2, and code **rejected** both. About 10 credits per call |
+| Guard | `Qwen/Qwen3Guard-Gen-4B` | chat | Safety gate on agent commands and on any text that goes public (PR bodies) | `witness/guard/sie_guard.py` | **Live** on one triage; 2–3 credits per check |
+| Parsing | `fastino/gliner2-large-v1` | extract | Fallback for logs code cannot parse | *planned* | Planned. Not built: unparseable logs are **blocked**, not guessed |
 
 ### How the category steers the investigation
 
@@ -226,21 +231,21 @@ The agent and guard are switched on per command: `--llm sie`, `--rerank sie`,
 
 ### Guardrails around every SIE call
 
-- ✅ **Validated responses.** Counts, IDs, span offsets, allowed labels and finite
+- **Validated responses.** Counts, IDs, span offsets, allowed labels and finite
   scores are all checked. Any mismatch fails closed, and Witness falls back to
   the deterministic path.
-- 💾 **Content-addressed cache.** Calls are keyed by model, revision, task, exact
+- **Content-addressed cache.** Calls are keyed by model, revision, task, exact
   input, parameters and redaction version. A repeated call costs **0 credits**,
   and cache files hold no log text.
-- 💳 **Credit caps per run and per request.** `--max-spend` on the agent. The
+- **Credit caps per run and per request.** `--max-spend` on the agent. The
   evaluation gate (`eval/sie_budget.py`) prices each request with
   `/v1/estimate` on the exact payload, reserves the credits and refuses anything
   over the ceiling.
-- 🔐 **Keys stay local.** API keys, cache, ledgers and raw logs never enter Git.
+- **Keys stay local.** API keys, cache, ledgers and raw logs never enter Git.
 
 ---
 
-## 🔁 The rerun harness
+## The rerun harness
 
 | Axis | Runs | What changes | Catches |
 |---|---|---|---|
@@ -260,7 +265,7 @@ are killed afterwards.
 
 ---
 
-## 📦 What is built
+## What is built
 
 | Feature | Module | Highlights |
 |---|---|---|
@@ -282,7 +287,7 @@ are killed afterwards.
 
 ---
 
-## 📊 Results so far
+## Results so far
 
 From [`eval/results/STATUS.md`](eval/results/STATUS.md):
 
@@ -299,7 +304,7 @@ We report what we have measured, and nothing more.
 
 ---
 
-## 🌍 What already exists
+## What already exists
 
 The closest products are **flaky-test management tools** such as Trunk Flaky
 Tests, BuildPulse, Datadog Test Optimization and Gradle Develocity, along with
@@ -315,7 +320,7 @@ also reruns tests to find culprits.
 
 ---
 
-## 🚀 Getting started
+## Getting started
 
 Requires Python 3.11+ (3.12 recommended; SIE needs 3.12+) and [uv](https://docs.astral.sh/uv/).
 
@@ -380,7 +385,7 @@ uv run python -m eval.publication --manifest eval/release/artifacts-v2.json
 
 ---
 
-## ⚠️ Honest limits
+## Honest limits
 
 - **No measured SIE accuracy or cost saving yet.** GLiClass, the embedding model and the reranker are mock-tested only.
 - **The infra demo case exists only as mock data.**
