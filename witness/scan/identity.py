@@ -5,7 +5,8 @@ pytest's JUnit XML (junit_family xunit2, the default) has no node id, only
 given a reviewed IdentityMapping. This module builds those mappings:
 
 1. Preferred: the target's own pytest collection (`--collect-only -q`, same
-   environment, same commit, same working tree as the test run). A JUnit
+   environment, same commit, same working tree and the same pinned rootdir
+   and config (target.pytest_isolation_args) as the test run). A JUnit
    identity maps only when exactly one collected node id converts to the
    same (classname, name), the way pytest's junitxml plugin converts it.
 2. Only if collection gives no node ids at all: the split of `classname`
@@ -30,7 +31,7 @@ from witness.harness.process import run_process
 from witness.ingestion.models import TestExecutionRecord
 from witness.rules import AllowRule
 from witness.scan.models import Target
-from witness.scan.target import RULES, target_env
+from witness.scan.target import RULES, pytest_isolation_args, target_env
 
 COLLECT_TIMEOUT_S = 600
 _PY = r"(.*[/\\])?python(3(\.\d+)*)?(\.exe)?"
@@ -38,7 +39,7 @@ _TEST_ID = r"[^-\s][^\x00\r\n]*\.py(::[^\x00\r\n]+)?"
 COLLECT_RULE = AllowRule(
     name="scan-collect",
     argv=[_PY, "-m", "pytest", "--collect-only", "-q", "-p", "no:randomly",
-          "-p", "no:cacheprovider"],
+          "-p", "no:cacheprovider", r"--rootdir=.+", r"--config-file=.+", r"--confcutdir=.+"],
     rest=_TEST_ID,
 )
 # A node id line of `pytest --collect-only -q`: a .py path, then ::.
@@ -85,11 +86,16 @@ def parse_collect_output(text: str) -> list[str]:
 
 def collect_node_ids(target: Target, out_dir: Path,
                      tests: Sequence[str] | None = None) -> Collection:
-    """Run the target's pytest once with --collect-only -q; log to collect.log."""
+    """Run the target's pytest once with --collect-only -q; log to collect.log.
+
+    Node ids are relative to target.repo_dir: rootdir and config are pinned
+    as in run_tests, so no pytest config above the checkout is used.
+    """
     out_dir = Path(out_dir)
     log = out_dir / "collect.log"
     argv = [str(target.python), "-m", "pytest", "--collect-only", "-q",
-            "-p", "no:randomly", "-p", "no:cacheprovider", *(tests or [])]
+            "-p", "no:randomly", "-p", "no:cacheprovider",
+            *pytest_isolation_args(target.repo_dir, out_dir), *(tests or [])]
     venv = target.python.parent.parent
     try:
         done = run_process(argv, cwd=target.repo_dir, env=target_env(venv),
