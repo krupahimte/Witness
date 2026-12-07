@@ -248,6 +248,58 @@ def test_a_web_action_is_logged_as_a_person_via_web_before_it_starts(runs):
     assert WEB_LOG not in {f.name for f in list_folders(runs)}  # never listed as a run
 
 
+# ---- triage replay folders (python -m witness triage) and the diff page -------------------------
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+@pytest.fixture
+def c001(tmp_path):
+    """The demo's C001 step: a no-model replay of the saved run. No test runs, no model call."""
+    from witness.cli import main
+    root = tmp_path / "triage-runs"
+    code = main(["triage", "--method", "no_model_triage", "--backend", "none",
+                 "--episode", str(ROOT / "fixtures" / "person_b" / "freezegun-C001-episode.jsonl"),
+                 "--replay", str(ROOT / "fixtures" / "person_b" / "C001-saved-run"),
+                 "--runs", str(root), "--config-id", "test-c001-replay"])
+    assert code == 0
+    (folder,) = list_folders(root)
+    return folder
+
+
+def test_a_replayed_unknown_says_no_reproduction_and_no_model_ran(c001):
+    # Risk: the page implies a model took part, or frames "did not recur" as "no evidence".
+    html = page(c001.parent, c001.name)
+    assert "No reproduction:" in html and "the failure did not recur" in html
+    assert "Proposed by models" not in html and "No model was used" in html
+    assert "Open the 14 saved runs" in html and "this verdict needed none" not in html
+    assert "Replayed from saved runs" in html
+
+
+def test_triage_panel_shows_null_cost_as_not_measured(c001):
+    prediction = json.loads((c001 / "prediction.json").read_text(encoding="utf-8"))
+    assert prediction["cost"]["worker_compute_s"] is None  # replay: not fresh cost
+    html = page(c001.parent, c001.name)
+    assert "How Witness got here" in html and "no_model_triage" in html
+    assert "Worker compute</th><td><span class=\"nm\">not measured</span>" in html
+    assert "Route" in html and "infra-v1</code> did not fire" in html
+
+
+def test_a_folder_with_only_triage_json_is_listed(tmp_path):
+    # The infra-rule route writes no audit log and no runs.
+    folder = tmp_path / "20261208T000000Z-infra000"
+    folder.mkdir()
+    (folder / "triage.json").write_text('{"route": "infra_rule"}', encoding="utf-8")
+    assert [f.name for f in list_folders(tmp_path)] == [folder.name]
+
+
+def test_the_diff_page_links_back_to_its_investigation(runs):
+    from webui.tools import diff_page
+    inv = load(runs / REGRESSION)
+    html = diff_page(inv, "a" * 40, "+x", None)
+    assert f'href="/investigation/{REGRESSION}/"' in html and 'href="../../"' not in html
+
+
 def test_triage_argv_keeps_models_off_by_default(tmp_path):
     argv = actions.triage_argv(tmp_path / "r.json", tmp_path, tmp_path, actions.Options())
     assert argv[1:4] == ["-m", "witness.agent", "triage"]
