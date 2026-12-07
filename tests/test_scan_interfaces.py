@@ -34,5 +34,6 @@ def test_scan_interfaces_import_and_are_stubs(tmp_path: Path):
         target.prepare_target("r", "main", tmp_path)
     with pytest.raises(NotImplementedError):
         target.run_tests(t, tmp_path)
-    with pytest.raises(NotImplementedError):
-        report.write_summary([], tmp_path, repo="r", ref="main", last_good=None)
+    # Reporting is implemented; the shared signature and output pair stay fixed.
+    md, summary = report.write_summary([], tmp_path, repo="MOCK/repo", ref="main", last_good=None)
+    assert md.is_file() and summary.is_file()
