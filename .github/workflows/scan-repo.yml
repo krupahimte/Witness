@@ -71,14 +71,16 @@ jobs:
           if [[ -n "$INSTALL" ]]; then
             args+=(--install "$INSTALL")
           fi
-          args+=(--max-failures "$MAX" --out scan-out)
+          # Outside the Witness checkout: no pytest config above the target (exit 7 =
+          # failures but none triaged; any non-zero exit fails this step and the job).
+          args+=(--max-failures "$MAX" --out "$RUNNER_TEMP/scan-out")
           "${args[@]}"
       - name: Add the scan report to the run summary
         if: always()
         shell: bash
         run: |
-          if [[ -f scan-out/summary.md ]]; then
-            cat scan-out/summary.md >> "$GITHUB_STEP_SUMMARY"
+          if [[ -f "$RUNNER_TEMP/scan-out/summary.md" ]]; then
+            cat "$RUNNER_TEMP/scan-out/summary.md" >> "$GITHUB_STEP_SUMMARY"
           else
             printf '%s\n' 'Witness did not produce a scan summary. Inspect the failed step and available artifacts; this is not a successful scan.' >> "$GITHUB_STEP_SUMMARY"
           fi
@@ -88,9 +90,9 @@ jobs:
         with:
           name: witness-scan-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            scan-out/
-            !scan-out/**/venv/**
-            !scan-out/**/.venv/**
-            !scan-out/**/.git/**
+            ${{ runner.temp }}/scan-out/
+            !${{ runner.temp }}/scan-out/**/venv/**
+            !${{ runner.temp }}/scan-out/**/.venv/**
+            !${{ runner.temp }}/scan-out/**/.git/**
           if-no-files-found: warn
           retention-days: 7
