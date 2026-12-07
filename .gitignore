@@ -6,3 +6,6 @@ __pycache__/
 runs/
 demo-out/
 tmp/
+
+# static export of the web UI (scripts/export_static.py)
+site/
