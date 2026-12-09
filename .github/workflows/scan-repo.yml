@@ -24,6 +24,20 @@ on:
         description: Maximum failing tests to investigate
         default: 3
         type: number
+      method:
+        description: Triage method (sie_assisted uses SIE models and the SIE_API_KEY secret)
+        default: no_model_triage
+        type: choice
+        options:
+          - no_model_triage
+          - sie_assisted
+          - rerun_all
+      sie_max_credits:
+        description: SIE credit cap for the whole scan (required with sie_assisted)
+        type: string
+      sie_max_credits_per_request:
+        description: Most credits one SIE request may cost (required with sie_assisted)
+        type: string
 
 permissions:
   contents: read
@@ -53,13 +67,45 @@ jobs:
           TESTS: ${{ inputs.tests }}
           INSTALL: ${{ inputs.install }}
           MAX: ${{ inputs.max_failures }}
+          METHOD: ${{ inputs.method }}
+          SIE_MAX: ${{ inputs.sie_max_credits }}
+          SIE_MAX_REQ: ${{ inputs.sie_max_credits_per_request }}
+          # The secret reaches this step only when sie_assisted was chosen.
+          SIE_API_KEY: ${{ inputs.method == 'sie_assisted' && secrets.SIE_API_KEY || '' }}
         run: |
           set -euo pipefail
           if [[ ! "$MAX" =~ ^[1-9][0-9]*$ ]]; then
             echo 'max_failures must be a positive integer' >&2
             exit 2
           fi
-          args=(uv run python -m witness scan --repo "$REPO" --ref "$REF")
+          number='^[0-9]+([.][0-9]+)?$'
+          case "$METHOD" in
+            sie_assisted)
+              if [[ ! "$SIE_MAX" =~ $number || ! "$SIE_MAX_REQ" =~ $number ]]; then
+                echo 'sie_assisted needs sie_max_credits and sie_max_credits_per_request (numbers)' >&2
+                exit 2
+              fi
+              if [[ -z "$SIE_API_KEY" ]]; then
+                echo 'sie_assisted needs the SIE_API_KEY repository secret' >&2
+                exit 2
+              fi
+              args=(uv run --with sie-sdk==0.11.6 python -m witness scan
+                    --method sie_assisted --backend sie --rules rules-sie.yaml
+                    --sie-max-credits "$SIE_MAX" --sie-max-credits-per-request "$SIE_MAX_REQ")
+              ;;
+            no_model_triage|rerun_all)
+              if [[ -n "$SIE_MAX" || -n "$SIE_MAX_REQ" ]]; then
+                echo 'sie_max_credits and sie_max_credits_per_request are only used with sie_assisted' >&2
+                exit 2
+              fi
+              args=(uv run python -m witness scan --method "$METHOD")
+              ;;
+            *)
+              echo "unknown method: $METHOD" >&2
+              exit 2
+              ;;
+          esac
+          args+=(--repo "$REPO" --ref "$REF")
           if [[ -n "$LAST_GOOD" ]]; then
             args+=(--last-good "$LAST_GOOD")
           fi
