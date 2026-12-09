@@ -171,8 +171,9 @@ def test_regression(rules):
     # An extra failing run on the good commit, beyond the 4 passes.
     (lambda rs: rs + runs(*[("passed", ALONE)] * 12, ("failed", ALONE, GREEN))[-1:],
      "last good commit"),
-    # Passed once on the failing commit, so it does not fail every time.
-    (lambda rs: rs + [mock_run("extra", "passed", shuffled(1))], "exact setting"),
+    # Passed once on the failing commit, so it does not fail every time; with
+    # the last good commit always passing it may be a new intermittent bug.
+    (lambda rs: rs + [mock_run("extra", "passed", shuffled(1))], "new intermittent bug"),
 ])
 def test_regression_needs_every_part_of_the_proof(rules, change, missing):
     result = judge(rules, change(REGRESSION))
@@ -229,3 +230,49 @@ def test_engine_does_no_io_and_never_reads_labels():
     for source in WITNESS.rglob("*.py"):
         text = source.read_text(encoding="utf-8")
         assert "eval/" not in text and "labels" not in text, source
+
+
+# IDoFT Utter-More @418cf5f test_saving_utterances[csv_test-csv-None], OD-Brit:
+# alone 0/6, with its file 2/2, shuffled 1/5, the same failure on the last good commit.
+BRITTLE = runs(*[("failed", ALONE)] * 6, *[("passed", FILE)] * 2,
+               ("passed", shuffled(1)), *[("failed", shuffled(s)) for s in (2, 3, 4, 5)],
+               BEFORE)
+
+
+def test_order_dependent_test_is_a_flake(rules):
+    result = judge(rules, BRITTLE)
+    assert (result.verdict, result.action) == ("flake", "quarantine_pr")
+    assert (result.pass_count, result.fail_count) == (3, 10)
+    # The alone failures, the order passes and the last good commit.
+    assert set(result.evidence) == {f"r{n}" for n in (1, 2, 3, 4, 5, 6, 7, 8, 9, 14)}
+
+
+def test_order_dependent_reason_names_the_order_evidence(rules):
+    from witness.verdict import order_reason
+    reason = order_reason(mock_record(), BRITTLE, rules)
+    assert reason == ("order-dependent flake: fails alone every time (0/6 passed); "
+                      "with its file 2/2 passed; shuffled 1/5 passed; "
+                      "the same failure on the last good commit (1 run(s))")
+
+
+@pytest.mark.parametrize("change,missing", [
+    # Passes on the last good commit: may be a new bug that needs other tests.
+    (lambda rs: rs[:-1] + [mock_run(f"g{n}", "passed", ALONE, n, GREEN)
+                           for n in range(1, 5)],
+     "new intermittent bug"),
+    (lambda rs: rs[:-1], "not run on the last good commit"),
+    # Fewer runs alone than rules ask for.
+    (lambda rs: rs[1:], None),
+])
+def test_order_dependent_flake_needs_every_part(rules, change, missing):
+    result = judge(rules, change(BRITTLE))
+    assert result.verdict == "unknown"
+    if missing:
+        assert missing in result.missing_evidence
+
+
+def test_order_rule_needs_no_pass_alone_and_no_pass_in_parallel(rules):
+    from witness.harness.axes import parallel
+    # A pass in parallel is not order evidence: the rule must not fire.
+    in_parallel = runs(*[("failed", ALONE)] * 6, ("passed", parallel(2)), BEFORE)
+    assert judge(rules, in_parallel).verdict == "unknown"

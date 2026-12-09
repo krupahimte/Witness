@@ -6,8 +6,9 @@ the same answer. History is not an input. Rules are checked top to bottom:
   0. results that belong to another failure, test or commit -> ValueError
   1. infra_signal (Person B's deterministic rule)            -> infra
   2. any rerun on the failing commit failed differently       -> unknown
-  3. 2+ matching failures, plus proof A or proof B, and the
-     same failure also seen on the last good commit (D47)     -> flake
+  3. 2+ matching failures, plus proof A, proof B or the order
+     proof, and the same failure also seen on the last good
+     commit (D47)                                              -> flake
   4. 6 alone + 2 whole-file matching failures, no passes,
      and every run on the last good commit passed             -> regression
   5. anything else                                            -> unknown
@@ -33,6 +34,9 @@ SETUP_ERRORS = frozenset({
 
 # Failures only under another time zone or locale may be a real bug.
 NO_PROOF_B_AXES = frozenset({"repeat", "environment"})
+
+# Axes that run other tests before the target, in a recorded order.
+ORDER_AXES = frozenset({"isolation", "shuffled_order"})
 
 Setting = tuple  # axis, seed, workers, env
 
@@ -121,13 +125,59 @@ def flake_proof(runs: Sorted) -> list[RunResult] | None:
     return None
 
 
+def _alone_always_fails(runs: Sorted, rules: Rules) -> list[RunResult] | None:
+    """Every run alone on the failing commit failed the matching way, and
+    there were at least as many as rules.axis_runs["repeat"] (and 2+)."""
+    alone = [r for r in runs.red if r.axis == "repeat"]
+    needed = max(2, rules.axis_runs["repeat"])
+    if len(alone) < needed or any(r not in runs.matching for r in alone):
+        return None
+    return alone
+
+
+def order_dependence_proof(runs: Sorted, rules: Rules) -> list[RunResult] | None:
+    """An order-dependent test (IDoFT "brittle"): it needs another test to run
+    first. It fails alone every time, but passes when other tests run before
+    it (with its whole file, or in a shuffled order).
+
+    Returns the alone failures and the order passes, or None. Like proofs A
+    and B, it is not enough for a flake on its own (rule 3, D47).
+    """
+    alone = _alone_always_fails(runs, rules)
+    if alone is None:
+        return None
+    order_passes = [r for r in runs.red if r.outcome == "passed" and r.axis in ORDER_AXES]
+    if not order_passes or any(r.outcome == "passed" for r in runs.red
+                               if r.axis not in ORDER_AXES):
+        return None
+    return alone + order_passes
+
+
 def failing_commit_proof(runs: Sorted, rules: Rules) -> list[RunResult] | None:
-    """Proof A or B on the failing commit, with enough matching failures.
+    """Proof A, B or the order proof on the failing commit, with enough
+    matching failures.
 
     Not enough for a flake on its own: see rule 3 and before_change_proof.
     """
-    proof = flake_proof(runs)
+    proof = flake_proof(runs) or order_dependence_proof(runs, rules)
     return proof if proof and len(runs.matching) >= rules.stop_after_failures else None
+
+
+def order_reason(record: FailureRecord, results: list[RunResult], rules: Rules) -> str | None:
+    """For a flake proven by the order proof: the order evidence, in words."""
+    runs = sort_runs(record, results)
+    if flake_proof(runs) or not order_dependence_proof(runs, rules):
+        return None
+    alone = [r for r in runs.red if r.axis == "repeat"]
+    parts = [f"fails alone every time (0/{len(alone)} passed)"]
+    for axis, label in (("isolation", "with its file"), ("shuffled_order", "shuffled")):
+        on_axis = [r for r in runs.red if r.axis == axis]
+        if on_axis:
+            passed = sum(1 for r in on_axis if r.outcome == "passed")
+            parts.append(f"{label} {passed}/{len(on_axis)} passed")
+    return ("order-dependent flake: " + "; ".join(parts)
+            + f"; the same failure on the last good commit "
+              f"({len(runs.green_matching)} run(s))")
 
 
 def before_change_proof(runs: Sorted) -> list[RunResult]:
@@ -223,6 +273,24 @@ def answer_is_final(record: FailureRecord, results: list[RunResult], rules: Rule
     if record.infra_signal:
         return True
     runs = sort_runs(record, results)
-    if runs.different or any(r.outcome != "passed" for r in runs.green):
+    if runs.different:
         return True
-    return verdict(record, results, rules).verdict in ("flake", "regression")
+    if verdict(record, results, rules).verdict in ("flake", "regression"):
+        return True
+    if any(r.outcome != "passed" for r in runs.green):
+        # A test that fails alone every time and also failed this way on the
+        # last good commit may still pass with other tests run first (the
+        # order proof), so the order axes are still worth running.
+        return not _order_proof_possible(runs, rules)
+    return False
+
+
+def _order_proof_possible(runs: Sorted, rules: Rules) -> bool:
+    """True while the order axes still have runs left that could pass."""
+    order_runs = sum(1 for r in runs.red if r.axis in ORDER_AXES)
+    return (
+        bool(runs.green_matching)
+        and _alone_always_fails(runs, rules) is not None
+        and not any(r.outcome == "passed" for r in runs.red)
+        and order_runs < sum(rules.axis_runs[axis] for axis in ORDER_AXES)
+    )
