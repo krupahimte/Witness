@@ -1,0 +1,21 @@
+# Same as rules.yaml except `models:`, for `--method sie_assisted`.
+# Model IDs from docs/sie.md (recorded list_models(), 5 Dec 2026).
+# Person A
+rerun_budget: 20        # most runs allowed for one failure
+stop_after_failures: 2  # matching failures needed for a flake
+axis_order: [repeat, environment, isolation, shuffled_order, xdist]  # cheap first
+axis_runs: {repeat: 6, environment: 3, isolation: 2, shuffled_order: 5, xdist: 4}
+control_runs: 4         # last good commit; only if every run alone failed the same way
+flake_control_runs: 6   # last good commit; a flake must fail there too (D47, D48)
+quarantine_expiry_days: 14
+attribution_max_commits: 50  # longest green-to-red window that gets suspects
+allowlist: []           # extra agent commands: {name, argv: [regex, ...], rest: regex}; empty = none
+decide_threshold: null  # not chosen yet; agree the value with Person B
+
+# Person B: one model per line, as "name: model"
+models:
+  pii: superlinked/pii-redact
+  classify: knowledgator/gliclass-instruct-large-v1.0
+  decide: fastino/GLiNER2.5-Decide
+  embed: Qwen/Qwen3-Embedding-4B
+  rerank: Qwen/Qwen3-Reranker-0.6B
