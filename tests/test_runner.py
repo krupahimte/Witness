@@ -125,6 +125,23 @@ def test_failing_neighbour_is_not_blamed_on_the_target():
     assert classify(reports, "t.py::target", 1) == "passed"
 
 
+def test_only_the_target_ids_own_pass_counts():
+    """A whole-file run where neighbours and sibling parameters pass is not a
+    pass of the target (the order proof relies on this)."""
+    def phases(nodeid, call):
+        return [{"nodeid": nodeid, "when": when, "outcome": outcome}
+                for when, outcome in
+                [("setup", "passed"), ("call", call), ("teardown", "passed")]]
+
+    target = "t.py::test_saving_utterances[csv_test-csv-None]"
+    others = (phases("t.py::test_other", "passed")
+              + phases("t.py::test_saving_utterances[json_test-json-None]", "passed")
+              + phases("t.py::test_saving_utterances", "passed"))
+    assert classify(others, target, 0) == "error"  # the target never reported
+    assert classify(others + phases(target, "failed"), target, 1) == "failed"
+    assert classify(others + phases(target, "passed"), target, 0) == "passed"
+
+
 def test_isolation_run_where_target_was_not_last_is_rejected():
     from witness.harness.axes import isolation
     from witness.harness.runner import setting_problem

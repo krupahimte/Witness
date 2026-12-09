@@ -63,8 +63,14 @@ ALWAYS_FAILS = lambda n: "failed"  # noqa: E731
      "unknown"),
     # Real bug: 6 alone + 4 on the good commit + 2 whole-file.
     (lambda s, n: "failed", None, 12, "enough_evidence", "regression"),
-    # Missing file on this computer: also fails on the good commit.
-    (lambda s, n: "failed", lambda n: "failed", 7, "answer_certain", "unknown"),
+    # Missing file on this computer: also fails on the good commit. The order
+    # axes still run (they could show an order-dependent test), then it stops:
+    # 6 alone + 1 there + 3 environment + 2 whole-file + 5 shuffled.
+    (lambda s, n: "failed", lambda n: "failed", 17, "answer_certain", "unknown"),
+    # Order-dependent ("brittle"): fails alone and on the good commit, passes
+    # with its file: 6 alone + 1 there + 3 environment + 1 whole-file.
+    (lambda s, n: "passed" if s.axis == "isolation" else "failed", ALWAYS_FAILS, 11,
+     "enough_evidence", "flake"),
     # Person B's case: a different error stops it at once.
     (outcomes("passed", "passed", "different"), None, 3, "answer_certain", "unknown"),
     # Order problem: seed 2 fails, is repeated, fails again (proof B), then

@@ -147,6 +147,8 @@ def _check_before_change(
     """
     if record.last_green_commit is None:
         return "no last good commit is known"
+    if sort_runs(record, results).green_matching:
+        return None  # already failed this way there (the order proof's path)
     setting = _setting_of([r for r in proof if r.outcome == "failed"][-1])
     for _ in range(rules.flake_control_runs):
         if len(results) >= rules.rerun_budget:

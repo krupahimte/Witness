@@ -44,6 +44,7 @@ from witness.rules import Rules
 from witness.schemas import Axis, Contract, FailureRecord, NonEmpty, Verdict
 from witness.sie.backend import Backend, ModelCall
 from witness.sie.factory import complete_provenance
+from witness.verdict import order_reason
 from witness.verdict import verdict as run_verdict
 
 VERSION = "witness-triage-v1"
@@ -200,12 +201,15 @@ def _route(
     return "no_reruns"
 
 
-def _reason(result: Verdict, evidence: infra.InfraEvidence) -> str:
+def _reason(result: Verdict, evidence: infra.InfraEvidence,
+            order_note: str | None = None) -> str:
     if result.missing_evidence:
         return result.missing_evidence
     if result.verdict == "infra":
         detail = "; ".join(evidence.reasons) or "no reason given"
         return f"infra rule {evidence.rule_version} fired: {detail}"
+    if result.verdict == "flake" and order_note:
+        return order_note
     return (f"{result.verdict}: {result.fail_count} matching failure(s), "
             f"{result.pass_count} pass(es) on the failing commit")
 
@@ -339,7 +343,8 @@ def triage(
     prediction = Prediction(
         failure_id=record.failure_id, method=method, config_id=config_id,
         verdict=result.verdict, action=ACTION_ROUTES[result.action],
-        evidence=list(dict.fromkeys(result.evidence)), reason=_reason(result, evidence),
+        evidence=list(dict.fromkeys(result.evidence)), reason=_reason(result, evidence, order_reason(record, results, rules)
+                                      if result.verdict == "flake" else None),
         cost=cost,
         ranked_commits=list(dict.fromkeys(s.commit for s in result.suspects or [])),
     )
