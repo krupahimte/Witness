@@ -40,5 +40,9 @@ def test_scan_function_signatures_are_fixed():
         "repo", "ref", "out_dir", "install_cmd", "last_good"]
     assert list(inspect.signature(target.run_tests).parameters) == [
         "target", "out_dir", "tests"]
-    assert list(inspect.signature(report.write_summary).parameters) == [
-        "results", "out_dir", "repo", "ref", "last_good"]
+    summary = inspect.signature(report.write_summary).parameters
+    assert list(summary) == ["results", "out_dir", "repo", "ref", "last_good", "run_info"]
+    # run_info was added for SIE scans: optional and keyword-only, so callers
+    # written against the original five parameters are unaffected.
+    assert summary["run_info"].kind is inspect.Parameter.KEYWORD_ONLY
+    assert summary["run_info"].default is None

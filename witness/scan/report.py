@@ -64,6 +64,46 @@ def _axis_text(counts: dict) -> str:
     return " · ".join(pieces)
 
 
+_RUN_KEYS = ("method", "backend", "max_credits", "max_credits_per_request", "credits_used",
+             "credits_unknown", "cap_reached", "cache_dir", "cache_hits", "model_calls",
+             "missing_slots")
+
+
+def _number(value) -> str:
+    return f"{value:g}" if isinstance(value, (int, float)) and not isinstance(value, bool) \
+        else str(value)
+
+
+def _run_lines(run: dict) -> list[str]:
+    """summary.md lines for the scan's method, backend and credits."""
+    backend = run.get("backend")
+    if backend == "sie":
+        used = ("unknown (a charge was not reported)" if run.get("credits_used") is None
+                else _number(run["credits_used"]))
+        credits = f"{used} / {_number(run.get('max_credits'))}"
+        if run.get("cap_reached"):
+            credits += " (cap reached: later model calls were refused; conservative route)"
+        ceiling = _number(run.get("max_credits_per_request"))
+    elif backend == "recorded":
+        credits, ceiling = "0 / n/a (recorded responses, no spend)", "n/a"
+    else:
+        credits, ceiling = "not applicable (backend none)", "n/a"
+    lines = [f"Method: {_cell(str(run.get('method')))}",
+             f"Backend: {_cell(str(backend))}",
+             f"Credits used / cap: {_cell(credits)}",
+             f"Per-request ceiling: {_cell(ceiling)}"]
+    if backend == "sie":
+        cache = run.get("cache_dir")
+        lines.append(f"Model calls: {_cell(str(run.get('model_calls')))}; cache hits: "
+                     f"{_cell(str(run.get('cache_hits')))}; cache: "
+                     f"{_cell(cache) if cache is not None else 'not measured'}")
+    missing = run.get("missing_slots")
+    if missing:
+        lines.append("Missing model slots (conservative route): "
+                     + _cell(", ".join(_scrub(str(s)) for s in missing)))
+    return lines
+
+
 def write_summary(
     results: list[ScanResult],
     out_dir: Path,
@@ -71,6 +111,7 @@ def write_summary(
     repo: str,
     ref: str,
     last_good: str | None,
+    run_info: dict | None = None,
 ) -> tuple[Path, Path]:
     """Write summary.md and summary.json for one scan into `out_dir`.
 
@@ -81,6 +122,9 @@ def write_summary(
     action, reason, axis counts, run dir and error. Results with an error are
     listed as not triaged, never given a verdict. Values that were not measured
     are written as null (json) or "not measured" (md), never as 0.
+    run_info (optional): method, backend and credit fields for the whole scan
+    (keys in _RUN_KEYS); when given, summary.md shows them under the header and
+    summary.json holds them under "run". Without it both files are unchanged.
     Returns (summary_md_path, summary_json_path).
     """
     rows = []
@@ -108,7 +152,17 @@ def write_summary(
     good = (_cell(payload["last_good"]) if last_good is not None else
             "none: flake cannot be concluded without a last good commit (D47)")
     lines = ["# Witness scan summary", "", f"Repository: {_cell(payload['repo'])}",
-             f"Ref: {_cell(payload['ref'])}", f"Last good commit: {good}", "",
+             f"Ref: {_cell(payload['ref'])}", f"Last good commit: {good}"]
+    if run_info is not None:
+        run = {key: run_info.get(key) for key in _RUN_KEYS}
+        if run["cache_dir"] is not None:
+            # Inside the scan folder: its relative path. Elsewhere: no local path
+            # here (the absolute path is in scan-details.json).
+            run["cache_dir"] = (_relative_run(Path(run["cache_dir"]), Path(out_dir))
+                                or "outside the scan folder (see scan-details.json)")
+        payload["run"] = run
+        lines += _run_lines(run)
+    lines += ["",
              "| Test ID | Verdict | Action | Reason | Reruns per axis | Run |",
              "| --- | --- | --- | --- | --- | --- |"]
     for row in rows:
