@@ -9,8 +9,14 @@
 file is written.
 
 `scan` checks out a repo at one ref, runs its tests once and triages up to
---max-failures failing tests with method no_model_triage (backend none),
-reusing ingestion, extraction, the infra rule and A's harness. Exit codes:
+--max-failures failing tests, reusing ingestion, extraction, the infra rule and
+A's harness. It takes the same --method / --backend / credit-cap flags as
+`triage` (default no_model_triage, backend none; opt-in sie_assisted), checked
+before anything is cloned or written. With --backend sie one budgeted backend
+serves the whole scan, so --sie-max-credits caps the scan, not each test; the
+ledger and provenance go to scan-details.json `sie`, and the cache to
+--sie-cache (default <out>/sie-cache). sie_assisted with a rules file that sets
+none of the slots scan uses is refused; some missing slots only warn. Exit codes:
   0  scan finished; summary.md and summary.json written (per-test errors listed);
      at least one failing test was triaged.
      Also when the JUnit report has no failing tests: the summary and the
@@ -51,7 +57,9 @@ from witness.scan.models import ScanError, ScanResult
 from witness.scan.report import write_summary
 from witness.scan.target import prepare_target, run_tests
 from witness.schemas import FailureRecord
-from witness.sie.factory import BackendError, make_backend
+from witness.sie.backend import ModelCall
+from witness.sie.factory import BackendError, complete_provenance, make_backend
+from witness.sie.models import CLASSIFY, DECIDE, EMBED, RERANK
 
 # Which --backend each --method allows.
 METHOD_BACKENDS: dict[str, tuple[str, ...]] = {
@@ -168,8 +176,13 @@ def build_parser() -> argparse.ArgumentParser:
     scan.add_argument("--max-failures", type=int, default=3,
                       help="most failing tests to triage (default 3)")
     scan.add_argument("--out", type=Path, required=True, help="new folder for this scan")
-    scan.add_argument("--rules", type=Path, default=Path("rules.yaml"))
+    scan.add_argument("--rules", type=Path, default=Path("rules.yaml"),
+                      help="rules file; use rules-sie.yaml with --method sie_assisted")
     scan.add_argument("--timeout", type=float, default=60.0, help="seconds per rerun")
+    _add_model_args(scan, method_required=False)
+    scan.add_argument("--sie-cache", type=Path,
+                      help="SIE response cache folder (default: <out>/sie-cache); "
+                           "only used with --backend sie")
     return parser
 
 
@@ -264,7 +277,10 @@ def main(argv: list[str] | None = None) -> int:
 # ---- scan ----------------------------------------------------------------------
 
 SCAN_CONFIG_ID = "scan"
-SCAN_METHOD = "no_model_triage"
+# The model slots scan's triage can call. pii is not called (extraction uses no
+# backend); embed and rerank only run when there is earlier history, and scan
+# passes none, so in practice a scan spends on classify and decide only.
+SCAN_SLOTS = (CLASSIFY, DECIDE, EMBED, RERANK)
 NO_LAST_GOOD = ("note: no --last-good given: flake cannot be concluded without a known "
                 "good commit (D47); intermittent failures can at best be unknown/escalate")
 
@@ -329,8 +345,50 @@ def scan(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
     if not args.rules.is_file():
         raise SystemExit(f"error: not found: --rules {args.rules}")
     rules = load_rules(args.rules)
-    backend, provenance = make_backend("none", max_credits=None, max_credits_per_request=None)
     out = args.out
+    if args.sie_cache is not None and args.backend != "sie":
+        parser.error("--sie-cache is only used with --backend sie")
+    cache_dir = (args.sie_cache if args.sie_cache is not None else out / "sie-cache"
+                 ) if args.backend == "sie" else None
+    # One backend for the whole scan: with --backend sie its credit cap is shared
+    # by every failing test, not reset per test.
+    backend, provenance = _backend_from_args(args, parser, cache_dir=cache_dir)
+    missing_slots = None
+    if args.method == "sie_assisted":
+        missing_slots = [s for s in SCAN_SLOTS if not rules.models.get(s)]
+        if len(missing_slots) == len(SCAN_SLOTS):
+            parser.error(f"--method sie_assisted but {args.rules} sets none of the model "
+                         f"slots scan uses ({', '.join(SCAN_SLOTS)}); pass "
+                         "--rules rules-sie.yaml or a rules file with models set")
+        if missing_slots:
+            _say(f"warning: {args.rules} sets no model for {', '.join(missing_slots)}; "
+                 "those steps take the conservative route")
+    ledger = getattr(backend, "ledger", None)
+    if not isinstance(ledger, list):
+        ledger = None
+    all_calls: list[ModelCall] = []
+
+    def run_info() -> dict:
+        """Method, backend and credits for the whole scan (scan-details and summary)."""
+        done = complete_provenance(provenance, backend, all_calls, rules.models)
+        return {
+            "method": args.method, "backend": args.backend,
+            "max_credits": provenance.get("max_credits"),
+            "max_credits_per_request": provenance.get("max_credits_per_request"),
+            "credits_used": done["credits_used"],
+            "credits_unknown": bool(getattr(backend, "credits_unknown", False)),
+            "cap_reached": (None if ledger is None
+                            else any(entry["refused"] for entry in ledger)),
+            "cache_dir": provenance.get("cache_dir"),
+            "cache_hits": sum(1 for call in all_calls if call.cached),
+            "model_calls": len(all_calls),
+            "missing_slots": missing_slots,
+            "provenance": done,
+            "ledger": None if ledger is None else list(ledger),
+        }
+
+    def summary_info() -> dict:
+        return {k: v for k, v in run_info().items() if k not in ("provenance", "ledger")}
     if args.last_good is None:
         _say(NO_LAST_GOOD)
     if (enclosing := _enclosing_git_repo(out)) is not None:
@@ -368,7 +426,8 @@ def scan(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
                   map_identities(to_map, collection, target.repo_dir, target.ref_sha))
     details: dict = {
         "schema_version": 1, "repo": slug, "ref_sha": target.ref_sha,
-        "last_good_sha": target.last_good_sha, "method": SCAN_METHOD,
+        "last_good_sha": target.last_good_sha, "method": args.method,
+        "backend": args.backend, "sie": None,
         "max_failures": args.max_failures, "requested_tests": args.test,
         "collection": None if collection is None else {
             "note": collection.note, "exit_status": collection.exit_status,
@@ -378,6 +437,7 @@ def scan(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
     details_path = out / "scan-details.json"
 
     def save_details() -> None:
+        details["sie"] = run_info()
         details_path.write_text(json.dumps(details, indent=2, ensure_ascii=False) + "\n",
                                 encoding="utf-8", newline="\n")
 
@@ -392,7 +452,7 @@ def scan(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
     summary_args = dict(repo=target.repo, ref=target.ref_sha, last_good=target.last_good_sha)
     if not failing:
         save_details()
-        write_summary([], out, **summary_args)
+        write_summary([], out, **summary_args, run_info=summary_info())
         _say(f"no failing tests in the JUnit report ({len(records)} test(s) ran); "
              "nothing to triage")
         return 0
@@ -410,7 +470,9 @@ def scan(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
     for index, (record, found) in enumerate(episodes):
         test_id = _node_id(record, identities) or record.test_id
         entry: dict = {"test_id": test_id, "junit_identity": record.test_id,
-                       "triaged": False, "infra": None, "run_dir": None, "error": None}
+                       "triaged": False, "infra": None, "run_dir": None, "error": None,
+                       "route": None, "model_errors": None, "ledger_range": None,
+                       "credits_used_after": None}
         details["tests"].append(entry)
         error = None
         if index >= args.max_failures:
@@ -429,6 +491,16 @@ def scan(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
         if target.last_good_sha is not None:
             failure = FailureRecord.model_validate(
                 failure.model_dump() | {"last_green_commit": target.last_good_sha})
+        start = None if ledger is None else len(ledger)
+
+        def close_ledger() -> None:
+            # This test's entries in the scan-wide ledger; triage.json holds the
+            # ledger as it stood after this test (cumulative over the scan).
+            if ledger is not None:
+                entry["ledger_range"] = [start, len(ledger)]
+                entry["credits_used_after"] = (
+                    None if backend.credits_unknown else backend.credits_used)
+
         try:
             runner = real_runner(repo_dir=target.repo_dir, python=target.python,
                                  failure_id=failure.failure_id, test_id=failure.test_id,
@@ -436,23 +508,29 @@ def scan(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
             done = triage(
                 failure, rules=rules, runs_root=out / "runs", runner=runner,
                 config_id=SCAN_CONFIG_ID, mode="fresh", backend=backend,
-                concurrent=concurrent, method=SCAN_METHOD, skip_models=True,
+                concurrent=concurrent, method=args.method,
+                rerun_all=args.method == "rerun_all",
+                skip_models=args.method == "no_model_triage",
                 provenance=provenance,
                 extra={"input": {"source": "scan", "execution_id": found.execution_id,
                                  "extractor": found.extractor, "redactor": found.redactor,
                                  "identity_source": found.identity_source,
                                  "identity_evidence": found.identity_evidence,
                                  "concurrent_count": len(concurrent),
-                                 "backend": "none"}},
+                                 "backend": args.backend}},
             )
+            all_calls.extend(ModelCall(**call) for call in done.triage["model_calls"])
             counts = _scan_axis_counts(done.run_dir)
         except Exception as problem:  # noqa: BLE001 - one test's failure is reported, not fatal
+            close_ledger()
             error = f"triage failed: {type(problem).__name__}: {problem}"
             entry["error"] = error
             results.append(ScanResult(test_id, None, None, None, {}, None, error))
             continue
+        close_ledger()
         evidence = done.triage["infra"]
-        entry |= {"triaged": True, "run_dir": _relative(done.run_dir, out), "infra": {
+        entry |= {"route": done.triage["route"], "model_errors": len(done.triage["errors"]),
+                  "triaged": True, "run_dir": _relative(done.run_dir, out), "infra": {
             "signal": evidence["signal"], "reasons": evidence["reasons"],
             "corroborating_test_ids": sorted(
                 test_of.get(i, i) for i in evidence["corroborating_ids"])}}
@@ -460,7 +538,7 @@ def scan(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
                                   done.prediction.reason, counts, done.run_dir, None))
 
     save_details()
-    md, _ = write_summary(results, out, **summary_args)
+    md, _ = write_summary(results, out, **summary_args, run_info=summary_info())
     for result, entry in zip(results, details["tests"]):
         if result.error is not None:
             print(f"{result.test_id}: {result.error}")
@@ -469,6 +547,15 @@ def scan(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
         if entry["infra"]["signal"]:
             ids = entry["infra"]["corroborating_test_ids"]
             print("  infra rule fired" + (f"; corroborated by {', '.join(ids)}" if ids else ""))
+    info = details["sie"]
+    if args.backend == "sie":
+        used = "unknown" if info["credits_used"] is None else f"{info['credits_used']:g}"
+        print(f"method: {args.method}  backend: sie  credits: {used} / "
+              f"{info['max_credits']:g}  model calls: {info['model_calls']}  "
+              f"cache hits: {info['cache_hits']}"
+              + ("  (cap reached: later calls refused)" if info["cap_reached"] else ""))
+    else:
+        print(f"method: {args.method}  backend: {args.backend}")
     print(f"summary: {md}")
     if all(result.error is not None for result in results):
         _say(f"error: {len(results)} failing test(s), none could be triaged; "
