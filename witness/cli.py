@@ -87,6 +87,47 @@ def read_history(path: Path) -> list[HistoryItem]:
     return items
 
 
+def _add_model_args(sub: argparse.ArgumentParser, *, method_required: bool) -> None:
+    """--method, --backend and the SIE credit caps, shared by triage and scan."""
+    sub.add_argument("--method", required=method_required, choices=list(METHOD_SEMANTICS),
+                     default=None if method_required else "no_model_triage",
+                     help="no_model_triage, sie_assisted or rerun_all"
+                          + ("" if method_required else " (default no_model_triage)"))
+    sub.add_argument("--backend", choices=["none", "sie", "recorded"], default="none",
+                     help="model backend; must match --method")
+    sub.add_argument("--sie-max-credits", type=float,
+                     help="credit cap for this run; required with --backend sie")
+    sub.add_argument("--sie-max-credits-per-request", type=float,
+                     help="most credits one metered SIE request may cost (decide "
+                          "sends one per text); required with --backend sie")
+
+
+def _backend_from_args(args: argparse.Namespace, parser: argparse.ArgumentParser,
+                       cache_dir: Path | None = None) -> tuple:
+    """Check the method/backend pair and the caps, then build the backend.
+
+    Every problem calls parser.error (exit 2) before anything is written.
+    Returns (backend, provenance) from witness.sie.factory.make_backend.
+    """
+    allowed = METHOD_BACKENDS[args.method]
+    if args.backend not in allowed:
+        parser.error(f"--method {args.method} needs --backend "
+                     f"{' or '.join(allowed)}, not {args.backend}")
+    caps = (args.sie_max_credits, args.sie_max_credits_per_request)
+    if args.backend == "sie" and None in caps:
+        parser.error("--backend sie needs --sie-max-credits and --sie-max-credits-per-request")
+    if args.backend != "sie" and caps != (None, None):
+        parser.error("--sie-max-credits and --sie-max-credits-per-request are only "
+                     "used with --backend sie")
+    try:
+        return make_backend(
+            args.backend, max_credits=args.sie_max_credits,
+            max_credits_per_request=args.sie_max_credits_per_request,
+            cache_dir=cache_dir)
+    except BackendError as error:
+        parser.error(str(error))
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m witness")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -95,15 +136,7 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--line", type=int, default=1)
     run.add_argument("--runs", type=Path, required=True, help="root folder for run dirs")
     run.add_argument("--config-id", required=True)
-    run.add_argument("--method", required=True, choices=list(METHOD_SEMANTICS),
-                     help="no_model_triage, sie_assisted or rerun_all")
-    run.add_argument("--backend", choices=["none", "sie", "recorded"], default="none",
-                     help="model backend; must match --method")
-    run.add_argument("--sie-max-credits", type=float,
-                     help="credit cap for this run; required with --backend sie")
-    run.add_argument("--sie-max-credits-per-request", type=float,
-                     help="most credits one metered SIE request may cost (decide "
-                          "sends one per text); required with --backend sie")
+    _add_model_args(run, method_required=True)
     run.add_argument("--quarantined", action="store_true",
                      help="evidence that the test is already quarantined")
     run.add_argument("--rules", type=Path, default=Path("rules.yaml"))
@@ -163,22 +196,7 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--repo-dir needs --python")
     if args.replay is not None and args.python is not None:
         parser.error("--python is only used with --repo-dir")
-    allowed = METHOD_BACKENDS[args.method]
-    if args.backend not in allowed:
-        parser.error(f"--method {args.method} needs --backend "
-                     f"{' or '.join(allowed)}, not {args.backend}")
-    caps = (args.sie_max_credits, args.sie_max_credits_per_request)
-    if args.backend == "sie" and None in caps:
-        parser.error("--backend sie needs --sie-max-credits and --sie-max-credits-per-request")
-    if args.backend != "sie" and caps != (None, None):
-        parser.error("--sie-max-credits and --sie-max-credits-per-request are only "
-                     "used with --backend sie")
-    try:
-        backend, provenance = make_backend(
-            args.backend, max_credits=args.sie_max_credits,
-            max_credits_per_request=args.sie_max_credits_per_request)
-    except BackendError as error:
-        parser.error(str(error))
+    backend, provenance = _backend_from_args(args, parser)
 
     try:
         episode = read_episode(args.episode, args.line)
