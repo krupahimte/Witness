@@ -3,6 +3,7 @@ the server's token, and tampering shows. No SIE and no GitHub: nothing here call
 either, and the only process a test starts is a local Python that prints a line.
 """
 
+import dataclasses
 import http.client
 import json
 import shutil
@@ -17,7 +18,7 @@ import pytest
 
 from webui import actions
 from webui.__main__ import serve
-from webui.data import WEB_LOG, list_folders, load
+from webui.data import WEB_LOG, deciding_rule, list_folders, load
 from webui.listing import render_list
 from webui.page import render
 from webui.tools import expiry_state, quarantines_page
@@ -58,6 +59,28 @@ def test_list_shows_each_saved_verdict_and_who_waits(runs):
     assert "lv-running" in html  # the folder still being written
     flake_only = render_list(invs, "flake", str(runs))
     assert flake_only.count("<tr class") == 1
+
+
+@pytest.mark.parametrize("red,title,says", [
+    ([("repeat", "passed"), ("repeat", "failed"), ("repeat", "failed")],
+     "Reproduced flake", "also passed under the same conditions"),
+    ([("repeat", "passed"), ("shuffled_order", "failed"), ("shuffled_order", "failed")],
+     "Reproduced flake", "passes alone, but the same failure"),
+    ([("repeat", "failed")] * 6 + [("isolation", "passed")] * 2,
+     "Order-dependent flake", "fails every time it runs alone"),
+])
+def test_flake_text_names_the_proof_that_was_cited(runs, red, title, says):
+    # Risk: an order-dependent test is shown as passing "under the same conditions".
+    inv = load(runs / FLAKE)
+    base, before = inv.red[0], next(r for r in inv.green if r.outcome == "failed")
+    cited = [dataclasses.replace(base, run_id=f"x{n}", axis=axis, outcome=outcome, evidence=True,
+                                 kind="pass" if outcome == "passed" else "same")
+             for n, (axis, outcome) in enumerate(red)]
+    inv = dataclasses.replace(inv, runs=[*cited, before])
+    inv = dataclasses.replace(inv, rule=deciding_rule(inv.verdict, inv))
+    html = render(inv, [])
+    assert inv.rule.title == title and title in html and says in html
+    assert ("under the same conditions" in html) == (says.endswith("same conditions"))
 
 
 def actions_waiting(inv) -> bool:

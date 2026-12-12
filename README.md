@@ -40,7 +40,7 @@ is not there, Witness says `unknown` and asks a person instead of guessing.
 
 | Verdict | When | What Witness does |
 |---|---|---|
-| `flake` | Same failure reproduced at least twice, a pass under the same conditions, and the same failure on the last good commit | Proposes a quarantine PR with evidence and an expiry |
+| `flake` | Same failure reproduced at least twice, proof that the test can also pass on the same commit (under the same conditions, or only when other tests run before it), and the same failure on the last good commit | Proposes a quarantine PR with evidence and an expiry |
 | `regression` | Fails alone and with its file, never passes, and every run passes on the last good commit | **Refuses to quarantine**, ranks suspect commits and escalates |
 | `infra` | The deterministic infra rule fired (network, registry, runner) | Routes away without reruns |
 | `unknown` | Anything else, such as a rerun failing *differently* | Escalates to a person; never guesses |
@@ -131,7 +131,7 @@ flowchart TD
     C -- yes --> I["infra"]
     C -- no --> D{"Any rerun failed<br/><b>differently</b>?"}
     D -- yes --> U1["unknown"]
-    D -- no --> E{"≥2 matching failures<br/>+ a pass under same setting<br/>+ same failure on last good commit?"}
+    D -- no --> E{"≥2 matching failures<br/>+ a pass that proves flakiness*<br/>+ same failure on last good commit?"}
     E -- yes --> F["flake"]
     E -- no --> G{"Fails alone & with file,<br/>never passes, last good<br/>commit passes, not a setup error?"}
     G -- yes --> R["regression"]
@@ -149,6 +149,11 @@ flowchart TD
     class I inf
     linkStyle default stroke:#5fb8b2,stroke-width:1.5px
 ```
+
+\* One of three proofs: it passes **and** fails under exactly the same setting; it
+passes alone but fails repeatedly under one exact test order or parallel setting;
+or it is **order-dependent**, failing every time alone but passing when other
+tests run before it.
 
 `witness/verdict.py` is a **pure function**: no I/O, no models, and the same
 inputs always give the same answer. Setup errors (`ImportError`, network errors,
@@ -397,6 +402,8 @@ uv run python -m eval.publication --manifest eval/release/artifacts-v2.json
 ---
 
 <div align="center">
+
+**Live demo:** [krupahimte.github.io/Witness](https://krupahimte.github.io/Witness/)
 
 **MIT License** · Superlinked has permission to republish this project as an example.
 
