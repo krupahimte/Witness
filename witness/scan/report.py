@@ -8,7 +8,6 @@ import json
 import re
 import socket
 from pathlib import Path, PureWindowsPath
-from urllib.parse import quote
 
 from witness.scan.models import ScanResult
 
@@ -109,15 +108,17 @@ def write_summary(
             "none: flake cannot be concluded without a last good commit (D47)")
     lines = ["# Witness scan summary", "", f"Repository: {_cell(payload['repo'])}",
              f"Ref: {_cell(payload['ref'])}", f"Last good commit: {good}", "",
-             "| Test ID | Verdict | Action | Reason | Reruns per axis | Run |",
+             "| Test ID | Verdict | Action | Reason | Reruns per axis | Run folder |",
              "| --- | --- | --- | --- | --- | --- |"]
     for row in rows:
-        link = (f"[run]({quote(row['run_dir'], safe='/')}/)" if row["run_dir"] is not None
-                else "not measured")
+        # Plain text, not a link: on a GitHub run page a relative link is a 404.
         lines.append("| " + " | ".join([
             _cell(row["test_id"]), _cell(row["verdict"]), _cell(row["action"]),
-            _cell(row["reason"]), _axis_text(row["axis_counts"]), link,
+            _cell(row["reason"]), _axis_text(row["axis_counts"]), _cell(row["run_dir"]),
         ]) + " |")
+    if any(row["run_dir"] is not None for row in rows):
+        lines += ["", "Run folders are inside this scan's output folder. On GitHub, download "
+                  "the witness-scan file under Artifacts on this page and unzip it."]
     if not rows:
         lines += ["", "No failing tests were supplied. This does not establish that the test suite passed."]
     lines += ["", "## Errors", ""]

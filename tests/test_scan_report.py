@@ -44,12 +44,14 @@ def test_errors_and_missing_measurements_are_explicit(tmp_path):
     assert "not measured" in md and "MOCK installation failed" in md.split("## Errors")[1]
 
 
-def test_links_are_relative_and_url_encoded(tmp_path):
+def test_run_folders_are_relative_text_not_links(tmp_path):
     run = tmp_path / "runs" / "MOCK [run] #1"
     run.mkdir(parents=True)
     md, data = load([result(run_dir=run), result(run_dir=Path("runs/MOCK-relative"))], tmp_path)
     assert data["results"][0]["run_dir"] == "runs/MOCK [run] #1"
-    assert "[run](runs/MOCK%20%5Brun%5D%20%231/)" in md
+    assert r"| runs/MOCK \[run\] #1 |" in md
+    assert "](" not in md  # a relative link is a 404 on a GitHub run page
+    assert "under Artifacts" in md
     assert data["results"][1]["run_dir"] == "runs/MOCK-relative"
     assert str(tmp_path) not in md
 

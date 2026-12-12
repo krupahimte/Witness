@@ -224,6 +224,27 @@ def _cell(runs: list[Run], axis: str, kind: str) -> int:
     return sum(1 for r in runs if r.axis == axis and r.kind == kind)
 
 
+def _flake_summary(inv: "Investigation") -> tuple[str, str]:
+    """Title and summary for the flake proof this verdict cites (witness/verdict.py:
+    proof A, proof B or the order proof), read from the cited runs."""
+    cited = [r for r in inv.red if r.evidence]
+    alone = {r.outcome for r in cited if r.axis == "repeat"}
+    others = {r.outcome for r in cited if r.axis != "repeat"}
+    before = ("The same failure appears on the last good commit, so it was flaky "
+              "before this change.")
+    if alone == {"failed"} and "passed" in others:
+        return "Order-dependent flake", (
+            "The test fails every time it runs alone, but passes when other tests "
+            f"run before it. {before}")
+    if alone == {"passed"} and "failed" in others:
+        return "Reproduced flake", (
+            "The test passes alone, but the same failure was reproduced more than once "
+            f"under one exact test order or parallel setting. {before}")
+    return "Reproduced flake", (
+        "The same failure was reproduced, and the test also passed under the same "
+        f"conditions. {before}")
+
+
 def deciding_rule(verdict: dict, inv: "Investigation") -> Rule:
     """Name the rule of witness/verdict.py that produced this saved verdict."""
     rules = inv.rules
@@ -236,9 +257,8 @@ def deciding_rule(verdict: dict, inv: "Investigation") -> Rule:
                     [Condition("Deterministic infra rule fired", "yes", True)])
     if v == "flake":
         need = rules.get("stop_after_failures", 2)
-        return Rule(3, "Reproduced flake", "The same failure was reproduced, the test "
-                    "also passed under the same conditions, and the same failure "
-                    "appears on the last good commit, so it was flaky before this change.", [
+        title, summary = _flake_summary(inv)
+        return Rule(3, title, summary, [
             Condition("Failed the same way on the failing commit",
                       f"{verdict['fail_count']} (needs {need})", verdict["fail_count"] >= need),
             Condition("Passed on the failing commit", str(verdict["pass_count"]),
